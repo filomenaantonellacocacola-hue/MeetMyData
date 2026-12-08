@@ -48,6 +48,10 @@ describe('T9 contrato v2: archivo .mmd', () => {
     expect(err((d) => d.pages.push({ id: 'p2', name: 'B', note: '', elements: [rect('a')] }) && d.pages[0].elements.push(rect('a')))?.code).toBe('badElement');
     expect(err((d) => (d.dataSources = [{ id: 's', name: 'x', kind: 'csv', fields: [{ name: 'f', type: 'dinero' }] }]))?.detail).toBe('dataSources[0].fields[0]');
     expect(err((d) => (d.embeddedStyles = [{ id: 'mi-estilo', palette: {} }]))?.detail).toBe('embeddedStyles[0].typography');
+    const snap = (snapshot: unknown) => (d: any) => (d.pages[0].elements = [{ ...rect('a'), data: { sourceId: 's', measures: [], dimensions: [], snapshot } }]);
+    expect(err(snap({ columns: ['mes', 'ventas'], rows: [['ene', 10], ['feb', null]], computedAt: 'x' }))).toBeNull();
+    expect(err(snap({ columns: ['mes', 'ventas'], rows: [['ene']], computedAt: 'x' }))?.detail).toBe('pages[0].elements[0].data.snapshot.rows[0]');
+    expect(err(snap({ columns: 'mes', rows: [] }))?.detail).toBe('pages[0].elements[0].data.snapshot');
   });
 });
 

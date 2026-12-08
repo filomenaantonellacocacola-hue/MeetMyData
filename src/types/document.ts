@@ -269,6 +269,18 @@ export interface DataBinding {
   /** Top N. */
   limit?: number;
   note?: string;
+  /** Resultado REAL ya calculado sobre los datos del usuario (lo llena la skill vía MCP, o se
+   *  pega a mano). Los moldes lo dibujan y el .md lo pasa a la IA como datos iniciales.
+   *  columns = dimensiones y luego medidas (mismo orden que la consulta); máx. ~200 filas. */
+  snapshot?: DataSnapshot;
+}
+
+export interface DataSnapshot {
+  columns: string[];
+  rows: (string | number | null)[][];
+  /** Filas totales antes de recortar (si se recortó a las primeras N). */
+  totalRows?: number;
+  computedAt: string; // ISO
 }
 
 export interface MMDDocument {

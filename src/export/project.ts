@@ -65,6 +65,15 @@ function checkBinding(raw: unknown, at: string): string | null {
   }
   if (!Array.isArray(raw.dimensions) || !raw.dimensions.every(isStr)) return `${at}.dimensions`;
   if (raw.limit !== undefined && !isNum(raw.limit)) return `${at}.limit`;
+  const snap = raw.snapshot;
+  if (snap !== undefined) {
+    if (!isObj(snap) || !Array.isArray(snap.columns) || !snap.columns.every(isStr) || !Array.isArray(snap.rows)) return `${at}.snapshot`;
+    const n = snap.columns.length;
+    for (let i = 0; i < snap.rows.length; i++) {
+      const r = snap.rows[i];
+      if (!Array.isArray(r) || r.length !== n || !r.every((v) => v === null || isStr(v) || isNum(v))) return `${at}.snapshot.rows[${i}]`;
+    }
+  }
   return null;
 }
 
