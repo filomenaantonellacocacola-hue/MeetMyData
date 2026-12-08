@@ -4,7 +4,7 @@ import type { ComponentElement, DashElement, MMDDocument } from '../types/docume
 import type { StyleTokens } from '../types/style';
 import { translate } from '../i18n';
 import { asciiMap } from './ascii';
-import { boxOf, containment, gridColumns, pct, readingRows, visibleElements } from './layout';
+import { boxOf, canvasOverflow, clipToCanvas, containment, gridColumns, pct, readingRows, visibleElements } from './layout';
 import { safeFileName, slugify, uniqueName } from './slug';
 import { styleSectionMarkdown } from './styleGuide';
 import { hasMix, mixSummary, resolveTokens } from '../styles/catalog';
@@ -132,6 +132,12 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
 
   const out: string[] = [];
   const name = doc.name || t('export.md.untitled');
+  const hasImages = assets.length > 0;
+
+  // ---- elementos que se salen del lienzo: todo lo calculado (columnas, %, posición) usa la caja ya recortada ----
+  const overflowOf = new Map(ordered.map((e) => [e.id, canvasOverflow(doc, boxOf(e))]));
+  const clippedBox = (e: DashElement) => clipToCanvas(doc, boxOf(e));
+  const outside = ordered.filter((e) => (overflowOf.get(e.id) ?? []).length > 0);
 
   // ---- encabezado ----
   out.push(`# ${t('export.md.title', { name })}`);
@@ -142,7 +148,7 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
   // ---- 0. instrucciones ----
   out.push(`## ${t('export.md.s0.title')}`);
   out.push(t('export.md.s0.intro'));
-  out.push(`- ${t('export.md.s0.b1')}`);
+  out.push(`- ${hasImages ? t('export.md.s0.b1.img', { dir: opts.assetsDir }) : t('export.md.s0.b1')}`);
   out.push(`- ${t('export.md.s0.b2', { columns: doc.grid.columns })}`);
   out.push(`- ${t('export.md.s0.b3')}`);
   out.push(`- ${t('export.md.s0.b4')}`);
@@ -182,7 +188,7 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
   if (rows.length === 0) out.push(`- ${t('export.md.noElements')}`);
   rows.forEach((r, i) => {
     const parts = r.members.map((m) => {
-      const b = boxOf(m);
+      const b = clippedBox(m);
       const [a, z] = gridColumns(doc, b.x, b.w);
       return `${refOf.get(m.id)} ${titleOf(m)} (${colsShort(a, z)})`;
     });
@@ -198,7 +204,7 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
 
   for (const e of ordered) {
     const ref = refOf.get(e.id)!;
-    const b = boxOf(e);
+    const b = clippedBox(e);
     const [ca, cz] = gridColumns(doc, b.x, b.w);
     out.push('');
     out.push(`### ${ref} · ${headingOf(e)}`);
@@ -214,6 +220,11 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
         ph: pct(b.h, doc.canvas.height),
       })}`,
     );
+    const over = overflowOf.get(e.id) ?? [];
+    if (over.length) {
+      const sides = over.map((o) => t(`export.md.ov.${o.side}`, { n: o.px }));
+      out.push(`- ${t('export.md.f.overflow', { sides: sides.join(', ').replace(/, ([^,]*)$/, `${t('export.md.ov.and')}$1`) })}`);
+    }
     if (e.rotation) out.push(`- ${t('export.md.f.rotation')}: ${Math.round(e.rotation * 10) / 10}°`);
     if (e.kind === 'line' || e.kind === 'arrow' || e.kind === 'freehand') {
       const pts: string[] = [];
@@ -263,9 +274,10 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
 
   // ---- 5. checklist ----
   out.push(`## ${t('export.md.s5.title')}`);
-  out.push(`- [ ] ${t('export.md.s5.single')}`);
+  out.push(`- [ ] ${hasImages ? t('export.md.s5.single.img', { dir: opts.assetsDir }) : t('export.md.s5.single')}`);
   out.push(`- [ ] ${t('export.md.s5.grid', { columns: doc.grid.columns })}`);
   out.push(`- [ ] ${t('export.md.s5.vars')}`);
+  if (outside.length) out.push(`- [ ] ${t('export.md.s5.fit', { refs: outside.map((e) => refOf.get(e.id)!).join(', ') })}`);
   for (const e of ordered) {
     if (e.note && e.note.trim()) {
       const flat = e.note.replace(/\s+/g, ' ').trim();
@@ -305,8 +317,9 @@ function componentContent(e: ComponentElement, t: (k: string, v?: Record<string,
   const parts: string[] = [];
   const done = new Set<string>();
   const q = (v: string | number | boolean) => `"${String(v)}"`;
+  const plural = (key: string, n: number) => t(n === 1 ? `${key}.one` : key, { n });
   for (const k of PROP_ORDER) {
-    if (!(k in props)) continue;
+    if (!(k in props) || done.has(k)) continue;
     const v = props[k];
     done.add(k);
     if (k === 'delta') {
@@ -326,6 +339,31 @@ function componentContent(e: ComponentElement, t: (k: string, v?: Record<string,
     }
     if (k === 'orientation') {
       parts.push(`${t('export.md.p.orientation')} ${t(`export.md.orient.${String(v)}`)}`);
+      continue;
+    }
+    // Conteos sin ambigüedad: "2 series", "30 puntos por serie", "5 filas × 7 columnas", "elementos "A,B" (2, separados por comas)"
+    if (k === 'series' && typeof v === 'number') {
+      parts.push(plural('export.md.p.seriesN', v));
+      continue;
+    }
+    if (k === 'points' && typeof v === 'number') {
+      parts.push(typeof props.series === 'number' ? plural('export.md.p.pointsPerSeries', v) : plural('export.md.p.pointsN', v));
+      continue;
+    }
+    if (k === 'rows' && typeof v === 'number') {
+      if (typeof props.columns === 'number') {
+        done.add('columns');
+        parts.push(`${plural('export.md.p.rowsN', v)} × ${plural('export.md.p.colsN', props.columns)}`);
+      } else parts.push(plural('export.md.p.rowsN', v));
+      continue;
+    }
+    if (k === 'columns' && typeof v === 'number') {
+      parts.push(plural('export.md.p.colsN', v));
+      continue;
+    }
+    if (k === 'items' && typeof v === 'string') {
+      const n = v.split(',').map((s) => s.trim()).filter(Boolean).length;
+      parts.push(t('export.md.p.itemsList', { v, n }));
       continue;
     }
     if (typeof v === 'boolean') parts.push(`${t(`export.md.p.${k}`)}: ${v ? yes : no}`);
