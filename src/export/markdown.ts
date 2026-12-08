@@ -129,7 +129,7 @@ export function planMarkdown(doc: MMDDocument, tokens: StyleTokens, opts: PlanOp
   // ---- 1. resumen ----
   const counts = new Map<string, number>();
   for (const e of ordered) counts.set(typeName(e), (counts.get(typeName(e)) ?? 0) + 1);
-  const countText = [...counts.entries()].map(([n, c]) => `${c} × ${n}`).join(', ');
+  const countText = [...counts.entries()].map(([n, c]) => `${c} ${n}`).join(', ');
   const presetName = t(`export.md.preset.${doc.canvas.preset}`);
   out.push(`## ${t('export.md.s1.title')}`);
   out.push(`- ${t('export.md.s1.purpose')}: ${doc.description?.trim() ? doc.description.trim() : t('export.md.s1.noPurpose')}`);
