@@ -4,7 +4,7 @@ import {
   AlignCenter, AlignLeft, AlignRight, ArrowDownToLine, ArrowUpToLine, ChevronDown, ChevronUp, Copy, Eye, EyeOff,
   Lock, LockOpen, Trash2,
 } from 'lucide-react';
-import { useDocStore } from '../../store/doc';
+import { useDocStore, selectElements } from '../../store/doc';
 import { useT } from '../../i18n';
 import { useActiveTokens } from '../../lib/useActiveTokens';
 import { paintForElement, isFilledFreehand } from '../shapes/paintElement';
@@ -27,7 +27,7 @@ const isLine = (e: DashElement) => e.kind === 'line' || e.kind === 'arrow';
 
 /** Cambia un ajuste de estilo propio. value undefined = volver al del estilo. */
 function liveStyle(id: string, key: keyof ElementStyleOverride, value: number | string | undefined, hold = true) {
-  const cur = useDocStore.getState().doc.elements.find((e) => e.id === id);
+  const cur = selectElements(useDocStore.getState()).find((e) => e.id === id);
   if (!cur) return;
   const style = { ...cur.style };
   if (value === undefined) delete style[key];
@@ -53,11 +53,11 @@ export function ElementPanel({ el }: { el: DashElement }) {
   };
 
   const setProp = (key: string, v: string | number | boolean) => {
-    const cur = useDocStore.getState().doc.elements.find((e) => e.id === el.id) as ComponentElement | undefined;
+    const cur = selectElements(useDocStore.getState()).find((e) => e.id === el.id) as ComponentElement | undefined;
     if (cur) liveEdit(el.id, { props: { ...cur.props, [key]: v } } as Partial<ComponentElement>);
   };
   const commitProp = (key: string, v: string | number | boolean) => {
-    const cur = useDocStore.getState().doc.elements.find((e) => e.id === el.id) as ComponentElement | undefined;
+    const cur = selectElements(useDocStore.getState()).find((e) => e.id === el.id) as ComponentElement | undefined;
     if (cur) useDocStore.getState().updateElement(el.id, { props: { ...cur.props, [key]: v } } as Partial<ComponentElement>);
   };
 

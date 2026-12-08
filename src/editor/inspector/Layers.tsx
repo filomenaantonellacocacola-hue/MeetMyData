@@ -1,6 +1,6 @@
 // Lista de capas: la de arriba es la capa superior. Clic selecciona, ojo oculta, candado bloquea. DUEÑA: Astra.
 import { Eye, EyeOff, Lock, LockOpen } from 'lucide-react';
-import { useDocStore } from '../../store/doc';
+import { useDocStore, selectElements } from '../../store/doc';
 import { useT } from '../../i18n';
 import type { DashElement } from '../../types/document';
 import { expandToGroups } from '../geometry';
@@ -15,7 +15,7 @@ export function layerName(el: DashElement, t: (k: string) => string): string {
 
 export function Layers() {
   const t = useT();
-  const elements = useDocStore((s) => s.doc.elements);
+  const elements = useDocStore(selectElements);
   const selectedIds = useDocStore((s) => s.selectedIds);
   const select = useDocStore((s) => s.select);
   const update = useDocStore((s) => s.updateElement);

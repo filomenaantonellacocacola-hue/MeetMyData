@@ -5,7 +5,7 @@ import {
   AlignStartHorizontal, AlignStartVertical, AlignVerticalDistributeCenter, AlignCenterHorizontal, AlignCenterVertical,
   Combine, Copy, Group, MousePointer2, Trash2, Ungroup,
 } from 'lucide-react';
-import { useDocStore } from '../store/doc';
+import { useDocStore, selectElements } from '../store/doc';
 import { useT } from '../i18n';
 import { mergeSelection } from './actions';
 import { expandToGroups, groupsIn, type AlignMode } from './geometry';
@@ -27,7 +27,7 @@ const ALIGN: { mode: AlignMode; icon: typeof AlignEndHorizontal }[] = [
 function MultiPanel({ ids }: { ids: string[] }) {
   const t = useT();
   const store = useDocStore.getState();
-  const elements = useDocStore((s) => s.doc.elements);
+  const elements = useDocStore(selectElements);
   const grouped = groupsIn(elements, ids).length > 0;
   const block = mergeBlockReason(elements.filter((e) => ids.includes(e.id)));
   const mergeTip = block === 'locked' ? t('editor.merge.locked') : block === 'kind' ? t('editor.merge.disabled') : t('editor.merge.help');
@@ -88,7 +88,7 @@ function MultiPanel({ ids }: { ids: string[] }) {
 
 export function Inspector() {
   const t = useT();
-  const elements = useDocStore((s) => s.doc.elements);
+  const elements = useDocStore(selectElements);
   const selectedIds = useDocStore((s) => s.selectedIds);
   const sel = elements.filter((e) => selectedIds.includes(e.id));
   const ids = expandToGroups(elements, sel.map((e) => e.id));

@@ -16,7 +16,7 @@ const comp = (id: string, componentType: ComponentElement['componentType'], prop
 });
 const withEls = (els: DashElement[], lang: 'es' | 'en' = 'es', images = false): MMDDocument => {
   const d = userCaseDoc(lang);
-  return { ...d, elements: images ? [...els, d.elements.find((e) => e.kind === 'image')!] : els };
+  return { ...d, pages: [{ ...d.pages[0], elements: images ? [...els, d.pages[0].elements.find((e) => e.kind === 'image')!] : els }] };
 };
 const section = (md: string, title: string) => {
   const start = md.indexOf(`## ${title}`);
@@ -136,7 +136,7 @@ describe('T6.2 imágenes locales vs "un solo archivo HTML"', () => {
     expect(en).toContain('- [ ] A single HTML file, no local dependencies\n');
   });
   it('una imagen con src inválido (no genera archivo) cuenta como sin imágenes', () => {
-    const bad = { ...userCaseDoc('es').elements.find((e) => e.kind === 'image')!, src: 'http://x/y.png' } as DashElement;
+    const bad = { ...userCaseDoc('es').pages[0].elements.find((e) => e.kind === 'image')!, src: 'http://x/y.png' } as DashElement;
     const md = plan(withEls([bad]));
     expect(md).toContain('sin dependencias locales');
   });

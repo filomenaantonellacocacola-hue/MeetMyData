@@ -145,7 +145,10 @@ export function TopBar() {
     <header className="topbar">
       <div className="mmd-brand">
         <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="" width={26} height={26} draggable={false} />
-        <strong>{t('app.name')}</strong>
+        <span className="mmd-brand-text">
+          <strong>{t('app.name')}</strong>
+          <small>by Anchor Devs</small>
+        </span>
       </div>
       <Menu label={t('topbar.file')} items={fileItems} />
       <Menu label={t('topbar.export')} items={exportItems} />

@@ -49,7 +49,9 @@ export function rotatedBox(el: DashElement): Rect {
   return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
 }
 
-export const visibleElements = (doc: MMDDocument): DashElement[] => doc.elements.filter((e) => !e.hidden);
+/** Elementos visibles de una página (por omisión la primera). T14 (Mez): exportar todas las páginas. */
+export const visibleElements = (doc: MMDDocument, pageId?: string): DashElement[] =>
+  (doc.pages.find((p) => p.id === pageId) ?? doc.pages[0]).elements.filter((e) => !e.hidden);
 
 /** Traslape vertical ≥ 50 % de la altura del menor → misma fila. */
 function sameRow(a: Rect, b: Rect): boolean {

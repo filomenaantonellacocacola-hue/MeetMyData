@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Layer, Rect, Ellipse, Line, Arrow, Text, Group, Circle, Transformer } from 'react-konva';
 import type Konva from 'konva';
-import { useDocStore } from '../store/doc';
+import { useDocStore, selectElements } from '../store/doc';
 import { useUiStore } from '../store/ui';
 import type { DashElement, LineElement } from '../types/document';
 import {
@@ -54,7 +54,7 @@ const setCursor = (e: Konva.KonvaEventObject<MouseEvent>, c: string) => {
 };
 
 export function UiLayer({ getNode, marquee, draft }: Props) {
-  const elements = useDocStore((s) => s.doc.elements);
+  const elements = useDocStore(selectElements);
   const selectedIds = useDocStore((s) => s.selectedIds);
   const tool = useDocStore((s) => s.tool);
   const scale = useViewStore((s) => s.scale);
@@ -118,10 +118,10 @@ export function UiLayer({ getNode, marquee, draft }: Props) {
   const onTransformEnd = () => {
     const tr = trRef.current;
     if (!tr) return;
-    const doc = useDocStore.getState().doc;
+    const pageEls = selectElements(useDocStore.getState());
     const patches: { id: string; patch: Partial<DashElement> }[] = [];
     for (const node of tr.nodes()) {
-      const el = doc.elements.find((e) => e.id === node.id());
+      const el = pageEls.find((e) => e.id === node.id());
       if (!el) continue;
       const sx = Math.abs(node.scaleX());
       const sy = Math.abs(node.scaleY());

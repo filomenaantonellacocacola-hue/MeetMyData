@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useDocStore, createEmptyDocument } from '../src/store/doc';
+import { useDocStore, createEmptyDocument, selectElements } from '../src/store/doc';
 
 describe('store del documento', () => {
   beforeEach(() => useDocStore.getState().loadDocument(createEmptyDocument('es')));
@@ -8,10 +8,10 @@ describe('store del documento', () => {
     const s = useDocStore.getState();
     const id = s.addElement({ kind: 'rect', x: 0, y: 0, width: 10, height: 10, rotation: 0, label: 'A', note: '', style: {} });
     useDocStore.getState().updateElement(id, { x: 50 });
-    expect(useDocStore.getState().doc.elements[0].x).toBe(50);
+    expect(selectElements(useDocStore.getState())[0].x).toBe(50);
     useDocStore.getState().undo();
-    expect(useDocStore.getState().doc.elements[0].x).toBe(0);
+    expect(selectElements(useDocStore.getState())[0].x).toBe(0);
     useDocStore.getState().redo();
-    expect(useDocStore.getState().doc.elements[0].x).toBe(50);
+    expect(selectElements(useDocStore.getState())[0].x).toBe(50);
   });
 });

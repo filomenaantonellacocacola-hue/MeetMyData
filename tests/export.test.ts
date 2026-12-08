@@ -54,7 +54,7 @@ describe('geometría: orden de lectura, columnas y contención', () => {
     expect(gridColumns(doc, -50, 5000)).toEqual([1, 12]);
   });
   it('orden de lectura: filas de arriba abajo, izquierda a derecha', () => {
-    expect(readingOrder(doc.elements).map((e) => e.id)).toEqual(['kpi1', 'logo1', 'scatter1', 'circle1']);
+    expect(readingOrder(doc.pages[0].elements).map((e) => e.id)).toEqual(['kpi1', 'logo1', 'scatter1', 'circle1']);
   });
   it('un menú lateral alto no fusiona las filas de tarjetas de su lado', () => {
     const mk = (id: string, x: number, y: number, w: number, h: number): DashElement => ({ id, kind: 'rect', x, y, width: w, height: h, rotation: 0, label: id, note: '', style: {} });
@@ -173,21 +173,21 @@ describe('planMarkdown: caso del usuario (ES)', () => {
 describe('planMarkdown: otros casos', () => {
   it('excluye los elementos ocultos y renumera', () => {
     const doc = userCaseDoc('es');
-    doc.elements.find((e) => e.id === 'scatter1')!.hidden = true;
+    doc.pages[0].elements.find((e) => e.id === 'scatter1')!.hidden = true;
     const r = plan(doc);
     expect(r.markdown).not.toContain('Gráfica de dispersión');
     expect(r.markdown).toContain('- Elementos: 3');
     expect([...r.markdown.matchAll(/^### (E\d+) ·/gm)].map((m) => m[1])).toEqual(['E1', 'E2', 'E3']);
     expect(r.ids.map((x) => x.id)).not.toContain('scatter1');
-    doc.elements.find((e) => e.id === 'logo1')!.hidden = true;
+    doc.pages[0].elements.find((e) => e.id === 'logo1')!.hidden = true;
     expect(plan(doc).assets).toHaveLength(0);
   });
 
   it('las imágenes con el mismo nombre no chocan (logo.jpg, logo-2.jpg, logo-3.jpg)', () => {
     const doc = userCaseDoc('es');
-    const logo = doc.elements.find((e) => e.id === 'logo1')!;
+    const logo = doc.pages[0].elements.find((e) => e.id === 'logo1')!;
     const copies = [2, 3].map((n) => ({ ...structuredClone(logo), id: `logo${n}`, y: 24 + n * 100 })) as DashElement[];
-    doc.elements.push(...copies);
+    doc.pages[0].elements.push(...copies);
     const r = plan(doc);
     expect(r.assets.map((a) => a.fileName).sort()).toEqual(['logo-2.jpg', 'logo-3.jpg', 'logo.jpg']);
     expect(new Set(r.assets.map((a) => a.relPath)).size).toBe(3);
@@ -196,7 +196,7 @@ describe('planMarkdown: otros casos', () => {
 
   it('muestra "dentro de E1" cuando un elemento cabe 100 % en un rect', () => {
     const doc = userCaseDoc('es');
-    doc.elements.push({ id: 'big', kind: 'rect', x: 0, y: 0, width: 1440, height: 520, rotation: 0, label: 'Fondo', note: '', style: {} });
+    doc.pages[0].elements.push({ id: 'big', kind: 'rect', x: 0, y: 0, width: 1440, height: 520, rotation: 0, label: 'Fondo', note: '', style: {} });
     const r = plan(doc);
     expect(r.markdown).toContain('- Contiene / está dentro de: dentro de E1');
     expect(r.markdown).toMatch(/contiene E2, E3/);
@@ -204,7 +204,7 @@ describe('planMarkdown: otros casos', () => {
 
   it('documento vacío: no truena y el mapa tiene ≥ 12 líneas', () => {
     const doc = userCaseDoc('es');
-    doc.elements = [];
+    doc.pages[0].elements = [];
     doc.name = '';
     const r = planMarkdown(doc, getStyle('saas-limpio'), { ...opts, imageName: 'dashboard.png', assetsDir: 'dashboard_assets' });
     expect(r.markdown).toContain('(sin elementos)');
@@ -229,17 +229,17 @@ describe('planMarkdown: otros casos', () => {
     for (const lang of ['es', 'en'] as const) {
       for (const st of listStyles()) {
         const doc = buildShowcaseDoc(lang, st.id);
-        doc.elements[2].note = 'Nota\nmultilínea';
+        doc.pages[0].elements[2].note = 'Nota\nmultilínea';
         const md = planMarkdown(doc, st, opts).markdown;
         expect(md, `${lang} ${st.id}`).not.toMatch(/\bexport\.md\.|\bcomponent\.|\bkind\.|\bfamily\.|\buse\.|undefined|\[object/);
-        expect([...md.matchAll(/^### E\d+ ·/gm)]).toHaveLength(doc.elements.length);
+        expect([...md.matchAll(/^### E\d+ ·/gm)]).toHaveLength(doc.pages[0].elements.length);
       }
     }
   });
 
   it('rotación, estilo propio, grupo, puntos de línea y texto se exportan', () => {
     const doc = userCaseDoc('es');
-    doc.elements.push(
+    doc.pages[0].elements.push(
       { id: 'ln', kind: 'arrow', x: 100, y: 600, width: 0, height: 0, rotation: 0, label: '', note: '', style: { stroke: '#FF0000' }, points: [0, 0, 120, 0] },
       { id: 'tx', kind: 'text', x: 24, y: 700, width: 200, height: 30, rotation: 15, label: 'Hola\nmundo', note: '', style: { textColor: '#112233', fontSize: 18 }, align: 'center', groupId: 'g1' },
       { id: 'tx2', kind: 'text', x: 24, y: 760, width: 200, height: 30, rotation: 0, label: 'Otro', note: '', style: {}, align: 'left', groupId: 'g1' },
@@ -255,7 +255,7 @@ describe('planMarkdown: otros casos', () => {
 
   it('los textos del KPI incluyen valor, variación y dirección', () => {
     const doc = userCaseDoc('es');
-    doc.elements.push({ id: 'k2', kind: 'component', componentType: 'kpi', x: 600, y: 500, width: 336, height: 132, rotation: 0, label: 'Ventas totales', note: '', style: {}, props: { value: '$1.2M', delta: '+8.4%', deltaDirection: 'up', sparkline: true } });
+    doc.pages[0].elements.push({ id: 'k2', kind: 'component', componentType: 'kpi', x: 600, y: 500, width: 336, height: 132, rotation: 0, label: 'Ventas totales', note: '', style: {}, props: { value: '$1.2M', delta: '+8.4%', deltaDirection: 'up', sparkline: true } });
     const md = plan(doc).markdown;
     expect(md).toContain('valor "$1.2M" · variación "+8.4%" (sube)');
     expect(md).toContain('### E5 · KPI — "Ventas totales"');
@@ -265,12 +265,12 @@ describe('planMarkdown: otros casos', () => {
 describe('mapa ASCII', () => {
   it('la capa superior gana cuando dos cajas se enciman', () => {
     const doc = userCaseDoc('es');
-    doc.elements = [
+    doc.pages[0].elements = [
       { id: 'a', kind: 'rect', x: 0, y: 0, width: 720, height: 450, rotation: 0, label: 'Abajo', note: '', style: {} },
       { id: 'b', kind: 'rect', x: 360, y: 225, width: 720, height: 450, rotation: 0, label: 'Arriba', note: '', style: {} },
     ];
     const ids = new Map([['a', 'E1'], ['b', 'E2']]);
-    const map = asciiMap(doc, doc.elements, ids, (e) => e.label);
+    const map = asciiMap(doc, doc.pages[0].elements, ids, (e) => e.label);
     const lines = map.split('\n');
     expect(lines[0].startsWith('+')).toBe(true);
     expect(map).toContain('E2 Arriba');
@@ -280,8 +280,8 @@ describe('mapa ASCII', () => {
   });
   it('caracteres no ASCII se limpian (acentos)', () => {
     const doc = userCaseDoc('es');
-    const ids = new Map(doc.elements.map((e, i) => [e.id, `E${i + 1}`]));
-    const map = asciiMap(doc, doc.elements, ids, (e) => e.label);
+    const ids = new Map(doc.pages[0].elements.map((e, i) => [e.id, `E${i + 1}`]));
+    const map = asciiMap(doc, doc.pages[0].elements, ids, (e) => e.label);
     expect(map).not.toMatch(/[^\x20-\x7e\n]/);
   });
 });
@@ -293,7 +293,7 @@ describe('proyecto .mmd', () => {
     expect(res.ok).toBe(true);
     if (res.ok) {
       expect(res.doc).toEqual(doc);
-      const img = res.doc.elements.find((e) => e.kind === 'image');
+      const img = res.doc.pages[0].elements.find((e) => e.kind === 'image');
       expect(img && 'src' in img && img.src).toBe(TINY_JPEG);
     }
   });
@@ -318,12 +318,12 @@ describe('proyecto .mmd', () => {
     expect(bad('42')?.code).toBe('notObject');
     expect(bad('{"hola":"mundo"}')?.code).toBe('notMmd');
     expect(bad(JSON.stringify({ app: 'otra-app', version: 1 }))?.code).toBe('notMmd');
-    expect(bad(JSON.stringify({ app: 'meet-my-data', version: 2 }))?.code).toBe('badVersion');
+    expect(bad(JSON.stringify({ app: 'meet-my-data', version: 3 }))?.code).toBe('badVersion');
     expect(bad(JSON.stringify({ app: 'meet-my-data', version: '1' }))?.code).toBe('badVersion');
   });
   it('rechaza proyectos dañados: campos y elementos inválidos', () => {
     const good = JSON.parse(serializeProject(userCaseDoc('es')));
-    const mut = (fn: (d: Record<string, unknown> & { elements: Record<string, unknown>[] }) => void) => {
+    const mut = (fn: (d: Record<string, unknown> & { pages: { elements: Record<string, unknown>[] }[] }) => void) => {
       const d = structuredClone(good);
       fn(d);
       return bad(JSON.stringify(d));
@@ -333,25 +333,25 @@ describe('proyecto .mmd', () => {
     expect(mut((d) => (d.canvas = { width: 0, height: 10 }))?.code).toBe('badField');
     expect(mut((d) => (d.grid = {}))?.code).toBe('badField');
     expect(mut((d) => (d.style = {}))?.code).toBe('badField');
-    expect(mut((d) => (d.elements = 'x' as never))?.code).toBe('badField');
-    expect(mut((d) => delete d.elements[0].id)?.code).toBe('badElement');
-    expect(mut((d) => (d.elements[0].kind = 'cohete'))?.code).toBe('badElement');
-    expect(mut((d) => (d.elements[0].width = 'ancho'))?.code).toBe('badElement');
-    expect(mut((d) => (d.elements[1].componentType = 'nada'))?.code).toBe('badElement');
-    expect(mut((d) => delete d.elements[3].src)?.code).toBe('badElement');
-    expect(mut((d) => (d.elements[1].id = d.elements[0].id))?.code).toBe('badElement');
-    expect(mut((d) => (d.elements[0] = null as never))?.code).toBe('badElement');
+    expect(mut((d) => (d.pages[0].elements = 'x' as never))?.code).toBe('badField');
+    expect(mut((d) => delete d.pages[0].elements[0].id)?.code).toBe('badElement');
+    expect(mut((d) => (d.pages[0].elements[0].kind = 'cohete'))?.code).toBe('badElement');
+    expect(mut((d) => (d.pages[0].elements[0].width = 'ancho'))?.code).toBe('badElement');
+    expect(mut((d) => (d.pages[0].elements[1].componentType = 'nada'))?.code).toBe('badElement');
+    expect(mut((d) => delete d.pages[0].elements[3].src)?.code).toBe('badElement');
+    expect(mut((d) => (d.pages[0].elements[1].id = d.pages[0].elements[0].id))?.code).toBe('badElement');
+    expect(mut((d) => (d.pages[0].elements[0] = null as never))?.code).toBe('badElement');
   });
   it('completa lo opcional que falte sin tocar lo demás', () => {
     const doc = JSON.parse(serializeProject(userCaseDoc('es')));
-    delete doc.elements[0].note;
-    delete doc.elements[0].style;
+    delete doc.pages[0].elements[0].note;
+    delete doc.pages[0].elements[0].style;
     delete doc.description;
     const r = parseProject(JSON.stringify(doc));
     expect(r.ok).toBe(true);
     if (r.ok) {
-      expect(r.doc.elements[0].note).toBe('');
-      expect(r.doc.elements[0].style).toEqual({});
+      expect(r.doc.pages[0].elements[0].note).toBe('');
+      expect(r.doc.pages[0].elements[0].style).toEqual({});
       expect(r.doc.description).toBe('');
     }
   });

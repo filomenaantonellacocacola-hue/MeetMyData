@@ -61,14 +61,16 @@ export function buildShowcaseDoc(lang: Lang = 'es', styleId = 'saas-limpio'): MM
   });
   return {
     app: 'meet-my-data',
-    version: 1,
+    version: 2,
     name: lang === 'es' ? 'Los 24 moldes' : 'The 24 molds',
     description: '',
     lang,
     canvas: { preset: 'custom', width: 1920, height: 1960 },
     grid: { columns: 12, gutter: 16, margin: 24, snap: true, show: false },
     style: { baseStyleId: styleId },
-    elements,
+    pages: [{ id: 'p1', name: lang === 'es' ? 'Moldes' : 'Molds', note: '', elements }],
+    dataSources: [],
+    embeddedStyles: [],
     createdAt: '2026-12-07T00:00:00.000Z',
     updatedAt: '2026-12-07T00:00:00.000Z',
   };

@@ -4,7 +4,7 @@
 // No toca la vista actual: clona las capas a un Stage fuera de pantalla con zoom 1 y sin desplazamiento,
 // así que no hay parpadeo ni nada que restaurar.
 import Konva from 'konva';
-import { useDocStore } from '../store/doc';
+import { useDocStore, allElements } from '../store/doc';
 import type { CanvasImageOptions } from '../lib/canvasExport';
 import { loadImage } from './images';
 import { stageHolder } from './view';
@@ -17,7 +17,7 @@ export async function exportPaperImage({ pixelRatio, includeGrid = false }: Canv
   const { doc } = useDocStore.getState();
 
   // Las imágenes tienen que estar cargadas y pintadas en sus nodos antes de clonar.
-  await Promise.all(doc.elements.filter((e) => e.kind === 'image' && !e.hidden).map((e) => loadImage((e as { src: string }).src).catch(() => null)));
+  await Promise.all(allElements(doc).filter((e) => e.kind === 'image' && !e.hidden).map((e) => loadImage((e as { src: string }).src).catch(() => null)));
   await nextFrame();
 
   const { width, height } = doc.canvas;

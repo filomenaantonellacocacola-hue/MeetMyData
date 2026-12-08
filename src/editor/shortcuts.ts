@@ -1,7 +1,7 @@
 // Atajos de teclado del editor. Nunca se disparan mientras el foco está en un campo de texto.
 // (Ctrl+N/O/S/E son de src/ui.) DUEÑA: Astra.
 import { useEffect } from 'react';
-import { useDocStore, type Tool } from '../store/doc';
+import { useDocStore, type Tool, selectElements } from '../store/doc';
 import { expandToGroups } from './geometry';
 import { handlePasteEvent, mergeSelection, pasteAny, pickAndInsertImage, startEditing } from './actions';
 import { useViewStore } from './view';
@@ -29,7 +29,7 @@ export const TOOL_KEYS: Record<string, Tool> = { v: 'select', h: 'hand', r: 'rec
 
 function selectionIds(): string[] {
   const s = useDocStore.getState();
-  return expandToGroups(s.doc.elements, s.selectedIds);
+  return expandToGroups(selectElements(s), s.selectedIds);
 }
 
 let pasteSeen = false;

@@ -66,7 +66,7 @@ describe('paintFor: trazos de lápiz y figuras fusionadas (Aviso 1)', () => {
 
 const opts = { appVersion: '0.1.0', date: '2026-12-08', imageName: 'f.png', assetsDir: 'f_assets' };
 const docWith = (elements: DashElement[], style: MMDDocument['style'] = { baseStyleId: 'saas-limpio' }, lang: 'es' | 'en' = 'es'): MMDDocument => ({
-  ...userCaseDoc(lang), name: 'Figuras', elements, style,
+  ...userCaseDoc(lang), name: 'Figuras', pages: [{ id: 'p1', name: 'Página 1', note: '', elements }], style,
 });
 const section = (md: string, title: string) => {
   const start = md.indexOf(`## ${title}`);

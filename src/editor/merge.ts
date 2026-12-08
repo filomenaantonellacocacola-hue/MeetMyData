@@ -3,7 +3,7 @@
 // (islas y huecos, relleno par-impar). Fusionar NO es agrupar. DUEÑA: Astra (T4).
 import * as pcNs from 'polygon-clipping';
 import type { MultiPolygon, Polygon, Ring } from 'polygon-clipping';
-import { useDocStore } from '../store/doc';
+import { useDocStore, selectElements } from '../store/doc';
 import type { DashElement, ElementKind, FreehandElement } from '../types/document';
 import { roundTo, type Pt } from './geometry';
 import { flattenPath } from './paths';
@@ -169,7 +169,7 @@ export function mergeElements(els: DashElement[], radiusOf: (el: DashElement) =>
 /** Fusiona la selección en el documento: un solo paso de historial (Ctrl+Z regresa las originales). */
 export function mergeInStore(ids: string[], radiusOf: (el: DashElement) => number = () => 0): 'ok' | 'blocked' | 'error' {
   const store = useDocStore.getState();
-  const els = store.doc.elements.filter((e) => ids.includes(e.id)); // orden de capa
+  const els = selectElements(store).filter((e) => ids.includes(e.id)); // orden de capa
   if (mergeBlockReason(els) !== null) return 'blocked';
   const merged = mergeElements(els, radiusOf);
   if (!merged) return 'error';

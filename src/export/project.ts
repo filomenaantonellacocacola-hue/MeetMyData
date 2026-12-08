@@ -1,7 +1,9 @@
 // Archivo de proyecto .mmd: JSON de MMDDocument con las imágenes dentro (data URL).
+// v2 (T9, Lead): páginas, fuentes de datos y estilos propios incrustados; lee también v1.
 // serialize / parse puros, con validación: un archivo ajeno nunca se carga.
-import type { DashElement, MMDDocument } from '../types/document';
-import { COMPONENT_TYPES } from '../types/document';
+import type { DashElement, DashPage, DataSource, MMDDocument } from '../types/document';
+import { AGGREGATIONS, COMPONENT_TYPES, DATA_FIELD_TYPES, DATA_SOURCE_KINDS, DOC_VERSION } from '../types/document';
+import type { StyleTokens } from '../types/style';
 
 export type ProjectErrorCode = 'notJson' | 'notObject' | 'notMmd' | 'badVersion' | 'badField' | 'badElement';
 
@@ -47,7 +49,62 @@ function checkElement(raw: unknown, i: number): string | null {
   return null;
 }
 
-/** Valida un texto .mmd. Si todo está bien devuelve el documento; si no, un error claro y nada se carga. */
+const FIELD_TYPES = DATA_FIELD_TYPES as string[];
+const AGGS = AGGREGATIONS as string[];
+const SOURCE_KINDS = DATA_SOURCE_KINDS as string[];
+
+/** Valida la descripción de datos de un elemento (opcional). Devuelve la ruta del campo que falla. */
+function checkBinding(raw: unknown, at: string): string | null {
+  if (raw === undefined) return null;
+  if (!isObj(raw)) return at;
+  if (!isStr(raw.sourceId)) return `${at}.sourceId`;
+  if (!Array.isArray(raw.measures)) return `${at}.measures`;
+  for (let i = 0; i < raw.measures.length; i++) {
+    const m = raw.measures[i];
+    if (!isObj(m) || !isStr(m.field) || !isStr(m.agg) || !AGGS.includes(m.agg)) return `${at}.measures[${i}]`;
+  }
+  if (!Array.isArray(raw.dimensions) || !raw.dimensions.every(isStr)) return `${at}.dimensions`;
+  if (raw.limit !== undefined && !isNum(raw.limit)) return `${at}.limit`;
+  return null;
+}
+
+function checkSource(raw: unknown, i: number): string | null {
+  const at = `dataSources[${i}]`;
+  if (!isObj(raw)) return at;
+  if (!isStr(raw.id) || !raw.id) return `${at}.id`;
+  if (!isStr(raw.name)) return `${at}.name`;
+  if (!isStr(raw.kind) || !SOURCE_KINDS.includes(raw.kind)) return `${at}.kind`;
+  if (!Array.isArray(raw.fields)) return `${at}.fields`;
+  for (let j = 0; j < raw.fields.length; j++) {
+    const f = raw.fields[j];
+    if (!isObj(f) || !isStr(f.name) || !f.name || !isStr(f.type) || !FIELD_TYPES.includes(f.type)) return `${at}.fields[${j}]`;
+  }
+  return null;
+}
+
+/** Revisión mínima de un estilo incrustado; la validación completa de tokens es de styles/ (Mez). */
+function checkEmbeddedStyle(raw: unknown, i: number): string | null {
+  const at = `embeddedStyles[${i}]`;
+  if (!isObj(raw) || !isStr(raw.id) || !raw.id) return at;
+  for (const k of ['palette', 'typography', 'shape', 'layout', 'charts']) if (!isObj(raw[k])) return `${at}.${k}`;
+  return null;
+}
+
+function cleanElements(list: Record<string, unknown>[]): DashElement[] {
+  // Completa solo lo que falte de lo opcional; un elemento completo queda idéntico.
+  return list.map((e) => {
+    const out: Record<string, unknown> = { ...e };
+    if (out.rotation === undefined) out.rotation = 0;
+    if (out.label === undefined) out.label = '';
+    if (out.note === undefined) out.note = '';
+    if (out.style === undefined) out.style = {};
+    if (out.kind === 'component' && out.props === undefined) out.props = {};
+    return out as unknown as DashElement;
+  });
+}
+
+/** Valida un texto .mmd (v1 o v2). Si todo está bien devuelve el documento v2; si no, un error
+ *  claro y nada se carga. Un .mmd v1 se convierte a v2 con una sola página. */
 export function parseProject(text: string): ParseResult {
   let raw: unknown;
   try {
@@ -57,7 +114,7 @@ export function parseProject(text: string): ParseResult {
   }
   if (!isObj(raw)) return fail('notObject');
   if (raw.app !== 'meet-my-data') return fail('notMmd');
-  if (raw.version !== 1) return fail('badVersion', String(raw.version));
+  if (raw.version !== 1 && raw.version !== 2) return fail('badVersion', String(raw.version));
   if (!isStr(raw.name)) return fail('badField', 'name');
   if (raw.description !== undefined && !isStr(raw.description)) return fail('badField', 'description');
   if (raw.lang !== 'es' && raw.lang !== 'en') return fail('badField', 'lang');
@@ -74,31 +131,73 @@ export function parseProject(text: string): ParseResult {
     for (const [k, v] of Object.entries(style.mix)) if (isStr(v)) mix[k] = v;
     if (Object.keys(mix).length) cleanStyle.mix = mix;
   }
-  if (!Array.isArray(raw.elements)) return fail('badField', 'elements');
-  const ids = new Set<string>();
-  for (let i = 0; i < raw.elements.length; i++) {
-    const bad = checkElement(raw.elements[i], i);
-    if (bad) return fail('badElement', bad);
-    const id = (raw.elements[i] as { id: string }).id;
-    if (ids.has(id)) return fail('badElement', `elements[${i}].id (duplicado)`);
-    ids.add(id);
+
+  // v1: una sola lista de elementos → una página.
+  let rawPages: unknown;
+  if (raw.version === 1) {
+    if (!Array.isArray(raw.elements)) return fail('badField', 'elements');
+    rawPages = [{ id: 'p1', name: raw.lang === 'es' ? 'Página 1' : 'Page 1', note: '', elements: raw.elements }];
+  } else {
+    rawPages = raw.pages;
   }
-  // Completa solo lo que falte de lo opcional; un documento completo queda idéntico.
-  const elements = (raw.elements as Record<string, unknown>[]).map((e) => {
-    const out: Record<string, unknown> = { ...e };
-    if (out.rotation === undefined) out.rotation = 0;
-    if (out.label === undefined) out.label = '';
-    if (out.note === undefined) out.note = '';
-    if (out.style === undefined) out.style = {};
-    if (out.kind === 'component' && out.props === undefined) out.props = {};
-    return out as unknown as DashElement;
-  });
+  if (!Array.isArray(rawPages) || rawPages.length === 0) return fail('badField', 'pages');
+
+  const pageIds = new Set<string>();
+  const ids = new Set<string>();
+  for (let pi = 0; pi < rawPages.length; pi++) {
+    const pg = rawPages[pi];
+    const pat = raw.version === 1 ? '' : `pages[${pi}].`;
+    if (!isObj(pg) || !isStr(pg.id) || !pg.id) return fail('badField', `pages[${pi}]`);
+    if (pageIds.has(pg.id)) return fail('badField', `pages[${pi}].id (duplicado)`);
+    pageIds.add(pg.id);
+    if (!isStr(pg.name)) return fail('badField', `pages[${pi}].name`);
+    if (!Array.isArray(pg.elements)) return fail('badField', `${pat}elements`);
+    for (let i = 0; i < pg.elements.length; i++) {
+      const bad = checkElement(pg.elements[i], i);
+      if (bad) return fail('badElement', pat + bad);
+      const el = pg.elements[i] as Record<string, unknown>;
+      const badData = checkBinding(el.data, `${pat}elements[${i}].data`);
+      if (badData) return fail('badElement', badData);
+      if (ids.has(el.id as string)) return fail('badElement', `${pat}elements[${i}].id (duplicado)`);
+      ids.add(el.id as string);
+    }
+  }
+
+  const rawSources = raw.version === 1 || raw.dataSources === undefined ? [] : raw.dataSources;
+  if (!Array.isArray(rawSources)) return fail('badField', 'dataSources');
+  for (let i = 0; i < rawSources.length; i++) {
+    const bad = checkSource(rawSources[i], i);
+    if (bad) return fail('badField', bad);
+  }
+  const rawEmbedded = raw.version === 1 || raw.embeddedStyles === undefined ? [] : raw.embeddedStyles;
+  if (!Array.isArray(rawEmbedded)) return fail('badField', 'embeddedStyles');
+  for (let i = 0; i < rawEmbedded.length; i++) {
+    const bad = checkEmbeddedStyle(rawEmbedded[i], i);
+    if (bad) return fail('badField', bad);
+  }
+
+  const pages: DashPage[] = (rawPages as Record<string, unknown>[]).map((pg) => ({
+    id: pg.id as string,
+    name: pg.name as string,
+    note: isStr(pg.note) ? pg.note : '',
+    elements: cleanElements(pg.elements as Record<string, unknown>[]),
+  }));
+  const sources = (rawSources as Record<string, unknown>[]).map((src) => ({
+    ...src,
+    connection: isStr(src.connection) ? src.connection : '',
+    note: isStr(src.note) ? src.note : '',
+  })) as unknown as DataSource[];
+
   const now = new Date().toISOString();
+  const { elements: _v1Elements, ...rest } = raw;
   const doc = {
-    ...raw,
+    ...rest,
+    version: DOC_VERSION,
     description: raw.description ?? '',
     style: cleanStyle,
-    elements,
+    pages,
+    dataSources: sources,
+    embeddedStyles: rawEmbedded as StyleTokens[],
     createdAt: isStr(raw.createdAt) ? raw.createdAt : now,
     updatedAt: isStr(raw.updatedAt) ? raw.updatedAt : now,
   } as unknown as MMDDocument;

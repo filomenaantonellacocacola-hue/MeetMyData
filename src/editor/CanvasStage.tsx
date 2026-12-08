@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Konva from 'konva';
 import { Stage, Layer, Rect } from 'react-konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
-import { useDocStore } from '../store/doc';
+import { useDocStore, selectElements } from '../store/doc';
 import { useUiStore } from '../store/ui';
 import { useActiveTokens } from '../lib/useActiveTokens';
 import { registerCanvasExporter } from '../lib/canvasExport';
@@ -57,6 +57,7 @@ function runGesture(onMove: (ev: MouseEvent) => void, onUp: (ev: MouseEvent) => 
 
 export function CanvasStage() {
   const doc = useDocStore((s) => s.doc);
+  const pageElements = useDocStore(selectElements);
   const tool = useDocStore((s) => s.tool);
   const lang = useUiStore((s) => s.lang);
   const tokens = useActiveTokens();
@@ -165,7 +166,7 @@ export function CanvasStage() {
         if (e.evt.button !== 0 || useViewStore.getState().spaceDown) return;
         e.cancelBubble = true;
         const s = useDocStore.getState();
-        const ids = expandToGroups(s.doc.elements, [id]);
+        const ids = expandToGroups(selectElements(s), [id]);
         if (e.evt.shiftKey) {
           const allIn = ids.every((i) => s.selectedIds.includes(i));
           s.select(allIn ? s.selectedIds.filter((i) => !ids.includes(i)) : [...new Set([...s.selectedIds, ...ids])]);
@@ -176,11 +177,11 @@ export function CanvasStage() {
       onClick(id, e) {
         if (e.evt.button !== 0 || e.evt.shiftKey) return;
         const s = useDocStore.getState();
-        if (s.selectedIds.length > 1 && s.selectedIds.includes(id)) s.select(expandToGroups(s.doc.elements, [id]));
+        if (s.selectedIds.length > 1 && s.selectedIds.includes(id)) s.select(expandToGroups(selectElements(s), [id]));
       },
       onDblClick(id) {
         const s = useDocStore.getState();
-        const el = s.doc.elements.find((x) => x.id === id);
+        const el = selectElements(s).find((x) => x.id === id);
         if (!el) return;
         // Dentro de un grupo, el primer doble clic "entra" al elemento; el siguiente edita su texto.
         if (el.groupId && !(s.selectedIds.length === 1 && s.selectedIds[0] === id)) {
@@ -191,8 +192,8 @@ export function CanvasStage() {
       },
       onDragStart(id) {
         const s = useDocStore.getState();
-        const base = s.selectedIds.includes(id) ? s.selectedIds : expandToGroups(s.doc.elements, [id]);
-        const els = s.doc.elements.filter((e) => base.includes(e.id) && !e.locked && !e.hidden);
+        const base = s.selectedIds.includes(id) ? s.selectedIds : expandToGroups(selectElements(s), [id]);
+        const els = selectElements(s).filter((e) => base.includes(e.id) && !e.locked && !e.hidden);
         const ids = els.map((e) => e.id);
         dragRef.current = {
           ids,
@@ -269,7 +270,7 @@ export function CanvasStage() {
         const box = boxFromDrag(a, toDoc(ev.clientX, ev.clientY));
         setMarquee(box);
         const st = useDocStore.getState();
-        const hits = expandToGroups(st.doc.elements, marqueeHits(st.doc.elements, box));
+        const hits = expandToGroups(selectElements(st), marqueeHits(selectElements(st), box));
         const next = [...new Set([...base, ...hits])];
         if (next.join() !== st.selectedIds.join()) st.select(next);
       },
@@ -437,7 +438,7 @@ export function CanvasStage() {
             ))}
           </Layer>
           <Layer name="mmd-content" ref={contentRef}>
-            {doc.elements.map((el) =>
+            {pageElements.map((el) =>
               el.hidden ? null : (
                 <ElementNode
                   key={el.id}
