@@ -18,6 +18,7 @@
     "konva": "^10.13.0",
     "lucide-react": "^1.88.0",
     "nanoid": "^6.0.2",
+    "polygon-clipping": "^0.15.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-konva": "^19.3.2",

@@ -106,10 +106,16 @@ export interface ImageElement extends BaseElement {
 
 export interface FreehandElement extends BaseElement {
   kind: 'freehand';
-  points: number[]; // relativos a (x, y)
+  /** Trazo de lápiz: puntos relativos a (x, y). Para figuras fusionadas, el primer anillo de `rings`. */
+  points: number[];
   closed: boolean;
   /** Si el trazo se reconoció como figura (Fase 2). */
   recognizedAs?: 'rect' | 'ellipse' | 'line' | 'triangle' | null;
+  /** Figura fusionada (Fase 2): anillos cerrados relativos a (x, y), relleno par-impar
+   *  (el primero es el contorno exterior; los que quedan dentro son huecos; puede haber varias islas). */
+  rings?: number[][];
+  /** Tipos de las figuras que se fusionaron, para describirla en el .md (p. ej. ['rect','ellipse']). */
+  mergedFrom?: ElementKind[];
 }
 
 /** Propiedades editables de un molde. Claves comunes:

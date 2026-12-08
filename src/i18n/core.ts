@@ -13,6 +13,7 @@ export const core: Dict = {
     'kind.text': 'Texto',
     'kind.image': 'Imagen',
     'kind.freehand': 'Trazo libre',
+    'kind.merged': 'Figura fusionada',
     'kind.component': 'Componente',
 
     'component.kpi': 'KPI',
@@ -74,6 +75,7 @@ export const core: Dict = {
     'kind.text': 'Text',
     'kind.image': 'Image',
     'kind.freehand': 'Freehand',
+    'kind.merged': 'Merged shape',
     'kind.component': 'Component',
 
     'component.kpi': 'KPI',
