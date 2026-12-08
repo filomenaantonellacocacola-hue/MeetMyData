@@ -145,3 +145,35 @@ export function containment(elements: DashElement[]): Map<string, string> {
   }
   return out;
 }
+
+export type CanvasSide = 'left' | 'right' | 'top' | 'bottom';
+
+export interface Overflow {
+  side: CanvasSide;
+  /** Píxeles que sobresalen (redondeados, ≥ 1). */
+  px: number;
+}
+
+/** Por qué lados se sale la caja del lienzo (orden fijo: izquierda, derecha, arriba, abajo). Sin tolerancia visible: < 0.5 px no cuenta. */
+export function canvasOverflow(doc: MMDDocument, b: Rect): Overflow[] {
+  const W = doc.canvas.width;
+  const H = doc.canvas.height;
+  const raw: [CanvasSide, number][] = [
+    ['left', -b.x],
+    ['right', b.x + b.w - W],
+    ['top', -b.y],
+    ['bottom', b.y + b.h - H],
+  ];
+  return raw.map(([side, v]) => ({ side, px: Math.round(v) })).filter((o) => o.px >= 1);
+}
+
+/** La caja recortada al lienzo (si se sale por completo, queda de ancho/alto 0 pegada al borde). */
+export function clipToCanvas(doc: MMDDocument, b: Rect): Rect {
+  const W = doc.canvas.width;
+  const H = doc.canvas.height;
+  const x0 = Math.min(W, Math.max(0, b.x));
+  const y0 = Math.min(H, Math.max(0, b.y));
+  const x1 = Math.min(W, Math.max(0, b.x + b.w));
+  const y1 = Math.min(H, Math.max(0, b.y + b.h));
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
