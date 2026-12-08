@@ -13,6 +13,8 @@ export function isTypingTarget(t: EventTarget | null): boolean {
 
 /** Devuelve la acción de archivo de una combinación de teclas (o null). Pura: se prueba sola. */
 export function shortcutFor(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>): 'new' | 'open' | 'save' | 'saveAs' | 'exportPlan' | null {
+  // Alt+N = Nuevo: en el navegador Ctrl+N está reservado (abre otra ventana) y no se puede interceptar.
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.key.toLowerCase() === 'n') return 'new';
   if (!(e.ctrlKey || e.metaKey) || e.altKey) return null;
   const k = e.key.toLowerCase();
   if (k === 'n' && !e.shiftKey) return 'new';

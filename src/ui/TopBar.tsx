@@ -1,4 +1,5 @@
 // Barra superior: logo, menús Archivo y Exportar, nombre editable, indicador de cambios e idioma.
+import { isElectron } from '../lib/bridge';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, FileDown, FilePlus2, FolderOpen, Image as ImageIcon, Palette, Save, SaveAll } from 'lucide-react';
 import { useUiStore } from '../store/ui';
@@ -125,7 +126,7 @@ export function TopBar() {
   useFileShortcuts();
 
   const fileItems: (Item | 'sep')[] = [
-    { label: t('file.new'), shortcut: 'Ctrl+N', icon: <FilePlus2 size={16} />, run: () => void newProject() },
+    { label: t('file.new'), shortcut: isElectron() ? 'Ctrl+N' : 'Alt+N', icon: <FilePlus2 size={16} />, run: () => void newProject() },
     { label: t('file.open'), shortcut: 'Ctrl+O', icon: <FolderOpen size={16} />, run: () => void openProject() },
     'sep',
     { label: t('file.save'), shortcut: 'Ctrl+S', icon: <Save size={16} />, run: () => void saveProject(false) },

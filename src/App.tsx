@@ -7,11 +7,30 @@ import { DocumentPanel } from './editor/DocumentPanel';
 import { StyleGallery } from './styles/StyleGallery';
 import { TopBar } from './ui/TopBar';
 import { useUiStore, type RightTab } from './store/ui';
+import { useDocStore } from './store/doc';
+import { isElectron } from './lib/bridge';
+import { useEffect } from 'react';
 import { useT } from './i18n';
 
 const TABS: RightTab[] = ['element', 'styles', 'document'];
 
+/** Versión web: avisa antes de cerrar la pestaña si hay cambios sin guardar.
+ *  (En Electron no: ahí beforeunload bloquearía el cierre de la ventana sin preguntar.) */
+function useUnsavedGuard() {
+  useEffect(() => {
+    if (isElectron()) return;
+    const onBefore = (e: BeforeUnloadEvent) => {
+      if (!useDocStore.getState().dirty) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBefore);
+    return () => window.removeEventListener('beforeunload', onBefore);
+  }, []);
+}
+
 export default function App() {
+  useUnsavedGuard();
   const t = useT();
   const tab = useUiStore((s) => s.rightTab);
   const setTab = useUiStore((s) => s.setRightTab);

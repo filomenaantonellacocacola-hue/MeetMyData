@@ -1,32 +1,29 @@
-# React + TypeScript + Vite
+# Meet my data
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Diseña la arquitectura visual de tu dashboard HTML y entrégasela a tu IA favorita para que lo construya.
 
-Currently, two official plugins are available:
+**Úsala en el navegador:** https://filomenaantonellacocacola-hue.github.io/MeetMyData/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Qué hace
+- Lienzo para armar el plano: figuras, texto, imágenes (logo), notas en cada elemento.
+- 24 moldes de dashboard: KPI, 12 gráficas, tabla, filtros, pestañas, encabezado, menú lateral…
+- Lápiz con trazo recto y redondeo automático de figuras; fusión de figuras (Ctrl+Shift+M).
+- 28 estilos, de suaves a crudos, con vista previa al pasar el mouse; combina colores, tipografía, forma, gráficas y espaciado de estilos distintos.
+- Exporta el **plano para IA** (`.md` + imagen + logos), una imagen PNG o la guía de un estilo (`.md` + `.css`).
+- Español e inglés.
 
-## React Compiler
+La app solo diseña: los datos y el backend los conectas tú después.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Versión web vs. escritorio
+- En la web, el plano para IA se descarga como un `.zip` (el `.md`, su imagen y la carpeta de imágenes). Descomprímelo y pásale el `.md` (y la imagen) a tu IA.
+- "Nuevo" es **Alt+N** en el navegador (Ctrl+N lo reserva el navegador).
+- Todo corre en tu navegador: tus planos no se suben a ningún servidor. Guarda tu proyecto (`.mmd`) para no perderlo.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Desarrollo
+```bash
+npm install
+npm run dev        # versión web en http://localhost:5173
+npm test           # pruebas
+npm run dist       # app de escritorio portable para Windows (../app/Meet my data.exe)
 ```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Pila: Electron + Vite + React + TypeScript + Konva + Zustand. Fuentes empaquetadas (licencia OFL).

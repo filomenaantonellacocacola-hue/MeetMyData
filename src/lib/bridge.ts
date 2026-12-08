@@ -1,6 +1,9 @@
 // Puente de archivos. En Electron usa diálogos nativos; en el navegador (npm run dev)
-// usa descargas y <input type="file"> para que todo se pueda probar sin Electron.
+// (versión web / GitHub Pages) usa descargas y <input type="file">. Si hay archivos extra
+// (imagen del plano, logos), todo se descarga en UN .zip con la misma estructura de carpetas,
+// para que el .md encuentre sus imágenes con rutas relativas.
 // DUEÑO: Lead. Los devs lo usan, no lo editan.
+import { strToU8, zipSync } from 'fflate';
 
 export interface FilePayload {
   text?: string;
@@ -70,10 +73,32 @@ function downloadBlob(name: string, blob: Blob) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function payloadToBytes(p: FilePayload): Uint8Array {
+  if (typeof p.text === 'string') return strToU8(p.text);
+  const bin = atob(p.base64 ?? '');
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+/** Arma el .zip de la versión web: principal + extras con sus rutas relativas (sin salir de la raíz). */
+export function buildZip(req: SaveRequest): Uint8Array {
+  const files: Record<string, Uint8Array> = { [req.defaultName]: payloadToBytes(req.main) };
+  for (const e of req.extras ?? []) {
+    const rel = e.relPath.replace(/\\/g, '/').split('/').filter((s) => s && s !== '..' && s !== '.').join('/');
+    if (rel) files[rel] = payloadToBytes(e);
+  }
+  return zipSync(files, { level: 6 });
+}
+
 export async function saveFiles(req: SaveRequest): Promise<SaveResult> {
   if (window.mmdNative) return window.mmdNative.saveFiles(req);
+  if (req.extras && req.extras.length > 0) {
+    const zipName = req.defaultName.replace(/\.[^.]+$/, '') + '.zip';
+    downloadBlob(zipName, new Blob([buildZip(req) as BlobPart], { type: 'application/zip' }));
+    return { canceled: false, filePath: zipName };
+  }
   downloadBlob(req.defaultName, payloadToBlob(req.main));
-  for (const e of req.extras ?? []) downloadBlob(e.relPath.replace(/[\\/]/g, '__'), payloadToBlob(e));
   return { canceled: false, filePath: req.defaultName };
 }
 
