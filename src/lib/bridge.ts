@@ -14,6 +14,8 @@ export interface SaveRequest {
   main: FilePayload;
   /** Archivos extra que se guardan junto al principal (p. ej. "mi-dashboard_assets/logo.jpg"). */
   extras?: (FilePayload & { relPath: string })[];
+  /** Solo Electron: si viene, se escribe directo en esa ruta sin abrir el diálogo ("Guardar"). */
+  targetPath?: string;
 }
 
 export interface SaveResult {
@@ -30,6 +32,8 @@ export interface OpenRequest {
 export interface OpenResult {
   canceled: boolean;
   name?: string;
+  /** Ruta completa del archivo abierto (solo Electron). */
+  filePath?: string;
   text?: string;
   base64?: string;
 }

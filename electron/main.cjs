@@ -43,10 +43,10 @@ function toBuffer(payload) {
 // Guarda un archivo principal y, opcionalmente, archivos extra junto a él (rutas relativas).
 ipcMain.handle('mmd:saveFiles', async (event, req) => {
   const win = BrowserWindow.fromWebContents(event.sender);
-  const res = await dialog.showSaveDialog(win, {
-    defaultPath: req.defaultName,
-    filters: req.filters,
-  });
+  // "Guardar" sobre un archivo ya guardado: escribe directo, sin diálogo.
+  const res = typeof req.targetPath === 'string' && req.targetPath
+    ? { canceled: false, filePath: req.targetPath }
+    : await dialog.showSaveDialog(win, { defaultPath: req.defaultName, filters: req.filters });
   if (res.canceled || !res.filePath) return { canceled: true };
   await fs.writeFile(res.filePath, toBuffer(req.main));
   const written = [res.filePath];

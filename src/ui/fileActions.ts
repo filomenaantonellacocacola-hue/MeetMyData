@@ -25,7 +25,6 @@ export const resetCurrentPath = () => {
 };
 
 /** El puente puede aceptar una ruta destino para guardar sin preguntar (si no, abre el diálogo). */
-type SaveRequestWithPath = SaveRequest & { targetPath?: string };
 
 const baseName = (p: string) => p.split(/[\\/]/).pop() ?? p;
 const shownPath = (r: SaveResult) => r.filePath ?? '';
@@ -52,7 +51,7 @@ const localDate = () => {
 // ------------------------------------------------------------------ proyecto (.mmd)
 async function saveProjectInner(asNew: boolean): Promise<boolean> {
   const { doc } = useDocStore.getState();
-  const req: SaveRequestWithPath = {
+  const req: SaveRequest = {
     defaultName: `${docSlug(doc)}.${PROJECT_EXT}`,
     filters: MMD_FILTER,
     main: { text: serializeProject(doc) },
@@ -115,7 +114,7 @@ export async function openProject(): Promise<void> {
     }
     useDocStore.getState().loadDocument(parsed.doc);
     useUiStore.getState().setPreviewStyle(null);
-    currentPath = (res as OpenResult & { filePath?: string }).filePath ?? null;
+    currentPath = res.filePath ?? null;
     toast(t('file.opened', { name: res.name ?? parsed.doc.name }));
   });
 }
