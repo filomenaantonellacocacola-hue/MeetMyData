@@ -1,9 +1,10 @@
 // Muestrario de estilos ("tarjetas de pintura"). DUEÑO: Mez.
 // Al pasar el mouse: useUiStore.setPreviewStyle(id) (el lienzo se pinta con ese estilo).
 // Al hacer clic: useDocStore.setStyle({ baseStyleId: id }).
-import { useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { Check, Download } from 'lucide-react';
-import { listFamilies, listStyles, listUses } from './catalog';
+import { memo, useCallback, useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { Blend, Check, Download } from 'lucide-react';
+import { hasMix, listFamilies, listStyles, listUses, MIX_PARTS, mixParts, selectionId, withMixPart } from './catalog';
+import { MixPanel, MixStatus } from './StyleMix';
 import { fontStack } from './fontStack';
 import { ensureStyleFonts } from './fonts';
 import { useDocStore } from '../store/doc';
@@ -12,7 +13,7 @@ import { useT } from '../i18n';
 import { cardPaintFor, shadowCss } from '../render/paint';
 import { rngFor } from '../render/seed';
 import { exportStyleGuide } from '../ui/fileActions';
-import type { StyleFamily, StyleTokens, StyleUse } from '../types/style';
+import type { StyleFamily, StylePart, StyleTokens, StyleUse } from '../types/style';
 
 type ModeFilter = 'all' | 'light' | 'dark';
 
@@ -82,10 +83,11 @@ export function StyleMini({ tokens, kpiLabel }: { tokens: StyleTokens; kpiLabel:
   );
 }
 
-function StyleCard({ st, active, onPick }: { st: StyleTokens; active: boolean; onPick: (id: string) => void }) {
+function StyleCardImpl({ st, active, isBase, roles, onPick }: { st: StyleTokens; active: boolean; isBase: boolean; roles: string; onPick: (id: string) => void }) {
   const t = useT();
   const lang = useUiStore((s) => s.lang);
   const setPreview = useUiStore((s) => s.setPreviewStyle);
+  const [only, setOnly] = useState(false);
   const p = st.palette;
   const strip = [p.background, p.surface, p.primary, p.accent, ...p.series.slice(0, 5)];
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -95,9 +97,19 @@ function StyleCard({ st, active, onPick }: { st: StyleTokens; active: boolean; o
       onPick(st.id);
     }
   };
+  const roleList = roles ? roles.split(',').map((r) => t(`styles.mix.short.${r}`)).join(' · ') : '';
+  const useOnly = (part: StylePart) => {
+    const sel = useDocStore.getState().doc.style;
+    useDocStore.getState().setStyle(withMixPart(sel, part, st.id));
+    setOnly(false);
+  };
+  const previewOnly = (part: StylePart | null) => {
+    if (!part) return setPreview(st.id);
+    setPreview(selectionId(withMixPart(useDocStore.getState().doc.style, part, st.id)));
+  };
   return (
     <div
-      className={active ? 'sg-card active' : 'sg-card'}
+      className={active ? 'sg-card active' : roles || isBase ? 'sg-card involved' : 'sg-card'}
       role="button"
       tabIndex={0}
       aria-pressed={active}
@@ -113,6 +125,11 @@ function StyleCard({ st, active, onPick }: { st: StyleTokens; active: boolean; o
         <span className="sg-badge">
           <Check size={12} strokeWidth={3} />
           {t('styles.inUse')}
+        </span>
+      )}
+      {!active && (isBase || roles) && (
+        <span className="sg-badge soft">
+          {isBase ? t('styles.mix.base') : roleList}
         </span>
       )}
       <div className="sg-strip" aria-hidden="true">
@@ -134,8 +151,40 @@ function StyleCard({ st, active, onPick }: { st: StyleTokens; active: boolean; o
         </div>
         <p className="sg-desc">{st.description[lang]}</p>
         <div className="sg-uses">{st.uses.map((u) => t(`use.${u}`)).join(' · ')}</div>
+        {only && (
+          <div className="sg-only" role="menu" onMouseLeave={() => previewOnly(null)} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+            {MIX_PARTS.map((part) => (
+              <button
+                key={part}
+                type="button"
+                role="menuitem"
+                className="sg-chip"
+                onMouseEnter={() => previewOnly(part)}
+                onFocus={() => previewOnly(part)}
+                onClick={() => useOnly(part)}
+              >
+                {t(`styles.mix.short.${part}`)}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="sg-actions">
           <button
+            type="button"
+            className={only ? 'sg-dl on' : 'sg-dl'}
+            title={t('styles.useOnlyTip')}
+            aria-expanded={only}
+            onClick={(e) => {
+              e.stopPropagation();
+              setOnly(!only);
+            }}
+            onKeyDown={(e) => e.stopPropagation()}
+          >
+            <Blend size={13} />
+            {t('styles.useOnly')}
+          </button>
+          <button
+            type="button"
             className="sg-dl"
             title={t('styles.downloadTip')}
             onClick={(e) => {
@@ -153,14 +202,25 @@ function StyleCard({ st, active, onPick }: { st: StyleTokens; active: boolean; o
   );
 }
 
+const StyleCard = memo(StyleCardImpl);
+
 export function StyleGallery() {
   const t = useT();
   const setStyle = useDocStore((s) => s.setStyle);
-  const current = useDocStore((s) => s.doc.style.baseStyleId);
+  const sel = useDocStore((s) => s.doc.style);
+  const current = sel.baseStyleId;
   const setPreview = useUiStore((s) => s.setPreviewStyle);
   const [family, setFamily] = useState<StyleFamily | 'all'>('all');
   const [use, setUse] = useState<StyleUse | 'all'>('all');
   const [mode, setMode] = useState<ModeFilter>('all');
+  const mixed = hasMix(sel);
+  // qué partes aporta cada estilo a la combinación actual ("palette,typography"), para marcarlas en las tarjetas
+  const rolesById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const x of mixParts(sel)) m.set(x.style.id, [m.get(x.style.id), x.part].filter(Boolean).join(','));
+    return m;
+  }, [sel]);
+  const onPick = useCallback((id: string) => setStyle({ baseStyleId: id }), [setStyle]);
 
   useEffect(() => {
     // las fuentes de todos los estilos listas para que la vista previa del lienzo salga con su tipografía
@@ -181,6 +241,8 @@ export function StyleGallery() {
   return (
     <div className="sg">
       <p className="sg-hint">{t('styles.hint')}</p>
+      <MixStatus />
+      <MixPanel />
       <div className="sg-filters">
         <div className="sg-chips" role="group" aria-label={t('styles.filter.family')}>
           <button className={family === 'all' ? 'sg-chip on' : 'sg-chip'} aria-pressed={family === 'all'} onClick={() => setFamily('all')}>
@@ -237,7 +299,14 @@ export function StyleGallery() {
           <h3 className="sg-group-title">{t(`family.${g.f}`)}</h3>
           <div className="sg-grid">
             {g.items.map((st) => (
-              <StyleCard key={st.id} st={st} active={st.id === current} onPick={(id) => setStyle({ baseStyleId: id })} />
+              <StyleCard
+                key={st.id}
+                st={st}
+                active={!mixed && st.id === current}
+                isBase={mixed && st.id === current}
+                roles={rolesById.get(st.id) ?? ''}
+                onPick={onPick}
+              />
             ))}
           </div>
         </section>
