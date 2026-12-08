@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useDocStore, type Tool } from '../store/doc';
 import { expandToGroups } from './geometry';
-import { pasteAny, pickAndInsertImage, startEditing } from './actions';
+import { handlePasteEvent, pasteAny, pickAndInsertImage, startEditing } from './actions';
 import { useViewStore } from './view';
 
 /** Letra de la tecla, tolerante a otras distribuciones de teclado. */
@@ -30,6 +30,14 @@ export const TOOL_KEYS: Record<string, Tool> = { v: 'select', h: 'hand', r: 'rec
 function selectionIds(): string[] {
   const s = useDocStore.getState();
   return expandToGroups(s.doc.elements, s.selectedIds);
+}
+
+let pasteSeen = false;
+
+export function handlePaste(e: ClipboardEvent): void {
+  if (isTypingTarget(e.target) || useViewStore.getState().editing) return;
+  pasteSeen = true;
+  handlePasteEvent(e);
 }
 
 export function handleKeyDown(e: KeyboardEvent): void {
@@ -73,8 +81,12 @@ export function handleKeyDown(e: KeyboardEvent): void {
         navigator.clipboard?.writeText('mmd-copy').catch(() => undefined);
         return;
       case 'v':
-        e.preventDefault();
-        void pasteAny();
+        // No se cancela la tecla: el navegador dispara el evento "paste" (sin pedir permisos).
+        // Si por alguna razón no llega, a los 120 ms se usa la API del portapapeles como respaldo.
+        pasteSeen = false;
+        setTimeout(() => {
+          if (!pasteSeen) void pasteAny();
+        }, 120);
         return;
       case 'g': {
         e.preventDefault();
@@ -174,10 +186,12 @@ export function useEditorShortcuts(): void {
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     window.addEventListener('blur', reset);
+    window.addEventListener('paste', handlePaste);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       window.removeEventListener('blur', reset);
+      window.removeEventListener('paste', handlePaste);
     };
   }, []);
 }

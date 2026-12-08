@@ -102,10 +102,11 @@ interface NumProps {
   step?: number;
   suffix?: string;
   decimals?: number;
+  disabled?: boolean;
   ariaLabel?: string;
 }
 
-export function NumberField({ value, onLive, onDone, min, max, step = 1, suffix, decimals = 1, ariaLabel }: NumProps) {
+export function NumberField({ value, onLive, onDone, min, max, step = 1, suffix, decimals = 1, ariaLabel, disabled }: NumProps) {
   const fmt = (v: number) => String(roundTo(v, decimals));
   const [draft, setDraft] = useState(fmt(value));
   const dirty = useRef(false);
@@ -139,6 +140,7 @@ export function NumberField({ value, onLive, onDone, min, max, step = 1, suffix,
         type="number"
         inputMode="decimal"
         aria-label={ariaLabel}
+        disabled={disabled}
         value={draft}
         step={step}
         min={min}

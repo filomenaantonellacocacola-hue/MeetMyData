@@ -182,3 +182,5 @@
 .layer:hover .layer-btn, .layer-btn.on { opacity: 1; }
 .layer-btn:hover { background: var(--ui-border); color: var(--ui-text); }
 .layer-btn.on { color: var(--ui-accent); }
+
+.f-input:disabled { opacity: 0.5; background: var(--ui-bg); cursor: not-allowed; }

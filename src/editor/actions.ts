@@ -215,3 +215,13 @@ export async function pasteAny(): Promise<void> {
   if (await pasteImageFromSystem()) return;
   useDocStore.getState().pasteClipboard();
 }
+
+/** Evento 'paste' del navegador (no necesita permisos): imagen del sistema o portapapeles interno. */
+export function handlePasteEvent(e: ClipboardEvent): void {
+  const cd = e.clipboardData;
+  const files = [...Array.from(cd?.files ?? []), ...Array.from(cd?.items ?? []).filter((i) => i.kind === 'file').map((i) => i.getAsFile())];
+  const img = files.find((f): f is File => !!f && f.type.startsWith('image/'));
+  e.preventDefault();
+  if (img) void importImageFile(img);
+  else useDocStore.getState().pasteClipboard();
+}

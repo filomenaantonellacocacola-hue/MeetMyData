@@ -66,11 +66,31 @@ export function UiLayer({ getNode, marquee, draft }: Props) {
   const singleLine = tool === 'select' && !editing && selected.length === 1 && isLine(selected[0]) && !selected[0].locked ? (selected[0] as LineElement) : null;
   const hasImage = trEls.some((e) => e.kind === 'image');
 
+  // react-konva dibuja con su propio renderizador, que confirma los cambios del árbol de Konva un poco
+  // DESPUÉS que React DOM: el nodo de un elemento recién creado (o con otro tamaño) puede no estar listo
+  // cuando corre este efecto. Por eso se reintenta por cuadros hasta encontrar todos los nodos.
   useEffect(() => {
     const tr = trRef.current;
     if (!tr) return;
-    tr.nodes(trEls.map((e) => getNode(e.id)).filter((n): n is Konva.Node => !!n));
-    tr.getLayer()?.batchDraw();
+    let cancelled = false;
+    let tries = 0;
+    const attach = () => {
+      if (cancelled) return;
+      const found = trEls.map((e) => getNode(e.id)).filter((n): n is Konva.Node => !!n);
+      if (found.length < trEls.length && tries++ < 20) {
+        requestAnimationFrame(attach);
+        return;
+      }
+      tr.nodes(found);
+      tr.forceUpdate();
+      tr.getLayer()?.batchDraw();
+    };
+    attach();
+    // segunda pasada tras el siguiente cuadro: toma el tamaño ya aplicado a los nodos
+    requestAnimationFrame(attach);
+    return () => {
+      cancelled = true;
+    };
   }, [trEls, elements, getNode]);
 
   const boundBox = (oldBox: TBox, newBox: TBox): TBox => {

@@ -208,13 +208,13 @@ export function ElementPanel({ el }: { el: DashElement }) {
 
       <Section title={t('editor.insp.geometry')}>
         <div className="f-grid2">
-          <Row label={t('editor.geo.x')}><NumberField ariaLabel={t('editor.geo.x')} value={el.x} onLive={(v) => set({ x: v })} onDone={doneEdit} /></Row>
-          <Row label={t('editor.geo.y')}><NumberField ariaLabel={t('editor.geo.y')} value={el.y} onLive={(v) => set({ y: v })} onDone={doneEdit} /></Row>
+          <Row label={t('editor.geo.x')}><NumberField disabled={el.locked} ariaLabel={t('editor.geo.x')} value={el.x} onLive={(v) => set({ x: v })} onDone={doneEdit} /></Row>
+          <Row label={t('editor.geo.y')}><NumberField disabled={el.locked} ariaLabel={t('editor.geo.y')} value={el.y} onLive={(v) => set({ y: v })} onDone={doneEdit} /></Row>
           {!line && (
             <>
-              <Row label={t('editor.geo.w')}><NumberField ariaLabel={t('editor.geo.w')} value={el.width} min={8} onLive={widthChange} onDone={doneEdit} /></Row>
-              <Row label={t('editor.geo.h')}><NumberField ariaLabel={t('editor.geo.h')} value={el.height} min={8} onLive={heightChange} onDone={doneEdit} /></Row>
-              <Row label={t('editor.geo.rot')}><NumberField ariaLabel={t('editor.geo.rot')} value={el.rotation} min={-360} max={360} suffix="°" onLive={(v) => set({ rotation: v })} onDone={doneEdit} /></Row>
+              <Row label={t('editor.geo.w')}><NumberField disabled={el.locked} ariaLabel={t('editor.geo.w')} value={el.width} min={8} onLive={widthChange} onDone={doneEdit} /></Row>
+              <Row label={t('editor.geo.h')}><NumberField disabled={el.locked} ariaLabel={t('editor.geo.h')} value={el.height} min={8} onLive={heightChange} onDone={doneEdit} /></Row>
+              <Row label={t('editor.geo.rot')}><NumberField disabled={el.locked} ariaLabel={t('editor.geo.rot')} value={el.rotation} min={-360} max={360} suffix="°" onLive={(v) => set({ rotation: v })} onDone={doneEdit} /></Row>
             </>
           )}
         </div>

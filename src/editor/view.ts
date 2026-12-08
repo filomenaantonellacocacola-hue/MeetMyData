@@ -22,6 +22,8 @@ interface ViewState extends View {
   editing: EditTarget | null;
   guides: Guide[];
   hoverId: string | null;
+  /** Mientras el usuario no haya movido el zoom ni la vista, al cambiar el tamaño de la ventana se vuelve a ajustar. */
+  autoFit: boolean;
 
   setContainer(w: number, h: number): void;
   setView(v: View): void;
@@ -51,13 +53,17 @@ export const useViewStore = create<ViewState>((set, get) => ({
   editing: null,
   guides: [],
   hoverId: null,
+  autoFit: true,
 
-  setContainer: (width, height) => set({ width, height }),
+  setContainer: (width, height) => {
+    set({ width, height });
+    if (get().autoFit) get().fit();
+  },
   setView: (v) => set({ scale: v.scale, x: v.x, y: v.y }),
-  panBy: (dx, dy) => set((s) => ({ x: s.x + dx, y: s.y + dy })),
+  panBy: (dx, dy) => set((s) => ({ x: s.x + dx, y: s.y + dy, autoFit: false })),
   zoomTo: (scale, px, py) => {
     const s = get();
-    set(zoomAt(s, scale, px ?? s.width / 2, py ?? s.height / 2));
+    set({ ...zoomAt(s, scale, px ?? s.width / 2, py ?? s.height / 2), autoFit: false });
   },
   zoomStep: (dir) => {
     const s = get();
@@ -68,7 +74,7 @@ export const useViewStore = create<ViewState>((set, get) => ({
   fit: () => {
     const { width, height } = get();
     const c = useDocStore.getState().doc.canvas;
-    set(fitView({ width, height }, c));
+    set({ ...fitView({ width, height }, c), autoFit: true });
   },
   setSpace: (spaceDown) => set({ spaceDown }),
   setShift: (shiftDown) => set({ shiftDown }),

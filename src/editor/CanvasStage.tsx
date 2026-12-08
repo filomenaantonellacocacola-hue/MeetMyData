@@ -109,6 +109,7 @@ export function CanvasStage() {
     stageHolder.stage = stageRef.current;
     stageHolder.container = wrapRef.current;
     registerCanvasExporter(exportPaperImage);
+    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__mmd = { doc: useDocStore, view: useViewStore, ui: useUiStore };
     return () => {
       registerCanvasExporter(null);
       stageHolder.stage = null;
@@ -226,6 +227,7 @@ export function CanvasStage() {
       onDragEnd() {
         const d = dragRef.current;
         dragRef.current = null;
+        useViewStore.getState().setHover(null); // durante el arrastre Konva no avisa cuando el puntero sale
         useViewStore.getState().setGuides([]);
         if (!d || (d.delta.x === 0 && d.delta.y === 0)) return;
         useDocStore.getState().updateElements(
