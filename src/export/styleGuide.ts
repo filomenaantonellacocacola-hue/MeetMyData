@@ -5,6 +5,13 @@ import type { StyleTokens } from '../types/style';
 import { translate } from '../i18n';
 import { fontStack } from '../styles/fontStack';
 import { shadowCss } from '../render/paint';
+import { isMixTokens, mixSummary, parseSelectionId } from '../styles/catalog';
+import { slugify } from './slug';
+
+/** Nombre base de los archivos de una guía: el id del estilo, o el nombre (slug) si es una combinación. */
+export function guideSlug(t: StyleTokens, lang: Lang): string {
+  return isMixTokens(t) ? slugify(t.name[lang], 'estilo-combinado', 110) : t.id;
+}
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
 const mk = (lang: Lang): T => (key, vars) => translate(lang, key, vars);
@@ -167,6 +174,10 @@ export function styleGuideMarkdown(t: StyleTokens, lang: Lang, opts?: { cssName?
   out.push(`- ${tr('export.guide.name')}: ${t.name[lang]}`);
   out.push(`- ${tr('export.guide.family')}: ${translate(lang, `family.${t.family}`)} (${t.mode === 'dark' ? tr('export.md.mode.dark') : tr('export.md.mode.light')})`);
   out.push(`- ${tr('export.guide.description')}: ${t.description[lang]}`);
+  if (isMixTokens(t)) {
+    const sel = parseSelectionId(t.id);
+    if (sel) out.push(`- ${tr('export.guide.mix')}: ${mixSummary(sel, lang)}`);
+  }
   out.push(`- ${tr('export.guide.uses')}: ${t.uses.map((u) => translate(lang, `use.${u}`)).join(', ')}`);
   out.push('');
   out.push(styleSectionMarkdown(t, lang));

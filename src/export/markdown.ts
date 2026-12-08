@@ -7,6 +7,7 @@ import { asciiMap } from './ascii';
 import { boxOf, containment, gridColumns, pct, readingRows, visibleElements } from './layout';
 import { safeFileName, slugify, uniqueName } from './slug';
 import { styleSectionMarkdown } from './styleGuide';
+import { hasMix, mixSummary, resolveTokens } from '../styles/catalog';
 
 export interface PlanOptions {
   appVersion: string;
@@ -52,8 +53,10 @@ function parseDataUrl(src: string): { mime: string; base64: string } | null {
 
 const PROP_ORDER = ['title', 'value', 'unit', 'delta', 'deltaDirection', 'progress', 'series', 'points', 'rows', 'columns', 'items', 'orientation', 'showLegend', 'showGrid', 'sparkline'];
 
-export function planMarkdown(doc: MMDDocument, tokens: StyleTokens, opts: PlanOptions): PlanResult {
+export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: PlanOptions): PlanResult {
   const lang = doc.lang;
+  // Si el documento tiene una combinación y quien llama pasó solo el estilo base, se usa la combinación.
+  const tokens = hasMix(doc.style) && givenTokens.id === doc.style.baseStyleId ? resolveTokens(doc.style) : givenTokens;
   const t = (key: string, vars?: Record<string, string | number>) => translate(lang, key, vars);
   const yes = t('export.md.yes');
   const no = t('export.md.no');
@@ -73,7 +76,23 @@ export function planMarkdown(doc: MMDDocument, tokens: StyleTokens, opts: PlanOp
   }
 
   // ---- nombres de tipo y etiquetas ----
-  const typeName = (e: DashElement) => (e.kind === 'component' ? t(`component.${e.componentType}`) : t(`kind.${e.kind}`));
+  const typeName = (e: DashElement) => {
+    if (e.kind === 'component') return t(`component.${e.componentType}`);
+    if (e.kind === 'freehand') {
+      if (e.mergedFrom?.length) return t('kind.merged');
+      if (e.recognizedAs === 'triangle') return t('export.md.kind.triangle');
+      if (e.recognizedAs === 'rect' || e.recognizedAs === 'ellipse' || e.recognizedAs === 'line') return t(`kind.${e.recognizedAs}`);
+      return t(e.closed ? 'export.md.kind.freehandClosed' : 'export.md.kind.freehandOpen');
+    }
+    return t(`kind.${e.kind}`);
+  };
+  /** Nombre largo del tipo (la figura fusionada dice de qué figuras viene). */
+  const typeDetail = (e: DashElement): string => {
+    if (e.kind === 'freehand' && e.mergedFrom?.length) {
+      return t('export.md.mergedOf', { name: t('kind.merged'), kinds: e.mergedFrom.map((k) => t(`kind.${k}`).toLowerCase()).join(' + ') });
+    }
+    return typeName(e);
+  };
   const oneLine = (s: string) => s.replace(/\s*\r?\n\s*/g, ' ⏎ ');
   const shownLabel = (e: DashElement): string => e.label ?? '';
   /** Etiqueta mostrable: vacía si no hay o si es igual al nombre del tipo (evita `KPI "KPI"`). */
@@ -86,6 +105,12 @@ export function planMarkdown(doc: MMDDocument, tokens: StyleTokens, opts: PlanOp
   const typeCode = (e: DashElement): string => {
     if (e.kind === 'component') return `component:${e.componentType}`;
     if (e.kind === 'rect' || e.kind === 'ellipse') return `shape:${e.kind}`;
+    if (e.kind === 'freehand') {
+      if (e.mergedFrom?.length) return 'shape:merged';
+      if (e.recognizedAs === 'triangle') return 'shape:triangle';
+      if (e.recognizedAs === 'rect' || e.recognizedAs === 'ellipse') return `shape:${e.recognizedAs}`;
+      if (e.recognizedAs === 'line') return 'line';
+    }
     return e.kind;
   };
   const colsText = (a: number, b: number) => (a === b ? t('export.md.col1', { a }) : t('export.md.cols', { a, b }));
@@ -131,11 +156,14 @@ export function planMarkdown(doc: MMDDocument, tokens: StyleTokens, opts: PlanOp
   for (const e of ordered) counts.set(typeName(e), (counts.get(typeName(e)) ?? 0) + 1);
   const countText = [...counts.entries()].map(([n, c]) => `${c} ${n}`).join(', ');
   const presetName = t(`export.md.preset.${doc.canvas.preset}`);
+  const styleLine = hasMix(doc.style)
+    ? t('export.md.s1.styleMixed', { summary: mixSummary(doc.style, lang) })
+    : `${tokens.name[lang]} (${translate(lang, `family.${tokens.family}`)}, ${tokens.mode === 'dark' ? t('export.md.mode.dark') : t('export.md.mode.light')})`;
   out.push(`## ${t('export.md.s1.title')}`);
   out.push(`- ${t('export.md.s1.purpose')}: ${doc.description?.trim() ? doc.description.trim() : t('export.md.s1.noPurpose')}`);
   out.push(`- ${t('export.md.s1.canvas')}: ${doc.canvas.width}×${doc.canvas.height} px (${presetName})`);
   out.push(`- ${t('export.md.s1.grid')}: ${t('export.md.s1.gridValue', { columns: doc.grid.columns, gutter: doc.grid.gutter, margin: doc.grid.margin })}`);
-  out.push(`- ${t('export.md.s1.style')}: ${tokens.name[lang]} (${translate(lang, `family.${tokens.family}`)}, ${tokens.mode === 'dark' ? t('export.md.mode.dark') : t('export.md.mode.light')})`);
+  out.push(`- ${t('export.md.s1.style')}: ${styleLine}`);
   out.push(`- ${t('export.md.s1.elements')}: ${ordered.length}${countText ? ` (${countText})` : ''}`);
   out.push(`- ${t('export.md.s1.image')}: \`${opts.imageName}\``);
   out.push('');
@@ -174,7 +202,7 @@ export function planMarkdown(doc: MMDDocument, tokens: StyleTokens, opts: PlanOp
     const [ca, cz] = gridColumns(doc, b.x, b.w);
     out.push('');
     out.push(`### ${ref} · ${headingOf(e)}`);
-    out.push(`- ${t('export.md.f.type')}: ${typeName(e)} (\`${typeCode(e)}\`)`);
+    out.push(`- ${t('export.md.f.type')}: ${typeDetail(e)} (\`${typeCode(e)}\`)`);
     out.push(
       `- ${t('export.md.f.position')}: ${t('export.md.f.positionValue', {
         x: Math.round(b.x),
@@ -191,6 +219,13 @@ export function planMarkdown(doc: MMDDocument, tokens: StyleTokens, opts: PlanOp
       const pts: string[] = [];
       for (let i = 0; i + 1 < e.points.length; i += 2) pts.push(`(${Math.round(e.x + e.points[i])}, ${Math.round(e.y + e.points[i + 1])})`);
       out.push(`- ${t('export.md.f.points')}: ${pts.join(' → ')}`);
+      if (e.kind === 'freehand' && e.rings && e.rings.length > 1) {
+        e.rings.slice(1).forEach((ring, ri) => {
+          const rp: string[] = [];
+          for (let i = 0; i + 1 < ring.length; i += 2) rp.push(`(${Math.round(e.x + ring[i])}, ${Math.round(e.y + ring[i + 1])})`);
+          out.push(`- ${t('export.md.f.ring', { n: ri + 2 })}: ${rp.join(' → ')}`);
+        });
+      }
     }
     if (e.kind === 'component') {
       const content = componentContent(e, t, yes, no);
@@ -198,7 +233,7 @@ export function planMarkdown(doc: MMDDocument, tokens: StyleTokens, opts: PlanOp
     } else if (e.kind === 'text') {
       if (e.label) out.push(`- ${t('export.md.f.text')}: "${oneLine(e.label)}"`);
       out.push(`- ${t('export.md.f.align')}: ${t(`export.md.align.${e.align ?? 'left'}`)}`);
-    } else if (e.kind === 'rect' || e.kind === 'ellipse') {
+    } else if (e.kind === 'rect' || e.kind === 'ellipse' || (e.kind === 'freehand' && (e.closed || e.rings?.length))) {
       if (e.label) out.push(`- ${t('export.md.f.text')}: "${oneLine(e.label)}"`);
     }
     const own = ownStyle(e, t);

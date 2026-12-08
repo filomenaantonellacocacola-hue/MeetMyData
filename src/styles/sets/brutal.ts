@@ -39,7 +39,7 @@ export const brutalStyles: StyleTokens[] = [
     inspiredBy: 'images (1).jfif',
     palette: {
       background: '#fffaf0', surface: '#ffffff', surfaceAlt: '#ffb000', border: '#1a1a1a',
-      text: '#1a1a1a', textMuted: '#505050', primary: '#ff9500', accent: '#1a6dff',
+      text: '#1a1a1a', textMuted: '#3f3f3f', primary: '#ff9500', accent: '#1a6dff',
       positive: '#007a3d', negative: '#d9241d', warning: '#e69500',
       series: ['#ff9500', '#1a6dff', '#009e50', '#e5261f', '#1a1a1a', '#8e44ad'],
     },

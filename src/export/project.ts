@@ -67,6 +67,13 @@ export function parseProject(text: string): ParseResult {
   if (!isObj(grid) || !isNum(grid.columns) || grid.columns < 1 || !isNum(grid.gutter) || !isNum(grid.margin)) return fail('badField', 'grid');
   const style = raw.style;
   if (!isObj(style) || !isStr(style.baseStyleId)) return fail('badField', 'style');
+  // Combinación de estilos (opcional): solo se conservan partes con texto; el resto lo resuelve el catálogo.
+  const cleanStyle: Record<string, unknown> = { baseStyleId: style.baseStyleId };
+  if (isObj(style.mix)) {
+    const mix: Record<string, string> = {};
+    for (const [k, v] of Object.entries(style.mix)) if (isStr(v)) mix[k] = v;
+    if (Object.keys(mix).length) cleanStyle.mix = mix;
+  }
   if (!Array.isArray(raw.elements)) return fail('badField', 'elements');
   const ids = new Set<string>();
   for (let i = 0; i < raw.elements.length; i++) {
@@ -90,6 +97,7 @@ export function parseProject(text: string): ParseResult {
   const doc = {
     ...raw,
     description: raw.description ?? '',
+    style: cleanStyle,
     elements,
     createdAt: isStr(raw.createdAt) ? raw.createdAt : now,
     updatedAt: isStr(raw.updatedAt) ? raw.updatedAt : now,

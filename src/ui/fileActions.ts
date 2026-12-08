@@ -9,7 +9,7 @@ import { PROJECT_EXT } from '../types/document';
 import { resolveTokens, getStyle } from '../styles/catalog';
 import { planMarkdown, docSlug } from '../export/markdown';
 import { parseProject, serializeProject } from '../export/project';
-import { styleCss, styleGuideMarkdown } from '../export/styleGuide';
+import { guideSlug, styleCss, styleGuideMarkdown } from '../export/styleGuide';
 import { APP_VERSION } from '../export/version';
 import { askDiscard, showErrorDialog } from './dialogs';
 
@@ -165,14 +165,15 @@ export async function exportStyleGuide(styleId?: string): Promise<void> {
     try {
       const { doc } = useDocStore.getState();
       const tokens = styleId ? getStyle(styleId) : resolveTokens(doc.style);
-      const css = `${tokens.id}.css`;
+      const slug = guideSlug(tokens, doc.lang);
+      const css = `${slug}.css`;
       const res = await saveFiles({
-        defaultName: `${tokens.id}.md`,
+        defaultName: `${slug}.md`,
         filters: [{ name: 'Markdown', extensions: ['md'] }],
         main: { text: styleGuideMarkdown(tokens, doc.lang, { cssName: css }) },
         extras: [{ relPath: css, text: styleCss(tokens) }],
       });
-      if (!res.canceled) toast(t('export.guide.done', { path: shownPath(res) || `${tokens.id}.md` }));
+      if (!res.canceled) toast(t('export.guide.done', { path: shownPath(res) || `${slug}.md` }));
     } catch (e) {
       toast(t('export.failed', { msg: errMsg(e) }));
     }

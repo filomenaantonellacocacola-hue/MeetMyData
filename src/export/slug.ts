@@ -1,14 +1,14 @@
 // Nombres de archivo seguros a partir del nombre del dashboard. Puro.
 
 /** "Mi Dashboard de Ventas ñandú" → "mi-dashboard-de-ventas-nandu". Vacío → "dashboard". */
-export function slugify(name: string, fallback = 'dashboard'): string {
+export function slugify(name: string, fallback = 'dashboard', max = 60): string {
   const s = name
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 60)
+    .slice(0, max)
     .replace(/-+$/g, '');
   return s || fallback;
 }
