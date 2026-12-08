@@ -195,3 +195,70 @@
 .layer-btn.on { color: var(--ui-accent); }
 
 .f-input:disabled { opacity: 0.5; background: var(--ui-bg); cursor: not-allowed; }
+
+/* ---------------------------------------------------------------- paneles ocultables (T10) */
+.lib-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.panel-hide-btn {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+  border: none; border-radius: 6px; background: transparent; color: var(--ui-muted); cursor: pointer;
+}
+.panel-hide-btn:hover { background: var(--ui-bg); color: var(--ui-text); }
+.tabs .panel-hide-btn { align-self: center; margin: 0 6px 0 2px; }
+.panel-edge {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 7; width: 16px; height: 72px;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  border: 1px solid var(--ui-border); background: var(--ui-panel); color: var(--ui-muted); cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+.panel-edge.left { left: 0; border-left: none; border-radius: 0 8px 8px 0; }
+.panel-edge.right { right: 0; border-right: none; border-radius: 8px 0 0 8px; }
+.panel-edge:hover { width: 22px; color: var(--ui-accent); background: var(--ui-accent-soft); }
+
+/* ---------------------------------------------------------------- barra de páginas (T10) */
+.page-bar {
+  flex: none; height: 36px; display: flex; align-items: stretch; gap: 4px; padding: 0 6px;
+  background: var(--ui-panel); border-top: 1px solid var(--ui-border); position: relative; z-index: 8;
+}
+.page-tabs { flex: 0 1 auto; min-width: 0; display: flex; align-items: stretch; gap: 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.page-tab {
+  position: relative; flex: none; display: inline-flex; align-items: center; gap: 4px; max-width: 220px; padding: 0 6px 0 12px;
+  margin-top: -1px; border-top: 2px solid transparent; color: var(--ui-muted); cursor: pointer; user-select: none; white-space: nowrap;
+}
+.page-tab:hover { background: var(--ui-bg); color: var(--ui-text); }
+.page-tab.active { background: var(--ui-accent-soft); color: var(--ui-accent); font-weight: 600; border-top-color: var(--ui-accent); }
+.page-tab.dragging { opacity: 0.45; }
+.page-tab.drop-before::before, .page-drop-end { content: ''; position: absolute; left: -2px; top: 4px; bottom: 4px; width: 3px; border-radius: 2px; background: var(--ui-accent); }
+.page-drop-end { position: relative; flex: none; left: auto; top: auto; align-self: stretch; margin: 4px 0; }
+.page-tab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.page-tab-more {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0;
+  border: none; border-radius: 4px; background: transparent; color: inherit; cursor: pointer; opacity: 0;
+}
+.page-tab:hover .page-tab-more, .page-tab.active .page-tab-more { opacity: 0.75; }
+.page-tab-more:hover { opacity: 1; background: rgba(0, 0, 0, 0.08); }
+.page-tab-input {
+  height: 24px; padding: 0 6px; margin-right: 6px; border: 1px solid var(--ui-accent); border-radius: 5px; outline: none;
+  background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 0 0 3px var(--ui-accent-soft); font-weight: 400;
+}
+.page-add {
+  flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 26px;
+  border: none; border-radius: 6px; background: transparent; color: var(--ui-muted); cursor: pointer;
+}
+.page-add:hover { background: var(--ui-bg); color: var(--ui-accent); }
+.page-menu {
+  position: fixed; z-index: 2000; min-width: 210px; max-width: 280px; padding: 4px; display: flex; flex-direction: column;
+  background: var(--ui-panel); border: 1px solid var(--ui-border); border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+}
+.page-menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: none; border-radius: 6px;
+  background: transparent; color: var(--ui-text); text-align: left; cursor: pointer;
+}
+.page-menu-item:hover:not(:disabled), .page-menu-item:focus-visible { background: var(--ui-bg); outline: none; }
+.page-menu-item:disabled { opacity: 0.4; cursor: default; }
+.page-menu-item.danger { color: #b91c1c; }
+.page-menu-sep { height: 1px; margin: 4px 2px; background: var(--ui-border); }
+.page-confirm, .page-note { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+.page-confirm p { margin: 0; line-height: 1.4; }
+.page-confirm-btns { display: flex; gap: 8px; }
+.page-note { width: 260px; }
+.page-note-title { font-weight: 600; }
