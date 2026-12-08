@@ -2,43 +2,44 @@
 // CONTRATO (firmas que usa el editor; no cambiar sin avisar al Lead):
 //   listStyles(): StyleTokens[]                  -> todos, ordenados por FAMILY_ORDER
 //   getStyle(id): StyleTokens                    -> el estilo o el de por defecto si no existe
-//   resolveTokens(sel: StyleSelection): StyleTokens -> estilo final (Fase 2: aplica sel.mix)
-// STUB del Lead: un solo estilo para que la app compile. Mez lo reemplaza.
+//   resolveTokens(sel: StyleSelection): StyleTokens -> estilo final (Fase 2: aplicará sel.mix)
 import type { StyleSelection } from '../types/document';
-import type { StyleTokens } from '../types/style';
+import { FAMILY_ORDER, type StyleFamily, type StyleTokens, type StyleUse } from '../types/style';
+import { lightStyles } from './sets/light';
+import { darkStyles } from './sets/dark';
+import { brutalStyles } from './sets/brutal';
 
-const saasLimpio: StyleTokens = {
-  id: 'saas-limpio',
-  name: { es: 'SaaS limpio', en: 'Clean SaaS' },
-  family: 'saas',
-  description: { es: 'Tarjetas blancas, números grandes.', en: 'White cards, big numbers.' },
-  uses: ['ejecutivo', 'ventas', 'marketing'],
-  mode: 'light',
-  palette: {
-    background: '#f4f5f7', surface: '#ffffff', surfaceAlt: '#f9fafb', border: '#e5e7eb',
-    text: '#111827', textMuted: '#6b7280', primary: '#2563eb', accent: '#7c3aed',
-    positive: '#16a34a', negative: '#dc2626', warning: '#f59e0b',
-    series: ['#2563eb', '#7c3aed', '#14b8a6', '#f59e0b', '#ef4444', '#64748b'],
-  },
-  typography: {
-    headingFamily: 'Inter', bodyFamily: 'Inter', numberFamily: 'Inter',
-    headingWeight: 600, numberWeight: 700, baseSize: 13, kpiSize: 32, uppercaseLabels: false, letterSpacing: 0,
-  },
-  shape: { radius: 12, borderWidth: 1, shadow: 'soft', cardStyle: 'elevated' },
-  layout: { density: 'comfortable', gap: 16, padding: 16 },
-  charts: { lineWidth: 2, curve: 'smooth', gridLines: 'horizontal', barRadius: 4, areaOpacity: 0.15, donutThickness: 0.35 },
-};
+/** Id del estilo por defecto (el mismo que usa src/store/doc.ts). */
+export const FALLBACK_STYLE_ID = 'saas-limpio';
 
-const ALL: StyleTokens[] = [saasLimpio];
+const familyIndex = (f: StyleFamily) => FAMILY_ORDER.indexOf(f);
+
+// Orden estable: por familia (de suave a crudo) y, dentro de ella, el orden en que se declararon.
+const ALL: StyleTokens[] = [...lightStyles, ...darkStyles, ...brutalStyles]
+  .map((s, i) => ({ s, i }))
+  .sort((a, b) => familyIndex(a.s.family) - familyIndex(b.s.family) || a.i - b.i)
+  .map((x) => x.s);
 
 export function listStyles(): StyleTokens[] {
   return ALL;
 }
 
 export function getStyle(id: string): StyleTokens {
-  return ALL.find((s) => s.id === id) ?? saasLimpio;
+  return ALL.find((s) => s.id === id) ?? ALL.find((s) => s.id === FALLBACK_STYLE_ID) ?? ALL[0];
 }
 
 export function resolveTokens(sel: StyleSelection): StyleTokens {
   return getStyle(sel.baseStyleId);
+}
+
+/** Familias que tienen al menos un estilo, en orden de suave a crudo. */
+export function listFamilies(): StyleFamily[] {
+  return FAMILY_ORDER.filter((f) => ALL.some((s) => s.family === f));
+}
+
+/** Usos recomendados que aparecen en el catálogo (para el filtro). */
+export function listUses(): StyleUse[] {
+  const set = new Set<StyleUse>();
+  for (const s of ALL) for (const u of s.uses) set.add(u);
+  return [...set];
 }
