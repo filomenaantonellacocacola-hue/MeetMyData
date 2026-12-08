@@ -14,6 +14,7 @@ import {
   type Box, type Guide, type Pt,
 } from './geometry';
 import { loadImage } from './images';
+import { mergeInStore } from './merge';
 import { useViewStore, viewCenterDoc } from './view';
 
 /** Tipo de dato que lleva un molde arrastrado desde la biblioteca. */
@@ -59,6 +60,17 @@ export function snapBox(box: Box, excludeIds: string[], altKey = false): { box: 
 export function snapPoint(p: Pt, altKey = false): { point: Pt; guides: Guide[] } {
   const r = snapBox({ x: p.x, y: p.y, width: 0, height: 0 }, [], altKey);
   return { point: { x: r.box.x, y: r.box.y }, guides: r.guides };
+}
+
+// ------------------------------------------------------------------ fusionar figuras
+
+/** Funde las figuras seleccionadas en una sola silueta (un paso de historial). true si se fusionó. */
+export function mergeSelection(ids: string[]): boolean {
+  const tokens = resolveTokens(useDocStore.getState().doc.style);
+  const result = mergeInStore(ids, (el) => paintFor(el, tokens).cornerRadius);
+  if (result === 'blocked') toast('editor.merge.disabled');
+  else if (result === 'error') toast('editor.merge.error');
+  return result === 'ok';
 }
 
 // ------------------------------------------------------------------ texto

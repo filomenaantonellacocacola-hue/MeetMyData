@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useDocStore, type Tool } from '../store/doc';
 import { expandToGroups } from './geometry';
-import { handlePasteEvent, pasteAny, pickAndInsertImage, startEditing } from './actions';
+import { handlePasteEvent, mergeSelection, pasteAny, pickAndInsertImage, startEditing } from './actions';
 import { useViewStore } from './view';
 
 /** Letra de la tecla, tolerante a otras distribuciones de teclado. */
@@ -93,6 +93,14 @@ export function handleKeyDown(e: KeyboardEvent): void {
         const ids = selectionIds();
         if (e.shiftKey) doc.ungroupElements(ids);
         else if (ids.length > 1 && doc.groupElements(ids)) doc.select(ids);
+        return;
+      }
+      case 'm': {
+        // Ctrl+Shift+M: fusionar figuras (unión). Sin Shift no hace nada.
+        if (!e.shiftKey) return;
+        e.preventDefault();
+        const ids = selectionIds();
+        if (ids.length > 1) mergeSelection(ids);
         return;
       }
       case 'a':

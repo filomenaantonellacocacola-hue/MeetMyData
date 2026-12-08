@@ -3,11 +3,13 @@
 import {
   AlignEndHorizontal, AlignEndVertical, AlignHorizontalDistributeCenter,
   AlignStartHorizontal, AlignStartVertical, AlignVerticalDistributeCenter, AlignCenterHorizontal, AlignCenterVertical,
-  Copy, Group, MousePointer2, Trash2, Ungroup,
+  Combine, Copy, Group, MousePointer2, Trash2, Ungroup,
 } from 'lucide-react';
 import { useDocStore } from '../store/doc';
 import { useT } from '../i18n';
+import { mergeSelection } from './actions';
 import { expandToGroups, groupsIn, type AlignMode } from './geometry';
+import { mergeBlockReason } from './merge';
 import { ElementPanel } from './inspector/ElementPanel';
 import { IconButton, Section } from './inspector/fields';
 import { Layers } from './inspector/Layers';
@@ -27,6 +29,8 @@ function MultiPanel({ ids }: { ids: string[] }) {
   const store = useDocStore.getState();
   const elements = useDocStore((s) => s.doc.elements);
   const grouped = groupsIn(elements, ids).length > 0;
+  const block = mergeBlockReason(elements.filter((e) => ids.includes(e.id)));
+  const mergeTip = block === 'locked' ? t('editor.merge.locked') : block === 'kind' ? t('editor.merge.disabled') : t('editor.merge.help');
   return (
     <>
       <div className="insp-type">
@@ -61,6 +65,14 @@ function MultiPanel({ ids }: { ids: string[] }) {
             <Ungroup size={14} /> {t('editor.ungroup')}
           </button>
         </div>
+        <div className="f-btnrow wide">
+          <span className="f-tip-wrap" title={mergeTip}>
+            <button className="f-btn" disabled={block !== null} aria-label={t('editor.merge')} title={mergeTip} onClick={() => mergeSelection(ids)}>
+              <Combine size={14} /> {t('editor.merge')}
+            </button>
+          </span>
+        </div>
+        {block !== null && <div className="f-hint">{mergeTip}</div>}
         <div className="f-btnrow wide">
           <button className="f-btn" onClick={() => store.duplicateElements(ids)}>
             <Copy size={14} /> {t('editor.act.duplicate')}

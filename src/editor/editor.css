@@ -175,6 +175,8 @@
 .f-btn:hover:not(:disabled) { background: var(--ui-bg); }
 .f-btn:disabled { opacity: 0.4; cursor: default; }
 .f-btn.danger { color: #dc2626; }
+.f-tip-wrap { flex: 1; display: flex; }
+.f-tip-wrap .f-btn { flex: 1; }
 .f-btn.danger:hover { background: #fef2f2; border-color: #fecaca; }
 
 /* ---------------------------------------------------------------- capas */
