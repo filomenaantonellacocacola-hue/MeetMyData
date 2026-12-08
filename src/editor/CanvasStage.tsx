@@ -394,7 +394,7 @@ export function CanvasStage() {
           </Layer>
           <Layer name="mmd-grid" listening={false} visible={doc.grid.show}>
             {cols.map((c, i) => (
-              <Rect key={i} x={c.x} y={0} width={c.width} height={doc.canvas.height} fill="rgba(236,72,153,0.07)" stroke="rgba(236,72,153,0.22)" strokeWidth={1} strokeScaleEnabled={false} />
+              <Rect key={i} x={c.x} y={0} width={c.width} height={doc.canvas.height} fill="rgba(236,72,153,0.035)" stroke="rgba(236,72,153,0.18)" strokeWidth={1} strokeScaleEnabled={false} />
             ))}
           </Layer>
           <Layer name="mmd-content" ref={contentRef}>
