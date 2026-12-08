@@ -116,6 +116,26 @@ export function cardPaintFor(style: ElementStyleOverride, t: StyleTokens): CardP
 export function paintFor(el: DashElement, t: StyleTokens): Paint {
   const s = el.style ?? {};
   const ty = t.typography;
+  // Trazo de lápiz cerrado o figura fusionada: figura rellena del estilo (como una tarjeta, pero sin esquinas
+  // redondeadas porque su contorno ya es el dibujo). Se garantiza un borde de ≥ 1 px para que no desaparezca.
+  if (el.kind === 'freehand' && (el.closed || !!el.rings?.length)) {
+    const card = cardPaintFor(s, t);
+    return {
+      textColor: s.textColor ?? t.palette.text,
+      opacity: s.opacity ?? 1,
+      letterSpacing: ty.letterSpacing,
+      uppercase: ty.uppercaseLabels,
+      cardStyle: t.shape.cardStyle,
+      fill: card.fill,
+      stroke: card.stroke,
+      strokeWidth: Math.max(1, card.strokeWidth),
+      cornerRadius: 0,
+      fontFamily: fontStack(ty.headingFamily),
+      fontSize: s.fontSize ?? ty.baseSize + 3,
+      fontWeight: s.fontWeight ?? ty.headingWeight,
+      shadow: card.shadow,
+    };
+  }
   const isLine = el.kind === 'line' || el.kind === 'arrow' || el.kind === 'freehand';
   const textColor = s.textColor ?? t.palette.text;
   const base = {
