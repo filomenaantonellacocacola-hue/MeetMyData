@@ -25,7 +25,7 @@ export function isTypingTarget(t: EventTarget | null): boolean {
   return false;
 }
 
-export const TOOL_KEYS: Record<string, Tool> = { v: 'select', h: 'hand', r: 'rect', o: 'ellipse', l: 'line', a: 'arrow', t: 'text' };
+export const TOOL_KEYS: Record<string, Tool> = { v: 'select', h: 'hand', r: 'rect', o: 'ellipse', l: 'line', a: 'arrow', t: 'text', p: 'pencil' };
 
 function selectionIds(): string[] {
   const s = useDocStore.getState();

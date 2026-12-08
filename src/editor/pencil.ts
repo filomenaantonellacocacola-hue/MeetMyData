@@ -3,7 +3,7 @@
 // rectángulo y triángulo). DUEÑA: Astra (T4).
 import type { DashElement, FreehandElement } from '../types/document';
 import type { NewElement } from '../store/doc';
-import { lineGeometry, roundTo, type Box, type Pt } from './geometry';
+import { MIN_SIZE, lineGeometry, roundTo, type Box, type Pt } from './geometry';
 
 /** Curvatura con la que se dibuja el trazo libre (tension de Konva). */
 export const PENCIL_TENSION = 0.4;
@@ -411,6 +411,22 @@ export function strokeToElement(raw: Pt[], o: StrokeOptions): ElementDraft | nul
   }
   if (isStraight(raw)) return lineElement(first, raw[raw.length - 1]);
   return freehandElement(rdp(raw, o.tolerance), false);
+}
+
+/** Escala un trazo/figura fusionada al redimensionarlo con el Transformer: los puntos (y anillos) se
+ *  escriben ya escalados y width/height reales; así la escala del nodo vuelve a 1, igual que el resto. */
+export function scaleFreehand(el: FreehandElement, sx: number, sy: number): Partial<FreehandElement> {
+  let kx = sx;
+  let ky = sy;
+  if (el.width > 0 && kx !== 1 && el.width * kx < MIN_SIZE) kx = MIN_SIZE / el.width;
+  if (el.height > 0 && ky !== 1 && el.height * ky < MIN_SIZE) ky = MIN_SIZE / el.height;
+  const scale = (a: number[]) => a.map((v, i) => roundTo(v * (i % 2 === 0 ? kx : ky), 2));
+  return {
+    width: roundTo(el.width * kx, 2),
+    height: roundTo(el.height * ky, 2),
+    points: scale(el.points),
+    ...(el.rings ? { rings: el.rings.map(scale) } : {}),
+  };
 }
 
 // ---------------------------------------------------------------- a demanda (Inspector)

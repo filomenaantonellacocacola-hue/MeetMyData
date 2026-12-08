@@ -26,7 +26,7 @@ describe('textos: cobertura de claves editor.*', () => {
 
   it('las claves construidas dinámicamente tienen todas sus variantes', () => {
     const expectKeys = [
-      ...['select', 'hand', 'rect', 'ellipse', 'line', 'arrow', 'text', 'image', 'undo', 'redo'].map((k) => `editor.tool.${k}`),
+      ...['select', 'hand', 'rect', 'ellipse', 'line', 'arrow', 'text', 'pencil', 'image', 'undo', 'redo'].map((k) => `editor.tool.${k}`),
       ...['indicators', 'charts', 'tables', 'controls', 'structure'].map((k) => `editor.library.cat.${k}`),
       ...['columns', 'gutter', 'margin'].map((k) => `editor.grid.${k}`),
       ...['title', 'value', 'unit', 'delta', 'deltaDirection', 'series', 'points', 'rows', 'columns', 'items', 'progress', 'orientation', 'showLegend', 'showGrid'].map((k) => `editor.prop.${k}`),

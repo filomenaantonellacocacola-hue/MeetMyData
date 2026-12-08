@@ -1,5 +1,5 @@
 // Barra de herramientas vertical: seleccionar, mano, figuras, texto, imagen y deshacer/rehacer. DUEÑA: Astra.
-import { Circle, Hand, Image as ImageIcon, Minus, MousePointer2, MoveUpRight, Redo2, Square, Type, Undo2, type LucideIcon } from 'lucide-react';
+import { Circle, Hand, Image as ImageIcon, Minus, MousePointer2, MoveUpRight, Pencil, Redo2, Square, Type, Undo2, type LucideIcon } from 'lucide-react';
 import { useDocStore, type Tool } from '../store/doc';
 import { useT } from '../i18n';
 import { pickAndInsertImage } from './actions';
@@ -19,6 +19,7 @@ const TOOLS: ToolDef[] = [
   { id: 'line', icon: Minus, key: 'L' },
   { id: 'arrow', icon: MoveUpRight, key: 'A' },
   { id: 'text', icon: Type, key: 'T' },
+  { id: 'pencil', icon: Pencil, key: 'P' },
   { id: 'image', icon: ImageIcon, key: 'I' },
 ];
 

@@ -99,6 +99,9 @@ interface DocState {
   cutSelection(ids?: string[]): void;
   pasteClipboard(): string[];
   selectAll(): void;
+  /** Reemplaza elementos por otros (un solo paso de historial). Los reemplazos ocupan la capa del
+   *  más alto de los reemplazados y quedan seleccionados. Devuelve sus ids. */
+  replaceElements(ids: string[], replacements: NewElement[]): string[];
 
   // ---- selección y herramienta ----
   select(ids: string[]): void;
@@ -294,6 +297,23 @@ export const useDocStore = create<DocState>((set, get) => ({
     return copies.map((c) => c.id);
   },
   selectAll: () => set((s) => ({ selectedIds: s.doc.elements.filter((e) => !e.hidden && !e.locked).map((e) => e.id) })),
+  replaceElements: (ids, replacements) => {
+    const s = get();
+    const gone = new Set(ids);
+    const els = s.doc.elements;
+    let at = -1;
+    els.forEach((e, i) => {
+      if (gone.has(e.id)) at = i;
+    });
+    if (at < 0 || replacements.length === 0) return [];
+    const added = replacements.map((r) => ({ ...r, id: r.id ?? nanoid(8) }) as DashElement);
+    const slot = els.slice(0, at).filter((e) => !gone.has(e.id)).length; // capa de la figura más alta
+    const rest = els.filter((e) => !gone.has(e.id));
+    rest.splice(slot, 0, ...added);
+    const newIds = added.map((e) => e.id);
+    set((st) => ({ ...commit(st, { ...st.doc, elements: rest }), selectedIds: newIds }));
+    return newIds;
+  },
 
   select: (ids) => set({ selectedIds: ids }),
   setTool: (tool) => set({ tool }),

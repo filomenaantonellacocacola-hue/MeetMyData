@@ -440,24 +440,29 @@ export interface LabelRect {
 }
 
 /** Dónde se dibuja y se edita el texto (label) de un elemento, en coordenadas locales del elemento. */
-export function labelRect(el: { kind: string; width: number; height: number; points?: number[]; align?: 'left' | 'center' | 'right' }): LabelRect {
+export function labelRect(el: { kind: string; width: number; height: number; points?: number[]; closed?: boolean; rings?: number[][]; align?: 'left' | 'center' | 'right' }): LabelRect {
   switch (el.kind) {
     case 'text':
       return { x: 0, y: 0, width: el.width, height: el.height, valign: 'top', align: el.align ?? 'left' };
     case 'component':
       return { x: 0, y: 0, width: el.width, height: Math.min(el.height, 36), valign: 'middle', align: 'left' };
     case 'line':
-    case 'arrow':
-    case 'freehand': {
+    case 'arrow': {
       const p = el.points ?? [0, 0, el.width, el.height];
       const mx = ((p[0] ?? 0) + (p[2] ?? el.width)) / 2;
       const my = ((p[1] ?? 0) + (p[3] ?? el.height)) / 2;
       return { x: mx - 90, y: my - 30, width: 180, height: 24, valign: 'bottom', align: 'center' };
     }
+    case 'freehand':
+      // Trazo cerrado o figura fusionada: el texto va centrado en su caja, como en un rectángulo.
+      // Trazo abierto: el texto queda arriba del centro de su caja.
+      return el.closed || el.rings
+        ? { x: 0, y: 0, width: el.width, height: el.height, valign: 'middle', align: 'center' }
+        : { x: el.width / 2 - 90, y: el.height / 2 - 30, width: 180, height: 24, valign: 'bottom', align: 'center' };
     default:
       return { x: 0, y: 0, width: el.width, height: el.height, valign: 'middle', align: 'center' };
   }
 }
 
 /** ¿Este tipo de elemento permite editar su texto con doble clic? */
-export const isTextEditable = (kind: string): boolean => kind !== 'image' && kind !== 'freehand';
+export const isTextEditable = (kind: string): boolean => kind !== 'image';

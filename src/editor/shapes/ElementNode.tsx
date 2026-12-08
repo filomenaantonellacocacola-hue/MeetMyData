@@ -1,14 +1,19 @@
 // Dibujo e interacción de UN elemento en el lienzo (figuras, texto, imagen, molde). DUEÑA: Astra.
 // El molde de componente lo dibuja <ComponentView/> (de Mez); aquí solo se le pone Group + eventos.
 import { memo, type ReactNode } from 'react';
-import { Group, Rect, Ellipse, Line, Arrow, Text, Image as KImage } from 'react-konva';
+import { Group, Rect, Ellipse, Line, Arrow, Text, Shape, Image as KImage } from 'react-konva';
+import type { Context } from 'konva/lib/Context';
 import type { KonvaEventObject } from 'konva/lib/Node';
+import type { Shape as KShape } from 'konva/lib/Shape';
 import { ComponentView } from '../../render/ComponentView';
-import { paintFor } from '../../render/paint';
-import type { DashElement, ImageElement, Lang } from '../../types/document';
+import type { Paint } from '../../render/paint';
+import type { DashElement, FreehandElement, ImageElement, Lang } from '../../types/document';
 import type { StyleTokens } from '../../types/style';
 import { labelRect } from '../geometry';
 import { useImage } from '../images';
+import { tracePath } from '../paths';
+import { PENCIL_TENSION } from '../pencil';
+import { isFilledFreehand, paintForElement } from './paintElement';
 
 type Ev = KonvaEventObject<MouseEvent>;
 type DragEv = KonvaEventObject<DragEvent>;
@@ -37,6 +42,52 @@ interface Props {
 }
 
 const HIT_FILL = 'rgba(0,0,0,0)';
+/** Zona cómoda para tocar un trazo delgado: al menos 12 px de pantalla. */
+const HIT_SCREEN_PX = 12;
+
+/** Trazo libre / figura fusionada: Shape propio (curva suave, varios anillos con relleno par-impar,
+ *  zona de toque de 12 px de pantalla que se recalcula con el zoom). */
+function FreehandShape({ el, p, shadow }: { el: FreehandElement; p: Paint; shadow: Record<string, unknown> }) {
+  const rings = el.rings && el.rings.length ? el.rings : null;
+  const filled = isFilledFreehand(el);
+  const tension = rings || el.recognizedAs ? 0 : PENCIL_TENSION;
+  const trace = (ctx: Context) => {
+    ctx.beginPath();
+    if (rings) for (const r of rings) tracePath(ctx, r, true, 0);
+    else tracePath(ctx, el.points, el.closed, tension);
+  };
+  return (
+    <Shape
+      width={el.width}
+      height={el.height}
+      fill={filled ? p.fill : undefined}
+      fillRule="evenodd"
+      stroke={p.stroke}
+      strokeWidth={p.strokeWidth}
+      lineCap="round"
+      lineJoin="round"
+      {...(filled ? shadow : {})}
+      sceneFunc={(ctx: Context, shape: KShape) => {
+        trace(ctx);
+        if (filled) ctx.fillStrokeShape(shape);
+        else ctx.strokeShape(shape);
+      }}
+      hitFunc={(ctx: Context, shape: KShape) => {
+        trace(ctx);
+        const scale = Math.abs(shape.getAbsoluteScale().x) || 1;
+        if (filled) {
+          ctx.setAttr('fillStyle', shape.colorKey);
+          ctx.fill('evenodd');
+        }
+        ctx.setAttr('strokeStyle', shape.colorKey);
+        ctx.setAttr('lineWidth', Math.max(HIT_SCREEN_PX / scale, p.strokeWidth));
+        ctx.setAttr('lineCap', 'round');
+        ctx.setAttr('lineJoin', 'round');
+        ctx.stroke();
+      }}
+    />
+  );
+}
 
 function ImageNode({ el }: { el: ImageElement }) {
   const img = useImage(el.src);
@@ -45,7 +96,7 @@ function ImageNode({ el }: { el: ImageElement }) {
 }
 
 function ElementNodeBase({ el, tokens, lang, interactive, hideLabel, handlers }: Props) {
-  const p = paintFor(el, tokens);
+  const p = paintForElement(el, tokens);
   const id = el.id;
   const label = hideLabel ? '' : el.label;
   const shadow = p.shadow
@@ -111,7 +162,12 @@ function ElementNodeBase({ el, tokens, lang, interactive, hideLabel, handlers }:
       break;
     }
     case 'freehand':
-      body = <Line points={el.points} closed={el.closed} stroke={p.stroke} fill={el.closed ? p.fill : undefined} strokeWidth={p.strokeWidth} lineCap="round" lineJoin="round" />;
+      body = (
+        <>
+          <FreehandShape el={el} p={p} shadow={shadow} />
+          {isFilledFreehand(el) || label ? labelText : null}
+        </>
+      );
       break;
     case 'text':
       body = (

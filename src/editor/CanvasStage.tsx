@@ -20,9 +20,12 @@ import {
   snapEnabled, snapPoint, snapThreshold, startEditing, toast,
 } from './actions';
 import { exportPaperImage } from './exporter';
+import { PencilOptions } from './PencilOptions';
+import { MIN_STROKE_SCREEN_PX, RDP_SCREEN_PX, straightEnd, strokeToElement } from './pencil';
+import { usePencilPrefs } from './pencilPrefs';
 import { ElementNode, type NodeHandlers } from './shapes/ElementNode';
 import { TextEditor } from './TextEditor';
-import { UiLayer, type Draft } from './UiLayer';
+import { UiLayer, type Draft, type ShapeDraft } from './UiLayer';
 import { ZoomControls } from './ZoomControls';
 import { stageHolder, useViewStore } from './view';
 import './editor.css';
@@ -279,7 +282,7 @@ export function CanvasStage() {
     const rawA = toDoc(evt.clientX, evt.clientY);
     const a = snapPoint(rawA, evt.altKey).point;
     let moved = false;
-    let last: Draft | null = null;
+    let last: ShapeDraft | null = null;
     runGesture(
       (ev) => {
         if (!moved && Math.hypot(ev.clientX - startScreen.x, ev.clientY - startScreen.y) > 3) moved = true;
@@ -311,6 +314,41 @@ export function CanvasStage() {
           st.addElement({ kind, ...common, ...geo });
         }
         st.setTool('select');
+      },
+    );
+  };
+
+  /** Lápiz: captura el trazo con el mouse, lo muestra en vivo y al soltar crea UN elemento (un paso de historial).
+   *  La herramienta sigue activa para dibujar otro trazo. */
+  const startPencil = (evt: MouseEvent) => {
+    const pts: Pt[] = [toDoc(evt.clientX, evt.clientY)];
+    const flat = () => pts.flatMap((p) => [p.x, p.y]);
+    const preview = (shift: boolean) => {
+      const a = pts[0];
+      const b = pts[pts.length - 1];
+      setDraft(shift ? { tool: 'pencil', pts: [a.x, a.y, straightEnd(a, b).x, straightEnd(a, b).y], straight: true } : { tool: 'pencil', pts: flat(), straight: false });
+    };
+    const push = (ev: MouseEvent) => {
+      const p = toDoc(ev.clientX, ev.clientY);
+      const last = pts[pts.length - 1];
+      if (Math.hypot(p.x - last.x, p.y - last.y) >= 0.75 / useViewStore.getState().scale) pts.push(p);
+    };
+    runGesture(
+      (ev) => {
+        push(ev);
+        preview(ev.shiftKey);
+      },
+      (ev) => {
+        setDraft(null);
+        push(ev);
+        const scale = useViewStore.getState().scale;
+        const el = strokeToElement(pts, {
+          tolerance: RDP_SCREEN_PX / scale,
+          minLength: MIN_STROKE_SCREEN_PX / scale,
+          shift: ev.shiftKey,
+          autoRound: usePencilPrefs.getState().autoRound,
+        });
+        if (el) useDocStore.getState().addElement(el);
       },
     );
   };
@@ -348,6 +386,7 @@ export function CanvasStage() {
     if (st.tool === 'select') startMarquee(evt);
     else if (st.tool === 'rect' || st.tool === 'ellipse' || st.tool === 'line' || st.tool === 'arrow') startDraw(evt, st.tool);
     else if (st.tool === 'text') startText(evt);
+    else if (st.tool === 'pencil') startPencil(evt);
   };
 
   // ---- soltar moldes de la biblioteca y archivos de imagen ----
@@ -417,6 +456,7 @@ export function CanvasStage() {
       </div>
       <TextEditor />
       <ZoomControls />
+      {tool === 'pencil' && <PencilOptions />}
     </>
   );
 }

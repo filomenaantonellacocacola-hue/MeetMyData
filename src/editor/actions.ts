@@ -101,7 +101,7 @@ export function fitTextHeight(el: TextElement, label: string): number {
 
 export function startEditing(id: string) {
   const el = useDocStore.getState().doc.elements.find((e) => e.id === id);
-  if (!el || el.locked || el.kind === 'image' || el.kind === 'freehand') return;
+  if (!el || el.locked || el.kind === 'image') return;
   useViewStore.getState().setEditing({ kind: 'element', id });
 }
 
