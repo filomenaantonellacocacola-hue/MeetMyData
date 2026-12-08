@@ -7,10 +7,11 @@ import {
 import { useDocStore } from '../../store/doc';
 import { useT } from '../../i18n';
 import { useActiveTokens } from '../../lib/useActiveTokens';
-import { paintFor } from '../../render/paint';
-import type { ComponentElement, DashElement, ElementStyleOverride, TextElement } from '../../types/document';
-import { fitTextHeight } from '../actions';
+import { paintForElement, isFilledFreehand } from '../shapes/paintElement';
+import type { ComponentElement, DashElement, ElementStyleOverride, FreehandElement, TextElement } from '../../types/document';
+import { fitTextHeight, toast } from '../actions';
 import { iconFor } from '../icons';
+import { reshapeFreehand, scaleFreehand, type ReshapeMode } from '../pencil';
 import { CheckField, ColorField, IconButton, NumberField, Row, Section, SelectField, TextField, doneEdit, liveEdit } from './fields';
 
 const KNOWN_PROPS = new Set([
@@ -39,11 +40,17 @@ export function ElementPanel({ el }: { el: DashElement }) {
   const t = useT();
   const tokens = useActiveTokens();
   const store = useDocStore.getState();
-  const paint = paintFor(el, tokens);
+  const paint = paintForElement(el, tokens);
   const Icon = iconFor(el);
-  const typeName = el.kind === 'component' ? t(`component.${el.componentType}`) : t(`kind.${el.kind}`);
+  const merged = el.kind === 'freehand' && !!el.rings?.length;
+  const typeName = el.kind === 'component' ? t(`component.${el.componentType}`) : merged || (el.kind === 'freehand' && el.mergedFrom?.length) ? t('kind.merged') : t(`kind.${el.kind}`);
   const line = isLine(el);
   const set = (patch: Partial<DashElement>) => liveEdit(el.id, patch);
+  const reshape = (mode: ReshapeMode) => {
+    const out = el.kind === 'freehand' ? reshapeFreehand(el, mode) : null;
+    if (out) useDocStore.getState().replaceElements([el.id], [out]);
+    else toast('editor.pencil.notRecognized');
+  };
 
   const setProp = (key: string, v: string | number | boolean) => {
     const cur = useDocStore.getState().doc.elements.find((e) => e.id === el.id) as ComponentElement | undefined;
@@ -54,12 +61,12 @@ export function ElementPanel({ el }: { el: DashElement }) {
     if (cur) useDocStore.getState().updateElement(el.id, { props: { ...cur.props, [key]: v } } as Partial<ComponentElement>);
   };
 
-  const hasFill = el.kind === 'rect' || el.kind === 'ellipse' || el.kind === 'component';
+  const hasFill = el.kind === 'rect' || el.kind === 'ellipse' || el.kind === 'component' || isFilledFreehand(el);
   const hasStroke = el.kind !== 'image' && el.kind !== 'text';
   const hasTextColor = !line && el.kind !== 'image';
   const hasAccent = el.kind === 'component';
   const hasRadius = el.kind === 'rect' || el.kind === 'component';
-  const hasFont = el.kind === 'rect' || el.kind === 'ellipse' || el.kind === 'text' || el.kind === 'component';
+  const hasFont = el.kind === 'rect' || el.kind === 'ellipse' || el.kind === 'text' || el.kind === 'component' || el.kind === 'freehand';
 
   const color = (key: 'fill' | 'stroke' | 'textColor' | 'accent', labelKey: string, styleColor: string) => (
     <ColorField
@@ -79,9 +86,19 @@ export function ElementPanel({ el }: { el: DashElement }) {
     />
   );
 
-  // Las imágenes conservan su proporción al escribir el ancho o el alto.
-  const widthChange = (w: number) => set(el.kind === 'image' ? { width: w, height: Math.max(8, Math.round((w * el.height) / el.width)) } : { width: w });
-  const heightChange = (h: number) => set(el.kind === 'image' ? { height: h, width: Math.max(8, Math.round((h * el.width) / el.height)) } : { height: h });
+  // Las imágenes conservan su proporción al escribir el ancho o el alto; un trazo escala sus puntos.
+  const widthChange = (w: number) =>
+    set(
+      el.kind === 'image'
+        ? { width: w, height: Math.max(8, Math.round((w * el.height) / el.width)) }
+        : el.kind === 'freehand' && el.width > 0 ? scaleFreehand(el, Math.max(8, w) / el.width, 1) : { width: w },
+    );
+  const heightChange = (h: number) =>
+    set(
+      el.kind === 'image'
+        ? { height: h, width: Math.max(8, Math.round((h * el.width) / el.height)) }
+        : el.kind === 'freehand' && el.height > 0 ? scaleFreehand(el, 1, Math.max(8, h) / el.height) : { height: h },
+    );
 
   return (
     <>
@@ -149,6 +166,25 @@ export function ElementPanel({ el }: { el: DashElement }) {
               </Row>
             );
           })}
+        </Section>
+      )}
+
+      {el.kind === 'freehand' && !merged && (
+        <Section title={t('editor.pencil.section')}>
+          <CheckField
+            checked={el.closed}
+            label={t('editor.pencil.closed')}
+            onChange={(v) => useDocStore.getState().updateElement(el.id, { closed: v } as Partial<FreehandElement>)}
+          />
+          <div className="f-btnrow wide">
+            <button className="f-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => reshape('shape')}>
+              {t('editor.pencil.perfect')}
+            </button>
+            <button className="f-btn" disabled={el.closed} onMouseDown={(e) => e.preventDefault()} onClick={() => reshape('straighten')}>
+              {t('editor.pencil.straighten')}
+            </button>
+          </div>
+          <div className="f-hint">{t('editor.pencil.help')}</div>
         </Section>
       )}
 

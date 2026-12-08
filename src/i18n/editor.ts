@@ -13,8 +13,27 @@ export const editor: Dict = {
     'editor.tool.arrow': 'Flecha',
     'editor.tool.text': 'Texto',
     'editor.tool.image': 'Imagen',
+    'editor.tool.pencil': 'Lápiz (dibujo libre)',
     'editor.tool.undo': 'Deshacer',
     'editor.tool.redo': 'Rehacer',
+
+    // lápiz
+    'editor.pencil.options': 'Opciones del lápiz',
+    'editor.pencil.autoRound': 'Redondear figuras automáticamente',
+    'editor.pencil.hint': 'Mantén Shift para trazar una recta. Si cierras el trazo, se vuelve círculo, rectángulo o triángulo.',
+    'editor.pencil.section': 'Lápiz',
+    'editor.pencil.perfect': 'Convertir en figura perfecta',
+    'editor.pencil.straighten': 'Enderezar',
+    'editor.pencil.notRecognized': 'No reconocí una figura',
+    'editor.pencil.closed': 'Trazo cerrado (se rellena y se puede fusionar)',
+    'editor.pencil.help': 'Cierra el trazo para rellenarlo. Los botones convierten este trazo a mano.',
+
+    // fusionar figuras
+    'editor.merge': 'Fusionar figuras',
+    'editor.merge.disabled': 'Solo se pueden fusionar rectángulos, círculos y figuras de lápiz cerradas',
+    'editor.merge.locked': 'Hay figuras bloqueadas: desbloquéalas para poder fusionarlas',
+    'editor.merge.help': 'Funde las figuras en una sola silueta (Ctrl+Shift+M). Agrupar, en cambio, las deja separadas.',
+    'editor.merge.error': 'No se pudieron fusionar estas figuras',
 
     // zoom
     'editor.zoom.out': 'Alejar',
@@ -165,8 +184,25 @@ export const editor: Dict = {
     'editor.tool.arrow': 'Arrow',
     'editor.tool.text': 'Text',
     'editor.tool.image': 'Image',
+    'editor.tool.pencil': 'Pencil (freehand)',
     'editor.tool.undo': 'Undo',
     'editor.tool.redo': 'Redo',
+
+    'editor.pencil.options': 'Pencil options',
+    'editor.pencil.autoRound': 'Round shapes automatically',
+    'editor.pencil.hint': 'Hold Shift for a straight stroke. Close the stroke and it becomes a circle, rectangle or triangle.',
+    'editor.pencil.section': 'Pencil',
+    'editor.pencil.perfect': 'Turn into a perfect shape',
+    'editor.pencil.straighten': 'Straighten',
+    'editor.pencil.notRecognized': "I didn't recognize a shape",
+    'editor.pencil.closed': 'Closed stroke (gets filled and can be merged)',
+    'editor.pencil.help': 'Close the stroke to fill it. The buttons convert this hand-drawn stroke.',
+
+    'editor.merge': 'Merge shapes',
+    'editor.merge.disabled': 'Only rectangles, circles and closed pencil shapes can be merged',
+    'editor.merge.locked': 'Some shapes are locked: unlock them to merge',
+    'editor.merge.help': 'Fuses the shapes into one single silhouette (Ctrl+Shift+M). Grouping, in contrast, keeps them separate.',
+    'editor.merge.error': 'These shapes could not be merged',
 
     'editor.zoom.out': 'Zoom out',
     'editor.zoom.in': 'Zoom in',

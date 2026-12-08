@@ -14,6 +14,7 @@ import {
   type Box, type Guide, type Pt,
 } from './geometry';
 import { loadImage } from './images';
+import { mergeInStore } from './merge';
 import { useViewStore, viewCenterDoc } from './view';
 
 /** Tipo de dato que lleva un molde arrastrado desde la biblioteca. */
@@ -61,6 +62,17 @@ export function snapPoint(p: Pt, altKey = false): { point: Pt; guides: Guide[] }
   return { point: { x: r.box.x, y: r.box.y }, guides: r.guides };
 }
 
+// ------------------------------------------------------------------ fusionar figuras
+
+/** Funde las figuras seleccionadas en una sola silueta (un paso de historial). true si se fusionó. */
+export function mergeSelection(ids: string[]): boolean {
+  const tokens = resolveTokens(useDocStore.getState().doc.style);
+  const result = mergeInStore(ids, (el) => paintFor(el, tokens).cornerRadius);
+  if (result === 'blocked') toast('editor.merge.disabled');
+  else if (result === 'error') toast('editor.merge.error');
+  return result === 'ok';
+}
+
 // ------------------------------------------------------------------ texto
 
 export function textPaintFor(el: DashElement) {
@@ -101,7 +113,7 @@ export function fitTextHeight(el: TextElement, label: string): number {
 
 export function startEditing(id: string) {
   const el = useDocStore.getState().doc.elements.find((e) => e.id === id);
-  if (!el || el.locked || el.kind === 'image' || el.kind === 'freehand') return;
+  if (!el || el.locked || el.kind === 'image') return;
   useViewStore.getState().setEditing({ kind: 'element', id });
 }
 

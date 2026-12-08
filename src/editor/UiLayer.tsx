@@ -12,6 +12,7 @@ import {
   rotatedBounds, roundTo, type Box, type Pt,
 } from './geometry';
 import { snapEnabled, snapPoint, snapThreshold, currentSnapTargets } from './actions';
+import { PENCIL_TENSION, scaleFreehand } from './pencil';
 import { useViewStore } from './view';
 
 export const GUIDE_COLOR = '#e5007e';
@@ -24,12 +25,19 @@ export function uiAccent(): string {
   return accentCache;
 }
 
-export interface Draft {
+export interface ShapeDraft {
   tool: 'rect' | 'ellipse' | 'line' | 'arrow';
   a: Pt;
   b: Pt;
   box: Box;
 }
+/** Trazo de lápiz en curso: puntos planos absolutos [x1,y1,x2,y2…]; `straight` = recta (Shift). */
+export interface PencilDraft {
+  tool: 'pencil';
+  pts: number[];
+  straight: boolean;
+}
+export type Draft = ShapeDraft | PencilDraft;
 
 interface Props {
   getNode(id: string): Konva.Node | undefined;
@@ -115,16 +123,17 @@ export function UiLayer({ getNode, marquee, draft }: Props) {
     for (const node of tr.nodes()) {
       const el = doc.elements.find((e) => e.id === node.id());
       if (!el) continue;
-      patches.push({
-        id: el.id,
-        patch: {
-          x: roundTo(node.x(), 2),
-          y: roundTo(node.y(), 2),
-          width: roundTo(Math.max(MIN_SIZE, el.width * Math.abs(node.scaleX())), 2),
-          height: roundTo(Math.max(MIN_SIZE, el.height * Math.abs(node.scaleY())), 2),
-          rotation: normalizeAngle(node.rotation()),
-        },
-      });
+      const sx = Math.abs(node.scaleX());
+      const sy = Math.abs(node.scaleY());
+      const patch: Partial<DashElement> = {
+        x: roundTo(node.x(), 2),
+        y: roundTo(node.y(), 2),
+        width: roundTo(Math.max(MIN_SIZE, el.width * sx), 2),
+        height: roundTo(Math.max(MIN_SIZE, el.height * sy), 2),
+        rotation: normalizeAngle(node.rotation()),
+      };
+      if (el.kind === 'freehand') Object.assign(patch, scaleFreehand(el, sx, sy));
+      patches.push({ id: el.id, patch });
       node.scaleX(1);
       node.scaleY(1);
     }
@@ -213,6 +222,18 @@ export function UiLayer({ getNode, marquee, draft }: Props) {
       )}
       {draft && draft.tool === 'line' && (
         <Line points={[draft.a.x, draft.a.y, draft.b.x, draft.b.y]} stroke={accent} strokeWidth={2} strokeScaleEnabled={false} listening={false} />
+      )}
+      {draft && draft.tool === 'pencil' && (
+        <Line
+          points={draft.pts}
+          stroke={accent}
+          strokeWidth={2}
+          strokeScaleEnabled={false}
+          tension={draft.straight ? 0 : PENCIL_TENSION}
+          lineCap="round"
+          lineJoin="round"
+          listening={false}
+        />
       )}
 
       {marquee && <Rect {...marquee} fill="rgba(109,40,217,0.08)" stroke={accent} strokeWidth={1} strokeScaleEnabled={false} listening={false} />}

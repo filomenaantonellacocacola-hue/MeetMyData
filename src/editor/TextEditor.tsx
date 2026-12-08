@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useDocStore } from '../store/doc';
 import type { DashElement, TextElement } from '../types/document';
 import { useActiveTokens } from '../lib/useActiveTokens';
-import { paintFor } from '../render/paint';
+import { paintForElement } from './shapes/paintElement';
 import { useT } from '../i18n';
 import { buildTextElement, fitTextHeight } from './actions';
 import { labelRect } from './geometry';
@@ -54,7 +54,7 @@ function TextEditorInner() {
   }, [fresh, el]);
 
   if (!virtual) return null;
-  const p = paintFor(virtual, tokens);
+  const p = paintForElement(virtual, tokens);
   const lr = labelRect(virtual);
   const isText = virtual.kind === 'text';
 
