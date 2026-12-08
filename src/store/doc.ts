@@ -15,6 +15,7 @@ import {
   alignPatches, cloneElements, distributePatches, expandToGroups, groupsIn,
   type AlignMode, type DistributeAxis,
 } from '../editor/geometry';
+import { isPageMenu, setLinked, syncPageLinks } from '../editor/pageLinks';
 
 export const DEFAULT_STYLE_ID = 'saas-limpio';
 const HISTORY_LIMIT = 100;
@@ -130,6 +131,11 @@ export interface DocState {
   movePage(pageId: string, index: number): void;
   /** Mueve elementos de la página activa a otra (al frente de esa página). */
   moveElementsToPage(ids: string[], pageId: string): void;
+  /** (T10) "Al hacer clic, ir a la página": pone (o quita, con null) linkPageId en elementos de la página activa. */
+  setLinkPage(ids: string[], pageId: string | null): void;
+  /** (T10) Pestañas / Menú lateral: usar (o soltar) las páginas del dashboard como opciones. Con true,
+   *  itemPageIds = todas las páginas y props.items = sus nombres; los cambios de páginas lo mantienen al día. */
+  setPagesLinked(id: string, linked: boolean): void;
 
   // ---- datos y estilos incrustados (v2) ----
   setDataSources(sources: DataSource[]): void;
@@ -189,12 +195,19 @@ const keepExisting = (ids: string[], doc: MMDDocument, pageId: string) =>
 
 /** Tras deshacer/rehacer: queda activa la página que cambió (o la misma si sigue existiendo). */
 function pageAfterHistory(from: MMDDocument, to: MMDDocument, current: string): string {
-  const changed = to.pages.find((p) => {
-    const before = from.pages.find((q) => q.id === p.id);
-    return !before || before.elements !== p.elements || before.name !== p.name;
-  });
-  if (changed) return changed.id;
-  return to.pages.some((p) => p.id === current) ? current : to.pages[0].id;
+  const pick = (ids: string[]) => (ids.includes(current) ? current : ids[0]);
+  const prev = (p: DashPage) => from.pages.find((q) => q.id === p.id);
+  // 1) páginas nuevas o renombradas (cambios de estructura); 2) páginas con otros elementos.
+  // Si la actual está entre las que cambiaron, se queda (un renombre puede tocar moldes de otras páginas).
+  const structural = to.pages.filter((p) => !prev(p) || prev(p)!.name !== p.name).map((p) => p.id);
+  if (structural.length) return pick(structural);
+  if (!to.pages.some((p) => p.id === current)) {
+    // La página actual ya no existe (se deshizo su creación o se rehízo su borrado): la vecina anterior.
+    const i = from.pages.findIndex((p) => p.id === current);
+    return to.pages[Math.min(Math.max(i - 1, 0), to.pages.length - 1)].id;
+  }
+  const changed = to.pages.filter((p) => prev(p)!.elements !== p.elements).map((p) => p.id);
+  return changed.length ? pick(changed) : current;
 }
 
 /** Campos que forman la "sesión" de un proyecto abierto (para las pestañas de proyectos). */
@@ -383,11 +396,11 @@ export const useDocStore = create<DocState>((set, get) => ({
     const at = s.doc.pages.findIndex((p) => p.id === s.activePageId) + 1 || s.doc.pages.length;
     const pages = [...s.doc.pages];
     pages.splice(at, 0, page);
-    set((st) => ({ ...commit(st, { ...st.doc, pages }), activePageId: page.id, selectedIds: [] }));
+    set((st) => ({ ...commit(st, syncPageLinks(st.doc, { ...st.doc, pages })), activePageId: page.id, selectedIds: [] }));
     return page.id;
   },
   renamePage: (pageId, name) =>
-    set((s) => commit(s, { ...s.doc, pages: s.doc.pages.map((p) => (p.id === pageId ? { ...p, name } : p)) })),
+    set((s) => commit(s, syncPageLinks(s.doc, { ...s.doc, pages: s.doc.pages.map((p) => (p.id === pageId ? { ...p, name } : p)) }))),
   setPageNote: (pageId, note) =>
     set((s) => commit(s, { ...s.doc, pages: s.doc.pages.map((p) => (p.id === pageId ? { ...p, note } : p)) })),
   duplicatePage: (pageId) => {
@@ -400,7 +413,7 @@ export const useDocStore = create<DocState>((set, get) => ({
     page.note = src.note;
     const pages = [...s.doc.pages];
     pages.splice(i + 1, 0, page);
-    set((st) => ({ ...commit(st, { ...st.doc, pages }), activePageId: page.id, selectedIds: [] }));
+    set((st) => ({ ...commit(st, syncPageLinks(st.doc, { ...st.doc, pages })), activePageId: page.id, selectedIds: [] }));
     return page.id;
   },
   removePage: (pageId) =>
@@ -425,7 +438,7 @@ export const useDocStore = create<DocState>((set, get) => ({
         }),
       }));
       const active = s.activePageId === pageId ? clean[Math.max(0, i - 1)].id : s.activePageId;
-      return { ...commit(s, { ...s.doc, pages: clean }), activePageId: active, selectedIds: s.activePageId === pageId ? [] : s.selectedIds };
+      return { ...commit(s, syncPageLinks(s.doc, { ...s.doc, pages: clean })), activePageId: active, selectedIds: s.activePageId === pageId ? [] : s.selectedIds };
     }),
   movePage: (pageId, index) =>
     set((s) => {
@@ -436,7 +449,7 @@ export const useDocStore = create<DocState>((set, get) => ({
       const j = Math.max(0, Math.min(index, pages.length));
       if (j === i) return {};
       pages.splice(j, 0, pg);
-      return commit(s, { ...s.doc, pages });
+      return commit(s, syncPageLinks(s.doc, { ...s.doc, pages }));
     }),
   moveElementsToPage: (ids, pageId) =>
     set((s) => {
@@ -451,6 +464,28 @@ export const useDocStore = create<DocState>((set, get) => ({
         return p;
       });
       return { ...commit(s, { ...s.doc, pages }), selectedIds: [] };
+    }),
+  setLinkPage: (ids, pageId) =>
+    set((s) => {
+      if (pageId !== null && !s.doc.pages.some((p) => p.id === pageId)) return {};
+      const target = new Set(ids);
+      let changed = false;
+      const next = els(s).map((e) => {
+        if (!target.has(e.id) || (e.linkPageId ?? null) === pageId) return e;
+        changed = true;
+        if (pageId === null) {
+          const { linkPageId: _drop, ...rest } = e;
+          return rest as DashElement;
+        }
+        return { ...e, linkPageId: pageId } as DashElement;
+      });
+      return changed ? commit(s, setEls(s, next)) : {};
+    }),
+  setPagesLinked: (id, linked) =>
+    set((s) => {
+      const cur = els(s).find((e) => e.id === id);
+      if (!cur || !isPageMenu(cur)) return {};
+      return commit(s, setEls(s, els(s).map((e) => (e.id === id ? setLinked(cur, linked, s.doc.pages, s.doc.lang) : e))));
     }),
 
   setDataSources: (sources) => set((s) => commit(s, { ...s.doc, dataSources: sources })),
