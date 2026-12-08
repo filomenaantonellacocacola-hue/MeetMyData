@@ -1,0 +1,39 @@
+/* Armazón y variables de la interfaz de la app (NO del dashboard del usuario). DUEÑO: Lead.
+   Astra: estilos propios en src/editor/editor.css · Mez: en src/ui/ui.css */
+:root {
+  --ui-bg: #f4f4f5;
+  --ui-panel: #ffffff;
+  --ui-border: #e4e4e7;
+  --ui-text: #18181b;
+  --ui-muted: #71717a;
+  --ui-accent: #6d28d9;
+  --ui-accent-soft: #ede9fe;
+  --ui-radius: 8px;
+  --topbar-h: 48px;
+  --toolbar-w: 52px;
+  --library-w: 220px;
+  --right-w: 320px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--ui-text);
+  background: var(--ui-bg);
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; overflow: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+.app { display: flex; flex-direction: column; height: 100%; }
+.topbar { height: var(--topbar-h); flex: none; display: flex; align-items: center; gap: 12px; padding: 0 12px; background: var(--ui-panel); border-bottom: 1px solid var(--ui-border); }
+.workspace { flex: 1; display: flex; min-height: 0; }
+.toolbar { width: var(--toolbar-w); flex: none; background: var(--ui-panel); border-right: 1px solid var(--ui-border); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; }
+.library { width: var(--library-w); flex: none; background: var(--ui-panel); border-right: 1px solid var(--ui-border); overflow-y: auto; }
+.canvas-area { flex: 1; min-width: 0; position: relative; overflow: hidden; background: #e7e7ea; }
+.canvas-wrap { position: absolute; inset: 0; overflow: auto; }
+.right-panel { width: var(--right-w); flex: none; background: var(--ui-panel); border-left: 1px solid var(--ui-border); display: flex; flex-direction: column; }
+.tabs { display: flex; border-bottom: 1px solid var(--ui-border); flex: none; }
+.tab { flex: 1; padding: 10px 0; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; color: var(--ui-muted); }
+.tab.active { color: var(--ui-text); border-bottom-color: var(--ui-accent); font-weight: 600; }
+.right-panel-body { flex: 1; overflow-y: auto; }
+.panel-section { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ui-text); color: #fff; padding: 8px 16px; border-radius: var(--ui-radius); z-index: 1000; }
