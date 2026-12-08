@@ -82,5 +82,6 @@
       "artifactName": "Meet my data.exe"
     },
     "asar": true
-  }
+  },
+  "license": "PolyForm-Noncommercial-1.0.0"
 }

@@ -27,3 +27,12 @@ npm test           # pruebas
 npm run dist       # app de escritorio portable para Windows (../app/Meet my data.exe)
 ```
 Pila: Electron + Vite + React + TypeScript + Konva + Zustand. Fuentes empaquetadas (licencia OFL).
+
+## Licencia
+© 2026 filomenaantonellacocacola-hue. Publicado bajo la [PolyForm Noncommercial License 1.0.0](LICENSE.md).
+
+- **Permitido:** usar la app, estudiar el código y modificarlo para uso personal, educativo o de organizaciones sin fines de lucro.
+- **No permitido sin permiso del autor:** cualquier uso comercial (venderla, incluirla en un producto o servicio de paga, usarla para fines de lucro).
+- Para un permiso de uso comercial, abre un *issue* en este repositorio.
+
+Las librerías y fuentes de terceros incluidas conservan sus propias licencias (MIT, ISC, Apache-2.0, OFL).
