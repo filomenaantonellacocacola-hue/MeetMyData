@@ -59,14 +59,17 @@ export function layoutPlot(ctx: Ctx, box: Box, opts: { yLabels: boolean; xLabels
   const legendH = opts.legend ? size + 10 : 0;
   const xH = opts.xLabels ? size + 6 : 0;
   const yW = opts.yLabels ? Math.round(textW(opts.yLabelText ?? '100', size) + 8) : 0;
-  const plot: Box = { x: box.x + yW, y: box.y + 3, w: box.w - yW, h: box.h - xH - legendH - 3 };
+  const plot: Box = { x: box.x + yW, y: box.y + 3, w: Math.max(4, box.w - yW), h: Math.max(4, box.h - xH - legendH - 3) };
   return { plot, legend: opts.legend ? { x: box.x, y: box.y + box.h - legendH + 2, w: box.w, h: legendH - 2 } : null };
 }
 
 /** Rejilla horizontal (y) y/o vertical (x) + etiquetas del eje Y (0..max). */
-export function Grid({ ctx, plot, ticks = 4, yLabels, vCount = 0, maxValue = 100 }: { ctx: Ctx; plot: Box; ticks?: number; yLabels: boolean; vCount?: number; maxValue?: number }) {
+export function Grid({ ctx, plot, ticks: wanted = 4, yLabels: wantY, vCount = 0, maxValue = 100 }: { ctx: Ctx; plot: Box; ticks?: number; yLabels: boolean; vCount?: number; maxValue?: number }) {
   const mode = gridMode(ctx);
   const size = labelSize(ctx);
+  // con poca altura se usan menos divisiones para que las cifras del eje no se encimen
+  const ticks = Math.max(1, Math.min(wanted, Math.floor(plot.h / (size + 8))));
+  const yLabels = wantY && plot.h >= size * 2 + 6;
   const nodes: ReactNode[] = [];
   for (let i = 0; i <= ticks; i++) {
     const y = plot.y + plot.h - (plot.h * i) / ticks;

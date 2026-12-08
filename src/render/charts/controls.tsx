@@ -126,7 +126,7 @@ export function TabsBar({ ctx }: { ctx: Ctx }) {
   let x = ctx.pad;
   const ph = clamp(h - 12, 18, 34);
   items.forEach((it, i) => {
-    const tw = textW(upper ? it.toUpperCase() : it, size, mono) * 1.08 + (upper ? it.length * ctx.t.typography.letterSpacing * 0.6 : 0);
+    const tw = textW(upper ? it.toUpperCase() : it, size, mono) * (upper ? 1.22 : 1.08) + (upper ? it.length * ctx.t.typography.letterSpacing * 0.6 : 0);
     const iw = tw + padX * 2;
     if (x + Math.min(iw, 40) > w - ctx.pad) return;
     const room = Math.min(iw, w - ctx.pad - x);

@@ -63,7 +63,7 @@
 /* ---------------------------------------------------------------- muestrario */
 .sg { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
 .sg-hint { margin: 0; color: var(--ui-muted); font-size: 12px; line-height: 1.45; }
-.sg-filters { display: flex; flex-direction: column; gap: 8px; position: sticky; top: -12px; z-index: 5; background: var(--ui-panel); padding: 10px 0 8px; margin-top: -10px; border-bottom: 1px solid var(--ui-border); }
+.sg-filters { display: flex; flex-direction: column; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--ui-border); }
 .sg-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .sg-chip { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--ui-border); background: var(--ui-panel); font-size: 12px; cursor: pointer; color: var(--ui-text); }
 .sg-chip:hover { background: var(--ui-bg); }
@@ -77,7 +77,7 @@
 .sg-seg button.on { background: var(--ui-accent-soft); color: var(--ui-accent); font-weight: 700; }
 .sg-count { font-size: 12px; color: var(--ui-muted); }
 
-.sg-group-title { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 0; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ui-muted); font-weight: 700; }
+.sg-group-title { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 10px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ui-muted); font-weight: 700; }
 .sg-group-title::after { content: ''; flex: 1; height: 1px; background: var(--ui-border); transform: translateY(-3px); }
 .sg-grid { display: flex; flex-direction: column; gap: 12px; }
 
