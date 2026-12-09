@@ -176,6 +176,13 @@ async function syncWorkspace(): Promise<void> {
       toast(had ? tr('styles.mine.updated', { name: nameOf(tokens) }) : tr('styles.mine.arrived', { name: nameOf(tokens) }));
     }
   }
+  // Un estilo que el dashboard abierto usa y que desapareció de la carpeta (borrado por fuera) se queda "clavado":
+  // el dashboard no cambia de aspecto ni pierde el estilo al guardarse.
+  const docStyle = useDocStore.getState().doc.style;
+  const inUse = new Set(embeddedStylesFor(docStyle).map((s) => s.id));
+  for (const prev of useUserStyles.getState().items) {
+    if (inUse.has(prev.tokens.id) && !items.some((i) => i.tokens.id === prev.tokens.id)) pinForDocument(prev.tokens);
+  }
   setItems(items);
 }
 

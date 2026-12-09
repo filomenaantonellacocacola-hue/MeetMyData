@@ -170,6 +170,27 @@ describe('escritorio: la carpeta estilos/ de la carpeta compartida', () => {
     expect(CAT.lookupStyle('uno')).toBeUndefined();
   });
 
+  it('si el archivo se borra por fuera mientras el dashboard lo usa, el dashboard conserva el estilo (queda clavado)', async () => {
+    outside('estilos/en-uso.mmstyle', mmstyle(mk('en-uso', { palette: { ...mk('x').palette, primary: '#ab12cd' } })));
+    await US.reloadUserStyles();
+    DOC.useDocStore.getState().setStyle({ baseStyleId: 'en-uso' });
+    files.delete('estilos/en-uso.mmstyle');
+    await settle();
+    expect(ids()).toEqual([]);
+    expect(CAT.resolveTokens(DOC.useDocStore.getState().doc.style).palette.primary).toBe('#ab12cd');
+    expect(CAT.docWithEmbeddedStyles(DOC.useDocStore.getState().doc).embeddedStyles.map((s) => s.id)).toEqual(['en-uso']);
+    expect(CAT.listDocStyles().map((s) => s.id)).toEqual(['en-uso']); // aparece como "Del proyecto" para poder volver a agregarlo
+  });
+
+  it('si el archivo se borra por fuera y nadie lo usa, simplemente desaparece', async () => {
+    outside('estilos/suelto.mmstyle', mmstyle(mk('suelto')));
+    await US.reloadUserStyles();
+    files.delete('estilos/suelto.mmstyle');
+    await settle();
+    expect(CAT.listDocStyles()).toEqual([]);
+    expect(CAT.lookupStyle('suelto')).toBeUndefined();
+  });
+
   it('importar copia el archivo (normalizado) a estilos/ y no duplica el aviso cuando la carpeta avisa del cambio', async () => {
     await US.reloadUserStyles();
     const rep = await US.importStyleText(mmstyle(mk('importado'), 'captura.png'), 'importado.mmstyle');
