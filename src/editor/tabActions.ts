@@ -8,7 +8,7 @@ import { translate } from '../i18n';
 import { isElectron } from '../lib/bridge';
 import { exportCanvasImage } from '../lib/canvasExport';
 import { askDiscard, useDialogStore } from '../ui/dialogs';
-import { saveProject } from '../ui/fileActions';
+import { saveToFile } from './projectFiles';
 import { putBrowserProject } from '../store/projects';
 
 const t = (key: string, vars?: Record<string, string | number>) => translate(useUiStore.getState().lang, key, vars);
@@ -62,7 +62,7 @@ export function goRelativeTab(dir: -1 | 1): void {
 /** "Guardar" del proyecto activo, según dónde vive. */
 export async function saveActiveTab(): Promise<boolean> {
   // Escritorio: a archivo (como siempre). Web: a "Mis proyectos" del navegador.
-  return isElectron() ? saveProject(false) : saveToBrowser();
+  return isElectron() ? saveToFile(false) : saveToBrowser();
 }
 
 /** Miniatura barata: PNG chico de la página activa (si algo falla, sin miniatura). */

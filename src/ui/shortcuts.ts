@@ -8,7 +8,8 @@ import { isElectron } from '../lib/bridge';
 import { useUiStore } from '../store/ui';
 import { useWorkspace } from '../store/workspace';
 import { closeTab, dialogOpen, goRelativeTab, saveActiveTab } from '../editor/tabActions';
-import { exportPlan, openProject, saveProject } from './fileActions';
+import { exportPlan } from './fileActions';
+import { openProjectFile, saveActiveAs } from '../editor/projectFiles';
 
 export function isTypingTarget(t: EventTarget | null): boolean {
   const el = t as HTMLElement | null;
@@ -72,13 +73,13 @@ export function useFileShortcuts() {
           useWorkspace.getState().newTab(useUiStore.getState().lang);
           break;
         case 'open':
-          void openProject();
+          void openProjectFile();
           break;
         case 'save':
           void saveActiveTab();
           break;
         case 'saveAs':
-          void saveProject(true);
+          void saveActiveAs();
           break;
         case 'exportPlan':
           void exportPlan();
