@@ -175,7 +175,15 @@ export function CanvasStage() {
         }
       },
       onClick(id, e) {
-        if (e.evt.button !== 0 || e.evt.shiftKey) return;
+        if (e.evt.button !== 0) return;
+        // Ctrl+clic en un elemento con "ir a la página": navega a esa página (como haría el dashboard terminado).
+        if (e.evt.ctrlKey || e.evt.metaKey) {
+          const s = useDocStore.getState();
+          const target = selectElements(s).find((x) => x.id === id)?.linkPageId;
+          if (target && s.doc.pages.some((p) => p.id === target)) s.setActivePage(target);
+          return;
+        }
+        if (e.evt.shiftKey) return;
         const s = useDocStore.getState();
         if (s.selectedIds.length > 1 && s.selectedIds.includes(id)) s.select(expandToGroups(selectElements(s), [id]));
       },
