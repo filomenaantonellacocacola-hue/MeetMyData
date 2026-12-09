@@ -15,7 +15,7 @@ import {
   alignPatches, cloneElements, distributePatches, expandToGroups, groupsIn,
   type AlignMode, type DistributeAxis,
 } from '../editor/geometry';
-import { isPageMenu, setLinked, syncPageLinks } from '../editor/pageLinks';
+import { isPageMenu, setLinked, syncActiveOptions, syncPageLinks } from '../editor/pageLinks';
 
 export const DEFAULT_STYLE_ID = 'saas-limpio';
 const HISTORY_LIMIT = 100;
@@ -164,7 +164,7 @@ function commit(state: DocState, next: MMDDocument): Partial<DocState> {
   const base = state.transientBase ?? state.doc;
   clearLiveTimer();
   return {
-    doc: { ...next, updatedAt: new Date().toISOString() },
+    doc: { ...syncActiveOptions(next), updatedAt: new Date().toISOString() },
     past: [...state.past, base].slice(-HISTORY_LIMIT),
     future: [],
     dirty: true,
