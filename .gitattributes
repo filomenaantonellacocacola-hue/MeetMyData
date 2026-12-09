@@ -1,0 +1,2 @@
+# Los datos de prueba del MCP se guardan byte a byte (sin conversión de saltos de línea)
+mcp/fixtures/* -text

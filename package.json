@@ -8,6 +8,7 @@
     "dev:app": "concurrently -k \"vite --port 5173 --strictPort\" \"wait-on tcp:5173 && cross-env MMD_DEV_URL=http://localhost:5173 electron .\"",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
+    "mcp:build": "node mcp/build.mjs",
     "lint": "oxlint",
     "test": "vitest run",
     "preview": "vite preview",
@@ -38,6 +39,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -46,6 +48,7 @@
     "cross-env": "^10.1.0",
     "electron": "^45.6.1",
     "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
