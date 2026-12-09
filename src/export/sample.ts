@@ -61,14 +61,16 @@ export function userCaseDoc(lang: Lang = 'es', logoSrc: string = TINY_JPEG): MMD
   ];
   return {
     app: 'meet-my-data',
-    version: 1,
+    version: 2,
     name: es ? 'Ventas del mes' : 'Monthly sales',
     description: es ? 'Tablero para que la dirección vea el avance de ventas.' : 'Board for management to follow sales progress.',
     lang,
     canvas: { preset: 'desktop', width: 1440, height: 900 },
     grid: { columns: 12, gutter: 16, margin: 24, snap: true, show: true },
     style: { baseStyleId: 'saas-limpio' },
-    elements,
+    pages: [{ id: 'p1', name: es ? 'Resumen' : 'Overview', note: '', elements }],
+    dataSources: [],
+    embeddedStyles: [],
     createdAt: '2026-12-07T00:00:00.000Z',
     updatedAt: '2026-12-07T00:00:00.000Z',
   };

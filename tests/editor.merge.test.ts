@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useDocStore, createEmptyDocument } from '../src/store/doc';
+import { useDocStore, createEmptyDocument, selectElements } from '../src/store/doc';
 import {
   ELLIPSE_SEGMENTS, RECT_CORNER_SEGMENTS, ellipsePolygon, elementRings, isMergeable, mergeBlockReason, mergeElements,
   mergeInStore, rectPolygon, toCanvas,
@@ -204,11 +204,11 @@ describe('fusionar: en el documento (un paso de historial)', () => {
     const idY = s.addElement({ kind: 'rect', x: 700, y: 10, width: 20, height: 20, ...base });
     st().reorder(idX, 'bottom'); // orden: X, A, B, Y
     const pastBefore = st().past.length;
-    const before = structuredClone(st().doc.elements);
-    expect(st().doc.elements.map((e) => e.id)).toEqual([idX, idA, idB, idY]);
+    const before = structuredClone(selectElements(st()));
+    expect(selectElements(st()).map((e) => e.id)).toEqual([idX, idA, idB, idY]);
 
     expect(mergeInStore([idA, idB])).toBe('ok');
-    const after = st().doc.elements;
+    const after = selectElements(st());
     expect(after).toHaveLength(3);
     expect(after.map((e) => e.kind)).toEqual(['rect', 'freehand', 'rect']); // X, fusión (capa de B), Y
     expect(after[0].id).toBe(idX);
@@ -220,9 +220,9 @@ describe('fusionar: en el documento (un paso de historial)', () => {
     expect(st().past.length).toBe(pastBefore + 1);
 
     st().undo();
-    expect(st().doc.elements).toEqual(before);
+    expect(selectElements(st())).toEqual(before);
     st().redo();
-    expect(st().doc.elements.map((e) => e.kind)).toEqual(['rect', 'freehand', 'rect']);
+    expect(selectElements(st()).map((e) => e.kind)).toEqual(['rect', 'freehand', 'rect']);
   });
 
   it('con una selección no fusionable no cambia nada ni crea historial', () => {
@@ -232,7 +232,7 @@ describe('fusionar: en el documento (un paso de historial)', () => {
     const n = st().past.length;
     expect(mergeInStore([a, l])).toBe('blocked');
     expect(st().past.length).toBe(n);
-    expect(st().doc.elements).toHaveLength(2);
+    expect(selectElements(st())).toHaveLength(2);
   });
 });
 

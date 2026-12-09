@@ -1,10 +1,11 @@
 // Lista de capas: la de arriba es la capa superior. Clic selecciona, ojo oculta, candado bloquea. DUEÑA: Astra.
-import { Eye, EyeOff, Lock, LockOpen } from 'lucide-react';
-import { useDocStore } from '../../store/doc';
+import { Database, Eye, EyeOff, Lock, LockOpen } from 'lucide-react';
+import { useDocStore, selectElements } from '../../store/doc';
 import { useT } from '../../i18n';
 import type { DashElement } from '../../types/document';
 import { expandToGroups } from '../geometry';
 import { iconFor } from '../icons';
+import { bindingIssues, describeBinding } from '../dataModel';
 import { Section } from './fields';
 
 export function layerName(el: DashElement, t: (k: string) => string): string {
@@ -15,11 +16,12 @@ export function layerName(el: DashElement, t: (k: string) => string): string {
 
 export function Layers() {
   const t = useT();
-  const elements = useDocStore((s) => s.doc.elements);
+  const elements = useDocStore(selectElements);
   const selectedIds = useDocStore((s) => s.selectedIds);
   const select = useDocStore((s) => s.select);
   const update = useDocStore((s) => s.updateElement);
   const rows = [...elements].reverse();
+  const dataSources = useDocStore((s) => s.doc.dataSources);
 
   return (
     <Section title={t('editor.layers.title')}>
@@ -41,6 +43,15 @@ export function Layers() {
               <Icon size={14} strokeWidth={1.8} className="layer-ico" />
               <span className="layer-name">{layerName(el, t)}</span>
               {el.groupId && <span className="layer-group" title={t('editor.layers.grouped')} />}
+              {el.data && (
+                <span
+                  className={'layer-data' + (bindingIssues(el.data, { dataSources }).length ? ' bad' : '')}
+                  title={t('editor.data.layerTip', { text: describeBinding(el.data, { dataSources }, t) })}
+                  data-testid="layer-data"
+                >
+                  <Database size={12} />
+                </span>
+              )}
               <button
                 className={'layer-btn' + (el.locked ? ' on' : '')}
                 title={el.locked ? t('editor.act.unlock') : t('editor.act.lock')}

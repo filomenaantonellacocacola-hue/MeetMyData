@@ -103,7 +103,7 @@ export function GaugeChart({ ctx, box }: { ctx: Ctx; box: Box }) {
       {box.h > 60 && (
         <>
           <Txt x={cx - r + thick / 2 - 20} y={cy + 4} w={40} text="0" size={size} color={ctx.c.muted} family={ctx.fam.number} align="center" />
-          <Txt x={cx + r - thick / 2 - 20} y={cy + 4} w={40} text="100" size={size} color={ctx.c.muted} family={ctx.fam.number} align="center" />
+          <Txt x={cx + r - thick / 2 - 20} y={cy + 4} w={40} text={str(ctx.props, 'maxLabel', '100')} size={size} color={ctx.c.muted} family={ctx.fam.number} align="center" />
         </>
       )}
     </Group>

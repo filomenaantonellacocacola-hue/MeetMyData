@@ -1,10 +1,13 @@
 // Atajos de teclado del editor. Nunca se disparan mientras el foco está en un campo de texto.
 // (Ctrl+N/O/S/E son de src/ui.) DUEÑA: Astra.
 import { useEffect } from 'react';
-import { useDocStore, type Tool } from '../store/doc';
+import { useDocStore, type Tool, selectElements } from '../store/doc';
 import { expandToGroups } from './geometry';
 import { handlePasteEvent, mergeSelection, pasteAny, pickAndInsertImage, startEditing } from './actions';
 import { useViewStore } from './view';
+import { useUiStore } from '../store/ui';
+import { pageShortcutFor, panelShortcutFor } from './keys';
+import { neighborPageId } from './pages';
 
 /** Letra de la tecla, tolerante a otras distribuciones de teclado. */
 function letterOf(e: KeyboardEvent): string {
@@ -29,7 +32,7 @@ export const TOOL_KEYS: Record<string, Tool> = { v: 'select', h: 'hand', r: 'rec
 
 function selectionIds(): string[] {
   const s = useDocStore.getState();
-  return expandToGroups(s.doc.elements, s.selectedIds);
+  return expandToGroups(selectElements(s), s.selectedIds);
 }
 
 let pasteSeen = false;
@@ -48,6 +51,23 @@ export function handleKeyDown(e: KeyboardEvent): void {
   const doc = useDocStore.getState();
   const ctrl = e.ctrlKey || e.metaKey;
   const k = letterOf(e);
+
+  // Paneles (Ctrl+B / Ctrl+Alt+B) y páginas (Ctrl+RePág / Ctrl+AvPág; Alt+ en el navegador).
+  const panel = panelShortcutFor(e);
+  if (panel) {
+    e.preventDefault();
+    const ui = useUiStore.getState();
+    if (panel === 'left') ui.toggleLeft();
+    else ui.toggleRight();
+    return;
+  }
+  const pageDir = pageShortcutFor(e);
+  if (pageDir) {
+    e.preventDefault();
+    const target = neighborPageId(doc.doc.pages, doc.activePageId, pageDir);
+    if (target) doc.setActivePage(target);
+    return;
+  }
 
   if (ctrl) {
     if (e.altKey) return;

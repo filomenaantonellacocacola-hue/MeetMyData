@@ -1,7 +1,7 @@
 // Acciones del editor que combinan store + vista (insertar, importar imágenes, pegar, imán).
 // DUEÑA: Astra.
 import Konva from 'konva';
-import { useDocStore } from '../store/doc';
+import { useDocStore, selectElements } from '../store/doc';
 import { useUiStore } from '../store/ui';
 import { translate } from '../i18n';
 import { openFile } from '../lib/bridge';
@@ -45,8 +45,9 @@ export const snapEnabled = (altKey = false): boolean => useDocStore.getState().d
 export const snapThreshold = (): number => SNAP_PX / useViewStore.getState().scale;
 
 export function currentSnapTargets(excludeIds: string[]) {
-  const { doc } = useDocStore.getState();
-  const others = doc.elements.filter((e) => !e.hidden && !excludeIds.includes(e.id)).map(rotatedBounds);
+  const st = useDocStore.getState();
+  const { doc } = st;
+  const others = selectElements(st).filter((e) => !e.hidden && !excludeIds.includes(e.id)).map(rotatedBounds);
   return buildSnapTargets(doc.canvas, doc.grid, others);
 }
 
@@ -112,7 +113,7 @@ export function fitTextHeight(el: TextElement, label: string): number {
 }
 
 export function startEditing(id: string) {
-  const el = useDocStore.getState().doc.elements.find((e) => e.id === id);
+  const el = selectElements(useDocStore.getState()).find((e) => e.id === id);
   if (!el || el.locked || el.kind === 'image') return;
   useViewStore.getState().setEditing({ kind: 'element', id });
 }
@@ -126,14 +127,13 @@ function clampCenter(c: Pt): Pt {
 
 /** Coloca una caja de tamaño w×h centrada en `center` (o en el centro de la vista, en cascada). */
 function placeBox(w: number, h: number, center?: Pt, snap = false): Pt {
-  const doc = useDocStore.getState().doc;
   const c = clampCenter(center ?? viewCenterDoc());
   let pos: Pt = { x: Math.round(c.x - w / 2), y: Math.round(c.y - h / 2) };
   if (snap) {
     const r = snapBox({ x: pos.x, y: pos.y, width: w, height: h }, []);
     pos = { x: roundTo(r.box.x, 2), y: roundTo(r.box.y, 2) };
   } else if (!center) {
-    pos = cascadePosition(doc.elements, pos.x, pos.y);
+    pos = cascadePosition(selectElements(useDocStore.getState()), pos.x, pos.y);
   }
   return pos;
 }

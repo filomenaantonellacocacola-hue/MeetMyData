@@ -1,0 +1,462 @@
+{
+  "app": "meet-my-data",
+  "version": 2,
+  "name": "Gastos operativos",
+  "description": "Control de gastos por área",
+  "lang": "es",
+  "canvas": {
+    "preset": "desktop",
+    "width": 1440,
+    "height": 900
+  },
+  "grid": {
+    "columns": 12,
+    "gutter": 16,
+    "margin": 24,
+    "snap": true,
+    "show": true
+  },
+  "style": {
+    "baseStyleId": "oscuro-bosque"
+  },
+  "pages": [
+    {
+      "id": "p1",
+      "name": "Resumen",
+      "note": "",
+      "elements": [
+        {
+          "id": "header-1",
+          "kind": "component",
+          "x": 24,
+          "y": 24,
+          "width": 1392,
+          "height": 64,
+          "rotation": 0,
+          "label": "Gastos operativos",
+          "note": "",
+          "style": {},
+          "componentType": "header",
+          "props": {}
+        },
+        {
+          "id": "nav-1",
+          "kind": "component",
+          "x": 24,
+          "y": 104,
+          "width": 688,
+          "height": 48,
+          "rotation": 0,
+          "label": "Navegación",
+          "note": "",
+          "style": {},
+          "componentType": "tabs",
+          "props": {
+            "items": "Resumen,Proveedores",
+            "active": 0
+          },
+          "itemPageIds": [
+            "p1",
+            "p2"
+          ]
+        },
+        {
+          "id": "kpi-1",
+          "kind": "component",
+          "x": 24,
+          "y": 168,
+          "width": 336,
+          "height": 132,
+          "rotation": 0,
+          "label": "Gasto total",
+          "note": "",
+          "style": {},
+          "componentType": "kpi",
+          "props": {
+            "value": "267.909.488,31",
+            "delta": "+8.4%",
+            "deltaDirection": "up",
+            "sparkline": true
+          },
+          "data": {
+            "sourceId": "g",
+            "measures": [
+              {
+                "field": "Monto",
+                "agg": "sum"
+              }
+            ],
+            "dimensions": [],
+            "snapshot": {
+              "columns": [
+                "Monto"
+              ],
+              "rows": [
+                [
+                  267909488.31
+                ]
+              ],
+              "totalRows": 1,
+              "computedAt": "2026-12-09T03:46:41.340Z",
+              "synthetic": true
+            }
+          }
+        },
+        {
+          "id": "kpi-2",
+          "kind": "component",
+          "x": 376,
+          "y": 168,
+          "width": 336,
+          "height": 132,
+          "rotation": 0,
+          "label": "Facturas",
+          "note": "",
+          "style": {},
+          "componentType": "kpi",
+          "props": {
+            "value": "2,111",
+            "delta": "+8.4%",
+            "deltaDirection": "up",
+            "sparkline": true
+          },
+          "data": {
+            "sourceId": "g",
+            "measures": [
+              {
+                "field": "Monto",
+                "agg": "count"
+              }
+            ],
+            "dimensions": [],
+            "snapshot": {
+              "columns": [
+                "Monto"
+              ],
+              "rows": [
+                [
+                  2111
+                ]
+              ],
+              "totalRows": 1,
+              "computedAt": "2026-12-09T03:46:41.342Z",
+              "synthetic": true
+            }
+          }
+        },
+        {
+          "id": "line-3",
+          "kind": "component",
+          "x": 24,
+          "y": 316,
+          "width": 923,
+          "height": 300,
+          "rotation": 0,
+          "label": "Gasto por mes",
+          "note": "",
+          "style": {},
+          "componentType": "chart-line",
+          "props": {
+            "series": 1,
+            "points": 12,
+            "showLegend": true,
+            "showGrid": true
+          },
+          "data": {
+            "sourceId": "g",
+            "measures": [
+              {
+                "field": "Monto",
+                "agg": "sum"
+              }
+            ],
+            "dimensions": [
+              "Fecha"
+            ],
+            "timeGrain": "month",
+            "snapshot": {
+              "columns": [
+                "Fecha",
+                "Monto"
+              ],
+              "rows": [
+                [
+                  "2025-07",
+                  48871923.32
+                ],
+                [
+                  "2025-08",
+                  46263656.42
+                ],
+                [
+                  "2025-09",
+                  33025449.35
+                ],
+                [
+                  "2025-10",
+                  30335608.8
+                ],
+                [
+                  "2025-11",
+                  19313301.45
+                ],
+                [
+                  "2025-12",
+                  20961557.52
+                ],
+                [
+                  "2026-01",
+                  22914409.87
+                ],
+                [
+                  "2026-02",
+                  15959562.6
+                ],
+                [
+                  "2026-03",
+                  12456487.31
+                ],
+                [
+                  "2026-04",
+                  6614535.62
+                ],
+                [
+                  "2026-05",
+                  5213813.15
+                ],
+                [
+                  "2026-06",
+                  5979182.9
+                ]
+              ],
+              "totalRows": 12,
+              "computedAt": "2026-12-09T03:46:41.347Z",
+              "synthetic": true
+            }
+          }
+        },
+        {
+          "id": "bar-4",
+          "kind": "component",
+          "x": 963,
+          "y": 316,
+          "width": 453,
+          "height": 300,
+          "rotation": 0,
+          "label": "Gasto por área",
+          "note": "",
+          "style": {},
+          "componentType": "chart-bar",
+          "props": {
+            "series": 1,
+            "points": 5,
+            "orientation": "vertical",
+            "showLegend": false,
+            "showGrid": true
+          },
+          "data": {
+            "sourceId": "g",
+            "measures": [
+              {
+                "field": "Monto",
+                "agg": "sum"
+              }
+            ],
+            "dimensions": [
+              "Área"
+            ],
+            "sort": "Monto desc",
+            "snapshot": {
+              "columns": [
+                "Área",
+                "Monto"
+              ],
+              "rows": [
+                [
+                  "Área C",
+                  60975491.89
+                ],
+                [
+                  "Área A",
+                  55308698.4
+                ],
+                [
+                  "Área D",
+                  54303687.65
+                ],
+                [
+                  "Área E",
+                  48917756.72
+                ],
+                [
+                  "Área B",
+                  48403853.65
+                ]
+              ],
+              "totalRows": 5,
+              "computedAt": "2026-12-09T03:46:41.350Z",
+              "synthetic": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "Proveedores",
+      "note": "",
+      "elements": [
+        {
+          "id": "header-2",
+          "kind": "component",
+          "x": 24,
+          "y": 24,
+          "width": 1392,
+          "height": 64,
+          "rotation": 0,
+          "label": "Gastos operativos",
+          "note": "",
+          "style": {},
+          "componentType": "header",
+          "props": {}
+        },
+        {
+          "id": "nav-2",
+          "kind": "component",
+          "x": 24,
+          "y": 104,
+          "width": 688,
+          "height": 48,
+          "rotation": 0,
+          "label": "Navegación",
+          "note": "",
+          "style": {},
+          "componentType": "tabs",
+          "props": {
+            "items": "Resumen,Proveedores",
+            "active": 1
+          },
+          "itemPageIds": [
+            "p1",
+            "p2"
+          ]
+        },
+        {
+          "id": "table-5",
+          "kind": "component",
+          "x": 24,
+          "y": 168,
+          "width": 1392,
+          "height": 236,
+          "rotation": 0,
+          "label": "Top proveedores",
+          "note": "",
+          "style": {},
+          "componentType": "table",
+          "props": {
+            "rows": 7,
+            "columns": 2
+          },
+          "data": {
+            "sourceId": "g",
+            "measures": [
+              {
+                "field": "Monto",
+                "agg": "sum",
+                "label": "Gasto"
+              }
+            ],
+            "dimensions": [
+              "Proveedor"
+            ],
+            "sort": "Gasto desc",
+            "limit": 7,
+            "snapshot": {
+              "columns": [
+                "Proveedor",
+                "Gasto"
+              ],
+              "rows": [
+                [
+                  "Proveedor D",
+                  41850169.45
+                ],
+                [
+                  "Proveedor G",
+                  39979359.48
+                ],
+                [
+                  "Proveedor F",
+                  39406891.91
+                ],
+                [
+                  "Proveedor C",
+                  37684383.76
+                ],
+                [
+                  "Proveedor E",
+                  37336984.29
+                ],
+                [
+                  "Proveedor B",
+                  35952465.79
+                ],
+                [
+                  "Proveedor A",
+                  35699233.63
+                ]
+              ],
+              "totalRows": 7,
+              "computedAt": "2026-12-09T03:46:41.354Z",
+              "synthetic": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "dataSources": [
+    {
+      "id": "g",
+      "name": "Gastos",
+      "kind": "csv",
+      "connection": "archivo local",
+      "rows": 2111,
+      "location": "datos/gastos.csv",
+      "fields": [
+        {
+          "name": "Fecha",
+          "type": "date",
+          "format": "yyyy-mm-dd",
+          "example": "2025-12-13"
+        },
+        {
+          "name": "Área",
+          "type": "category",
+          "example": "Área C"
+        },
+        {
+          "name": "Proveedor",
+          "type": "category",
+          "example": "Proveedor G"
+        },
+        {
+          "name": "Monto",
+          "type": "number",
+          "format": "#.##0,00",
+          "example": "92.106,84"
+        },
+        {
+          "name": "Pagado",
+          "type": "boolean",
+          "example": "false"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "embeddedStyles": [],
+  "generator": "meet-my-data-mcp 1.0",
+  "createdAt": "2026-12-09T03:46:41.355Z",
+  "updatedAt": "2026-12-09T03:46:41.355Z"
+}

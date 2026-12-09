@@ -1,7 +1,7 @@
 // Edición de texto en el mismo lugar: un <textarea> superpuesto al elemento.
 // Ctrl+Enter o clic fuera confirma; Esc cancela. DUEÑA: Astra.
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { useDocStore } from '../store/doc';
+import { useDocStore, selectElements } from '../store/doc';
 import type { DashElement, TextElement } from '../types/document';
 import { useActiveTokens } from '../lib/useActiveTokens';
 import { paintForElement } from './shapes/paintElement';
@@ -21,7 +21,7 @@ function TextEditorInner() {
   const editing = useViewStore((s) => s.editing)!;
   const view = useViewStore();
   const tokens = useActiveTokens();
-  const elements = useDocStore((s) => s.doc.elements);
+  const elements = useDocStore(selectElements);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const doneRef = useRef(false);
 

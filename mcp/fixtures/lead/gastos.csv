@@ -1,0 +1,1501 @@
+Fecha;Área;Proveedor;Monto;Pagado
+2025-12-13;Recursos Humanos;Consultores Ibarra;64.088,28;Sí
+2026-04-01;Marketing Digital;Nube Azteca SA;68.961,43;No
+2025-10-18;Marketing Digital;Papelería El Águila;64.468,02;Sí
+2025-08-16;Finanzas Corporativas;Consultores Ibarra;9.229,62;Sí
+2025-10-23;Finanzas Corporativas;Papelería El Águila;85.373,33;Sí
+2025-10-22;Marketing Digital;Café Monteverde;126.375,32;Sí
+2025-09-12;Finanzas Corporativas;Papelería El Águila;81.655,68;Sí
+2026-06-15;Recursos Humanos;Papelería El Águila;74.558,19;Sí
+2026-01-07;Marketing Digital;Café Monteverde;73.533,14;Sí
+2026-05-13;Recursos Humanos;Consultores Ibarra;83.688,57;Sí
+2025-12-08;Tecnología;Café Monteverde;163.012,19;Sí
+2025-11-05;Recursos Humanos;Rentas Polanco;118.746,20;Sí
+2025-12-01;Finanzas Corporativas;Consultores Ibarra;85.869,61;Sí
+2025-11-25;Finanzas Corporativas;Papelería El Águila;19.096,14;Sí
+2025-12-23;Recursos Humanos;Consultores Ibarra;41.818,00;No
+2025-08-09;Finanzas Corporativas;Café Monteverde;108.514,70;No
+2025-12-22;Logística Norte;Café Monteverde;49.101,96;Sí
+2025-08-05;Marketing Digital;Nube Azteca SA;65.672,11;Sí
+2025-08-01;Logística Norte;Rentas Polanco;79.796,47;Sí
+2026-02-14;Logística Norte;Rentas Polanco;42.162,60;Sí
+2025-07-12;Tecnología;Nube Azteca SA;41.737,44;Sí
+2025-07-31;Recursos Humanos;Imprenta Lumen;38.844,92;Sí
+2026-01-20;Tecnología;Imprenta Lumen;92.771,83;Sí
+2026-01-22;Finanzas Corporativas;Nube Azteca SA;91.004,28;No
+2026-04-08;Logística Norte;Rentas Polanco;49.435,27;Sí
+2026-01-11;Recursos Humanos;Grupo Transmex;9.357,56;Sí
+2026-06-03;Recursos Humanos;Papelería El Águila;62.353,37;Sí
+2025-11-12;Logística Norte;Papelería El Águila;23.253,82;Sí
+2026-05-09;Finanzas Corporativas;Nube Azteca SA;116.804,33;Sí
+2026-03-21;Finanzas Corporativas;Rentas Polanco;76.524,26;Sí
+2026-06-14;Finanzas Corporativas;Consultores Ibarra;51.379,20;Sí
+2026-03-04;Tecnología;Papelería El Águila;40.091,17;No
+2026-02-11;Recursos Humanos;Papelería El Águila;37.274,83;Sí
+2025-07-01;Finanzas Corporativas;Grupo Transmex;71.526,38;No
+2026-05-11;Marketing Digital;Papelería El Águila;107.239,24;Sí
+2025-09-15;Logística Norte;Nube Azteca SA;86.074,06;Sí
+2025-08-29;Tecnología;Consultores Ibarra;119.751,37;Sí
+2025-09-12;Marketing Digital;Rentas Polanco;49.498,75;Sí
+2026-06-20;Recursos Humanos;Café Monteverde;4.021,87;No
+2026-03-28;Logística Norte;Grupo Transmex;78.073,58;No
+2026-03-28;Logística Norte;Rentas Polanco;97.430,33;Sí
+2025-11-11;Finanzas Corporativas;Nube Azteca SA;138.085,34;Sí
+2025-10-23;Finanzas Corporativas;Café Monteverde;114.802,77;Sí
+2025-10-23;Finanzas Corporativas;Imprenta Lumen;116.164,48;Sí
+2025-10-08;Recursos Humanos;Imprenta Lumen;59.664,73;No
+2025-10-11;Finanzas Corporativas;Consultores Ibarra;53.089,35;Sí
+2025-07-15;Logística Norte;Consultores Ibarra;35.138,87;Sí
+2025-12-24;Tecnología;Imprenta Lumen;165.386,90;No
+2026-01-03;Marketing Digital;Grupo Transmex;11.313,30;Sí
+2025-12-20;Recursos Humanos;Consultores Ibarra;61.478,05;No
+2025-07-01;Tecnología;Rentas Polanco;83.276,76;Sí
+2026-06-04;Marketing Digital;Consultores Ibarra;99.905,94;Sí
+2026-03-02;Recursos Humanos;Consultores Ibarra;89.141,68;Sí
+2026-01-19;Tecnología;Consultores Ibarra;138.096,09;Sí
+2025-09-20;Recursos Humanos;Grupo Transmex;5.113,24;Sí
+2026-02-24;Recursos Humanos;Café Monteverde;89.260,04;No
+2026-06-02;Logística Norte;Grupo Transmex;70.398,02;Sí
+2025-07-08;Marketing Digital;Café Monteverde;99.445,80;Sí
+2025-10-08;Recursos Humanos;Papelería El Águila;37.973,63;Sí
+2025-11-01;Finanzas Corporativas;Nube Azteca SA;40.373,30;Sí
+2025-09-06;Marketing Digital;Rentas Polanco;51.069,17;Sí
+2026-04-25;Finanzas Corporativas;Consultores Ibarra;97.447,94;No
+2025-09-05;Finanzas Corporativas;Grupo Transmex;74.977,56;Sí
+2026-02-11;Recursos Humanos;Café Monteverde;1.355,24;Sí
+2025-09-27;Recursos Humanos;Consultores Ibarra;88.443,74;Sí
+2025-08-01;Logística Norte;Rentas Polanco;71.690,61;Sí
+2025-08-24;Finanzas Corporativas;Papelería El Águila;34.987,71;Sí
+2025-08-20;Finanzas Corporativas;Consultores Ibarra;77.590,81;Sí
+2025-08-02;Tecnología;Nube Azteca SA;152.099,85;Sí
+2026-03-20;Recursos Humanos;Rentas Polanco;31.945,36;Sí
+2026-03-02;Finanzas Corporativas;Grupo Transmex;79.095,87;No
+2025-11-10;Finanzas Corporativas;Grupo Transmex;127.806,77;Sí
+2025-09-01;Tecnología;Consultores Ibarra;82.338,81;Sí
+2026-02-05;Marketing Digital;Grupo Transmex;72.478,14;Sí
+2025-09-18;Logística Norte;Grupo Transmex;36.887,17;Sí
+2026-02-25;Recursos Humanos;Rentas Polanco;102.724,35;Sí
+2026-03-07;Recursos Humanos;Rentas Polanco;93.980,30;Sí
+2026-02-06;Finanzas Corporativas;Consultores Ibarra;37.174,65;Sí
+2025-12-11;Marketing Digital;Rentas Polanco;36.402,29;Sí
+2026-02-20;Tecnología;Rentas Polanco;5.161,20;Sí
+2026-05-16;Logística Norte;Café Monteverde;117.736,58;Sí
+2025-10-26;Marketing Digital;Papelería El Águila;39.974,35;Sí
+2025-10-01;Logística Norte;Imprenta Lumen;20.154,48;Sí
+2026-06-12;Logística Norte;Consultores Ibarra;19.969,42;No
+2026-04-19;Tecnología;Rentas Polanco;70.465,17;Sí
+2026-06-18;Recursos Humanos;Consultores Ibarra;114.175,05;Sí
+2025-07-09;Marketing Digital;Imprenta Lumen;35.319,53;Sí
+2025-10-22;Marketing Digital;Nube Azteca SA;127.002,88;Sí
+2025-12-21;Finanzas Corporativas;Consultores Ibarra;90.875,92;Sí
+2025-09-05;Marketing Digital;Café Monteverde;101.183,16;No
+2025-09-21;Logística Norte;Papelería El Águila;26.750,08;No
+2026-05-18;Logística Norte;Café Monteverde;93.294,07;Sí
+2026-03-14;Recursos Humanos;Nube Azteca SA;39.745,32;Sí
+2025-11-06;Marketing Digital;Papelería El Águila;4.093,32;Sí
+2025-10-06;Finanzas Corporativas;Consultores Ibarra;37.076,65;Sí
+2026-06-03;Tecnología;Rentas Polanco;114.518,20;No
+2026-01-18;Finanzas Corporativas;Nube Azteca SA;71.047,32;No
+2025-12-23;Recursos Humanos;Imprenta Lumen;86.529,32;Sí
+2025-09-10;Tecnología;Nube Azteca SA;251.185,96;No
+2025-07-08;Marketing Digital;Rentas Polanco;98.316,97;Sí
+2025-09-22;Marketing Digital;Papelería El Águila;94.941,46;Sí
+2026-03-17;Logística Norte;Café Monteverde;28.038,13;Sí
+2026-02-21;Recursos Humanos;Grupo Transmex;29.685,61;Sí
+2026-01-03;Logística Norte;Café Monteverde;33.895,38;Sí
+2025-12-06;Recursos Humanos;Nube Azteca SA;18.624,36;Sí
+2025-08-12;Tecnología;Nube Azteca SA;125.227,68;Sí
+2026-03-16;Marketing Digital;Papelería El Águila;30.491,09;Sí
+2026-01-21;Finanzas Corporativas;Papelería El Águila;41.081,28;Sí
+2026-05-19;Recursos Humanos;Papelería El Águila;72.174,27;Sí
+2025-09-18;Finanzas Corporativas;Consultores Ibarra;108.899,13;Sí
+2026-03-11;Recursos Humanos;Nube Azteca SA;81.881,99;Sí
+2025-07-23;Finanzas Corporativas;Rentas Polanco;57.444,02;Sí
+2026-03-16;Recursos Humanos;Café Monteverde;85.089,70;Sí
+2025-07-09;Finanzas Corporativas;Imprenta Lumen;118.244,35;Sí
+2026-06-20;Recursos Humanos;Papelería El Águila;5.040,42;Sí
+2026-01-01;Marketing Digital;Consultores Ibarra;86.152,53;Sí
+2026-05-18;Marketing Digital;Rentas Polanco;65.599,71;Sí
+2025-11-13;Marketing Digital;Consultores Ibarra;121.436,79;Sí
+2026-03-15;Finanzas Corporativas;Papelería El Águila;74.636,09;Sí
+2026-02-28;Logística Norte;Imprenta Lumen;8.891,10;Sí
+2025-10-14;Recursos Humanos;Rentas Polanco;95.986,38;Sí
+2026-01-12;Marketing Digital;Consultores Ibarra;93.766,93;Sí
+2025-07-24;Finanzas Corporativas;Rentas Polanco;85.447,47;Sí
+2025-09-14;Logística Norte;Nube Azteca SA;93.012,52;Sí
+2026-05-15;Finanzas Corporativas;Grupo Transmex;2.576,73;Sí
+2025-11-15;Marketing Digital;Rentas Polanco;34.098,33;Sí
+2026-06-28;Finanzas Corporativas;Nube Azteca SA;59.789,60;Sí
+2025-08-30;Finanzas Corporativas;Grupo Transmex;43.580,87;Sí
+2026-02-28;Marketing Digital;Nube Azteca SA;49.982,92;No
+2026-02-16;Logística Norte;Consultores Ibarra;23.359,25;No
+2025-10-16;Marketing Digital;Café Monteverde;14.434,42;Sí
+2025-11-12;Logística Norte;Grupo Transmex;92.173,82;Sí
+2025-11-21;Marketing Digital;Rentas Polanco;56.308,50;Sí
+2026-03-06;Tecnología;Papelería El Águila;33.747,61;No
+2026-06-14;Tecnología;Consultores Ibarra;70.631,83;Sí
+2025-12-24;Tecnología;Nube Azteca SA;22.673,42;Sí
+2025-12-14;Logística Norte;Imprenta Lumen;39.540,92;No
+2025-10-09;Marketing Digital;Rentas Polanco;43.510,91;Sí
+2026-01-18;Tecnología;Imprenta Lumen;109.787,29;Sí
+2026-02-05;Logística Norte;Imprenta Lumen;6.093,17;Sí
+2026-06-04;Logística Norte;Rentas Polanco;119.265,32;Sí
+2025-11-14;Tecnología;Café Monteverde;87.914,78;Sí
+2026-02-05;Marketing Digital;Imprenta Lumen;82.329,30;Sí
+2026-04-10;Finanzas Corporativas;Grupo Transmex;84.907,77;Sí
+2026-01-27;Tecnología;Café Monteverde;139.806,51;Sí
+2025-11-24;Tecnología;Papelería El Águila;249.542,05;Sí
+2025-09-26;Tecnología;Consultores Ibarra;89.358,17;Sí
+2026-05-31;Logística Norte;Consultores Ibarra;80.724,93;Sí
+2026-04-12;Tecnología;Papelería El Águila;36.949,71;Sí
+2025-10-15;Finanzas Corporativas;Imprenta Lumen;73.711,37;Sí
+2025-12-18;Tecnología;Consultores Ibarra;25.941,16;Sí
+2025-08-16;Recursos Humanos;Nube Azteca SA;76.794,43;Sí
+2026-01-05;Logística Norte;Imprenta Lumen;58.997,78;No
+2026-01-28;Tecnología;Consultores Ibarra;138.552,89;Sí
+2025-11-16;Logística Norte;Imprenta Lumen;10.662,58;Sí
+2026-01-01;Recursos Humanos;Rentas Polanco;52.242,64;Sí
+2025-10-19;Marketing Digital;Nube Azteca SA;131.959,74;Sí
+2026-05-27;Tecnología;Consultores Ibarra;210.432,64;No
+2025-07-12;Recursos Humanos;Papelería El Águila;56.913,53;Sí
+2026-02-28;Finanzas Corporativas;Consultores Ibarra;954,10;Sí
+2026-03-28;Tecnología;Consultores Ibarra;51.725,99;Sí
+2025-09-18;Recursos Humanos;Café Monteverde;138.139,87;Sí
+2026-06-24;Tecnología;Papelería El Águila;127.362,25;Sí
+2025-09-03;Recursos Humanos;Café Monteverde;130.819,35;Sí
+2025-12-03;Recursos Humanos;Rentas Polanco;25.311,78;Sí
+2026-06-23;Marketing Digital;Papelería El Águila;9.990,09;Sí
+2026-04-25;Recursos Humanos;Consultores Ibarra;31.433,61;Sí
+2025-07-01;Marketing Digital;Café Monteverde;40.692,77;Sí
+2025-12-09;Recursos Humanos;Consultores Ibarra;51.977,88;Sí
+2025-07-15;Tecnología;Rentas Polanco;155.431,29;Sí
+2025-10-08;Tecnología;Rentas Polanco;172.050,50;Sí
+2025-10-25;Tecnología;Nube Azteca SA;61.782,12;Sí
+2025-12-21;Tecnología;Nube Azteca SA;120.890,44;Sí
+2025-11-27;Finanzas Corporativas;Papelería El Águila;32.219,83;No
+2025-12-07;Recursos Humanos;Grupo Transmex;46.035,83;Sí
+2025-11-29;Marketing Digital;Café Monteverde;75.970,99;Sí
+2025-10-23;Tecnología;Consultores Ibarra;241.096,42;Sí
+2026-05-01;Recursos Humanos;Consultores Ibarra;7.663,65;Sí
+2026-05-02;Recursos Humanos;Consultores Ibarra;7.357,89;Sí
+2026-01-18;Tecnología;Rentas Polanco;163.844,38;Sí
+2025-08-10;Recursos Humanos;Nube Azteca SA;27.124,87;Sí
+2026-03-26;Tecnología;Papelería El Águila;64.468,09;Sí
+2026-01-08;Logística Norte;Consultores Ibarra;18.158,39;Sí
+2025-11-21;Marketing Digital;Nube Azteca SA;64.589,73;No
+2026-04-14;Recursos Humanos;Consultores Ibarra;42.595,83;No
+2026-02-07;Marketing Digital;Papelería El Águila;76.302,23;Sí
+2026-04-04;Tecnología;Grupo Transmex;69.680,49;Sí
+2026-02-28;Marketing Digital;Rentas Polanco;44.835,34;No
+2026-01-24;Marketing Digital;Consultores Ibarra;4.447,91;Sí
+2025-08-01;Logística Norte;Grupo Transmex;102.828,48;No
+2025-12-21;Logística Norte;Nube Azteca SA;33.392,42;No
+2025-07-23;Logística Norte;Rentas Polanco;95.136,07;Sí
+2025-11-19;Logística Norte;Papelería El Águila;109.973,63;Sí
+2026-05-21;Marketing Digital;Papelería El Águila;101.372,10;Sí
+2026-02-24;Tecnología;Imprenta Lumen;49.973,61;Sí
+2026-03-10;Recursos Humanos;Consultores Ibarra;21.415,93;No
+2025-12-03;Recursos Humanos;Café Monteverde;23.791,24;No
+2026-02-21;Logística Norte;Imprenta Lumen;84.530,00;Sí
+2025-10-10;Tecnología;Imprenta Lumen;44.247,38;Sí
+2026-05-29;Marketing Digital;Consultores Ibarra;68.168,21;Sí
+2026-02-04;Marketing Digital;Papelería El Águila;29.242,61;Sí
+2025-08-19;Tecnología;Consultores Ibarra;244.127,98;No
+2025-09-27;Recursos Humanos;Grupo Transmex;59.951,80;Sí
+2026-06-11;Recursos Humanos;Rentas Polanco;69.123,02;Sí
+2025-09-01;Logística Norte;Nube Azteca SA;40.590,44;Sí
+2025-11-08;Logística Norte;Grupo Transmex;67.483,11;Sí
+2025-10-29;Recursos Humanos;Nube Azteca SA;130.120,36;Sí
+2025-12-15;Marketing Digital;Consultores Ibarra;25.298,16;Sí
+2026-03-27;Recursos Humanos;Rentas Polanco;91.298,76;Sí
+2025-07-19;Marketing Digital;Papelería El Águila;63.413,82;No
+2026-02-15;Logística Norte;Papelería El Águila;94.643,01;Sí
+2025-07-26;Recursos Humanos;Café Monteverde;128.754,32;Sí
+2025-08-08;Logística Norte;Café Monteverde;118.991,98;Sí
+2025-11-11;Marketing Digital;Papelería El Águila;97.307,41;Sí
+2025-12-27;Recursos Humanos;Papelería El Águila;36.670,04;Sí
+2025-10-13;Logística Norte;Papelería El Águila;88.625,97;Sí
+2025-10-13;Marketing Digital;Imprenta Lumen;48.963,39;Sí
+2025-10-03;Finanzas Corporativas;Nube Azteca SA;12.632,04;Sí
+2026-03-11;Finanzas Corporativas;Consultores Ibarra;8.046,30;Sí
+2026-01-19;Finanzas Corporativas;Grupo Transmex;66.093,85;Sí
+2025-09-22;Tecnología;Rentas Polanco;70.975,98;No
+2026-06-07;Logística Norte;Consultores Ibarra;121.487,98;Sí
+2026-04-17;Logística Norte;Consultores Ibarra;49.569,20;No
+2026-01-03;Recursos Humanos;Consultores Ibarra;75.157,19;Sí
+2025-07-04;Tecnología;Grupo Transmex;102.103,20;No
+2026-01-24;Finanzas Corporativas;Nube Azteca SA;47.908,39;Sí
+2025-07-08;Marketing Digital;Café Monteverde;19.836,31;No
+2026-01-20;Marketing Digital;Café Monteverde;64.361,02;Sí
+2026-03-16;Recursos Humanos;Grupo Transmex;39.850,78;Sí
+2025-09-26;Marketing Digital;Papelería El Águila;55.288,26;Sí
+2025-10-10;Logística Norte;Grupo Transmex;123.289,42;Sí
+2026-03-05;Logística Norte;Papelería El Águila;68.865,09;Sí
+2025-08-14;Finanzas Corporativas;Rentas Polanco;113.337,83;Sí
+2025-10-22;Finanzas Corporativas;Consultores Ibarra;90.856,40;Sí
+2026-02-28;Recursos Humanos;Café Monteverde;24.246,20;Sí
+2026-03-23;Recursos Humanos;Consultores Ibarra;41.109,08;Sí
+2025-10-07;Marketing Digital;Café Monteverde;124.046,13;Sí
+2026-06-07;Logística Norte;Papelería El Águila;50.339,40;Sí
+2026-05-18;Logística Norte;Rentas Polanco;52.074,98;Sí
+2026-02-03;Tecnología;Rentas Polanco;72.364,58;Sí
+2025-09-30;Marketing Digital;Papelería El Águila;88.414,25;Sí
+2025-10-29;Tecnología;Imprenta Lumen;164.550,38;No
+2025-09-30;Tecnología;Consultores Ibarra;29.368,87;Sí
+2026-02-06;Logística Norte;Papelería El Águila;86.670,87;Sí
+2026-06-02;Marketing Digital;Papelería El Águila;81.483,81;Sí
+2025-12-08;Finanzas Corporativas;Papelería El Águila;6.121,84;Sí
+2026-01-10;Recursos Humanos;Papelería El Águila;88.320,08;No
+2026-06-20;Marketing Digital;Grupo Transmex;17.727,63;No
+2025-11-25;Recursos Humanos;Rentas Polanco;120.033,96;No
+2025-08-03;Logística Norte;Café Monteverde;104.038,01;Sí
+2026-05-11;Logística Norte;Imprenta Lumen;56.486,92;Sí
+2026-03-03;Recursos Humanos;Café Monteverde;30.345,73;Sí
+2025-12-11;Logística Norte;Papelería El Águila;20.177,23;Sí
+2026-05-22;Logística Norte;Rentas Polanco;40.872,67;Sí
+2025-11-13;Marketing Digital;Imprenta Lumen;81.234,83;Sí
+2026-01-01;Tecnología;Café Monteverde;97.352,22;Sí
+2025-08-23;Logística Norte;Café Monteverde;86.845,86;Sí
+2026-01-07;Logística Norte;Consultores Ibarra;101.930,75;Sí
+2026-01-01;Logística Norte;Imprenta Lumen;9.194,43;Sí
+2026-05-12;Marketing Digital;Nube Azteca SA;100.619,91;Sí
+2026-05-24;Finanzas Corporativas;Rentas Polanco;109.836,86;Sí
+2025-07-18;Recursos Humanos;Grupo Transmex;39.309,16;Sí
+2026-01-30;Finanzas Corporativas;Nube Azteca SA;92.244,55;Sí
+2025-10-25;Finanzas Corporativas;Rentas Polanco;7.917,68;Sí
+2026-04-17;Logística Norte;Nube Azteca SA;13.419,76;Sí
+2025-10-23;Tecnología;Café Monteverde;81.289,46;Sí
+2026-01-04;Finanzas Corporativas;Imprenta Lumen;49.336,05;Sí
+2025-11-02;Recursos Humanos;Consultores Ibarra;15.744,01;Sí
+2026-06-06;Logística Norte;Consultores Ibarra;103.602,30;No
+2025-07-29;Finanzas Corporativas;Nube Azteca SA;79.147,07;Sí
+2026-05-05;Finanzas Corporativas;Rentas Polanco;60.913,17;Sí
+2025-07-01;Marketing Digital;Papelería El Águila;70.858,65;Sí
+2025-10-30;Recursos Humanos;Papelería El Águila;134.138,60;Sí
+2026-05-10;Finanzas Corporativas;Rentas Polanco;115.325,55;Sí
+2025-10-11;Finanzas Corporativas;Café Monteverde;94.931,54;Sí
+2026-01-29;Finanzas Corporativas;Grupo Transmex;52.771,07;Sí
+2026-05-17;Marketing Digital;Rentas Polanco;96.144,93;Sí
+2025-07-04;Tecnología;Imprenta Lumen;105.146,83;No
+2025-08-11;Tecnología;Grupo Transmex;57.458,24;Sí
+2025-10-27;Marketing Digital;Papelería El Águila;50.168,08;Sí
+2026-06-21;Logística Norte;Rentas Polanco;7.739,64;Sí
+2026-06-13;Tecnología;Rentas Polanco;181.228,13;Sí
+2025-11-13;Logística Norte;Rentas Polanco;141.143,99;No
+2025-08-13;Finanzas Corporativas;Papelería El Águila;24.280,36;No
+2025-10-12;Recursos Humanos;Rentas Polanco;134.607,31;Sí
+2026-01-16;Logística Norte;Café Monteverde;25.289,40;No
+2026-05-19;Finanzas Corporativas;Consultores Ibarra;58.398,06;Sí
+2025-07-04;Marketing Digital;Consultores Ibarra;126.489,49;Sí
+2025-12-05;Recursos Humanos;Consultores Ibarra;61.337,73;Sí
+2025-09-26;Recursos Humanos;Papelería El Águila;5.022,19;Sí
+2025-09-21;Logística Norte;Grupo Transmex;99.943,97;Sí
+2025-09-09;Marketing Digital;Rentas Polanco;10.787,22;Sí
+2026-04-29;Logística Norte;Grupo Transmex;96.331,33;No
+2026-06-06;Marketing Digital;Imprenta Lumen;96.555,30;Sí
+2026-01-13;Marketing Digital;Grupo Transmex;21.877,83;Sí
+2025-07-18;Marketing Digital;Imprenta Lumen;99.698,95;Sí
+2026-03-02;Marketing Digital;Grupo Transmex;11.910,87;Sí
+2025-10-13;Logística Norte;Nube Azteca SA;50.313,77;Sí
+2025-12-27;Logística Norte;Nube Azteca SA;5.552,84;Sí
+2025-12-12;Finanzas Corporativas;Café Monteverde;47.101,44;Sí
+2025-07-16;Tecnología;Papelería El Águila;105.100,12;Sí
+2025-12-25;Tecnología;Rentas Polanco;9.944,24;Sí
+2025-08-16;Finanzas Corporativas;Imprenta Lumen;40.239,79;Sí
+2026-03-26;Recursos Humanos;Nube Azteca SA;86.130,27;No
+2025-07-03;Logística Norte;Consultores Ibarra;13.697,35;Sí
+2025-10-03;Tecnología;Café Monteverde;93.363,54;No
+2025-11-11;Finanzas Corporativas;Grupo Transmex;44.042,24;Sí
+2026-06-24;Recursos Humanos;Consultores Ibarra;22.043,58;No
+2025-08-11;Tecnología;Imprenta Lumen;244.784,85;Sí
+2025-08-23;Logística Norte;Nube Azteca SA;14.131,14;No
+2025-08-14;Tecnología;Rentas Polanco;8.305,06;Sí
+2025-11-12;Tecnología;Café Monteverde;138.218,35;Sí
+2026-05-19;Recursos Humanos;Consultores Ibarra;16.470,55;Sí
+2026-06-18;Finanzas Corporativas;Rentas Polanco;5.384,39;Sí
+2026-03-25;Recursos Humanos;Imprenta Lumen;95.171,42;Sí
+2025-12-13;Recursos Humanos;Consultores Ibarra;43.479,23;Sí
+2026-04-23;Recursos Humanos;Grupo Transmex;39.963,99;Sí
+2026-06-22;Recursos Humanos;Café Monteverde;25.299,81;Sí
+2026-06-26;Finanzas Corporativas;Grupo Transmex;92.458,73;No
+2025-12-15;Finanzas Corporativas;Café Monteverde;34.719,61;Sí
+2025-10-05;Logística Norte;Rentas Polanco;146.260,49;Sí
+2026-06-02;Marketing Digital;Grupo Transmex;49.631,69;No
+2025-12-02;Logística Norte;Consultores Ibarra;27.451,67;Sí
+2025-08-24;Logística Norte;Grupo Transmex;121.592,60;Sí
+2025-07-07;Tecnología;Imprenta Lumen;188.801,44;Sí
+2026-03-14;Logística Norte;Consultores Ibarra;3.448,50;Sí
+2026-01-24;Marketing Digital;Rentas Polanco;25.607,31;No
+2026-06-24;Finanzas Corporativas;Café Monteverde;95.712,59;Sí
+2025-10-26;Finanzas Corporativas;Imprenta Lumen;34.588,63;Sí
+2025-09-02;Tecnología;Consultores Ibarra;81.586,87;Sí
+2025-08-20;Tecnología;Grupo Transmex;193.682,23;Sí
+2026-05-19;Recursos Humanos;Nube Azteca SA;104.216,55;Sí
+2025-07-11;Finanzas Corporativas;Imprenta Lumen;54.834,08;Sí
+2025-10-02;Logística Norte;Imprenta Lumen;2.824,36;No
+2025-08-24;Marketing Digital;Nube Azteca SA;75.092,38;Sí
+2025-10-11;Finanzas Corporativas;Nube Azteca SA;16.005,90;Sí
+2026-04-04;Recursos Humanos;Rentas Polanco;56.481,25;Sí
+2026-01-06;Finanzas Corporativas;Nube Azteca SA;42.751,14;No
+2025-10-16;Recursos Humanos;Consultores Ibarra;76.147,35;No
+2026-05-11;Logística Norte;Rentas Polanco;7.938,09;Sí
+2026-01-21;Marketing Digital;Papelería El Águila;8.561,93;No
+2026-05-18;Logística Norte;Café Monteverde;33.262,56;Sí
+2026-01-22;Finanzas Corporativas;Grupo Transmex;102.311,44;No
+2026-02-22;Recursos Humanos;Grupo Transmex;14.752,56;Sí
+2026-05-21;Recursos Humanos;Consultores Ibarra;79.049,58;Sí
+2025-09-13;Logística Norte;Rentas Polanco;91.218,16;No
+2026-01-28;Tecnología;Nube Azteca SA;141.132,18;Sí
+2026-02-26;Logística Norte;Imprenta Lumen;91.841,81;Sí
+2026-01-09;Logística Norte;Consultores Ibarra;70.137,09;Sí
+2025-11-21;Logística Norte;Grupo Transmex;99.859,10;Sí
+2026-03-06;Tecnología;Café Monteverde;129.921,09;Sí
+2026-01-02;Recursos Humanos;Nube Azteca SA;88.052,35;Sí
+2026-04-16;Logística Norte;Imprenta Lumen;110.909,79;Sí
+2025-12-24;Finanzas Corporativas;Papelería El Águila;64.707,01;Sí
+2025-08-06;Logística Norte;Nube Azteca SA;83.911,36;Sí
+2025-10-28;Recursos Humanos;Imprenta Lumen;67.136,84;Sí
+2025-10-15;Tecnología;Imprenta Lumen;142.502,72;Sí
+2026-06-18;Finanzas Corporativas;Imprenta Lumen;12.522,80;No
+2026-04-07;Logística Norte;Grupo Transmex;58.664,33;Sí
+2025-08-10;Tecnología;Rentas Polanco;218.238,56;Sí
+2025-11-13;Tecnología;Grupo Transmex;226.543,21;Sí
+2026-04-12;Marketing Digital;Consultores Ibarra;55.473,84;Sí
+2026-03-09;Recursos Humanos;Consultores Ibarra;19.368,85;Sí
+2025-07-04;Recursos Humanos;Imprenta Lumen;43.206,01;Sí
+2026-03-12;Logística Norte;Imprenta Lumen;53.013,58;Sí
+2026-06-12;Marketing Digital;Grupo Transmex;81.560,08;Sí
+2025-07-15;Marketing Digital;Café Monteverde;7.163,50;Sí
+2025-12-17;Marketing Digital;Café Monteverde;47.887,25;Sí
+2025-09-12;Marketing Digital;Grupo Transmex;102.401,30;Sí
+2025-12-21;Marketing Digital;Imprenta Lumen;64.874,14;Sí
+2026-03-27;Finanzas Corporativas;Imprenta Lumen;102.905,53;Sí
+2025-12-23;Tecnología;Nube Azteca SA;98.412,81;No
+2025-11-27;Logística Norte;Imprenta Lumen;75.664,64;Sí
+2025-11-17;Finanzas Corporativas;Nube Azteca SA;148.134,77;Sí
+2025-08-30;Logística Norte;Grupo Transmex;44.317,95;Sí
+2026-04-27;Marketing Digital;Imprenta Lumen;117.191,50;Sí
+2026-04-10;Tecnología;Café Monteverde;122.295,70;Sí
+2025-08-25;Marketing Digital;Papelería El Águila;27.023,85;No
+2026-05-08;Marketing Digital;Imprenta Lumen;61.883,60;Sí
+2026-01-09;Finanzas Corporativas;Grupo Transmex;64.832,26;Sí
+2026-05-02;Marketing Digital;Grupo Transmex;5.856,15;Sí
+2026-05-17;Recursos Humanos;Papelería El Águila;81.650,81;No
+2026-02-01;Marketing Digital;Rentas Polanco;2.369,82;No
+2025-09-10;Logística Norte;Café Monteverde;101.267,13;No
+2025-10-03;Tecnología;Papelería El Águila;85.833,13;Sí
+2026-05-25;Finanzas Corporativas;Papelería El Águila;61.509,85;Sí
+2025-08-30;Tecnología;Café Monteverde;172.464,85;Sí
+2025-08-04;Marketing Digital;Rentas Polanco;53.845,30;Sí
+2026-06-03;Recursos Humanos;Consultores Ibarra;98.337,83;Sí
+2025-08-12;Tecnología;Grupo Transmex;221.443,18;Sí
+2026-02-04;Marketing Digital;Papelería El Águila;74.005,13;Sí
+2025-08-15;Recursos Humanos;Imprenta Lumen;17.694,47;Sí
+2025-11-19;Finanzas Corporativas;Grupo Transmex;69.196,58;Sí
+2025-07-26;Logística Norte;Imprenta Lumen;99.150,13;Sí
+2025-09-13;Marketing Digital;Nube Azteca SA;89.785,07;Sí
+2026-02-21;Logística Norte;Papelería El Águila;77.579,66;Sí
+2025-07-08;Finanzas Corporativas;Papelería El Águila;52.159,09;Sí
+2026-05-04;Recursos Humanos;Imprenta Lumen;102.452,52;Sí
+2025-12-09;Logística Norte;Café Monteverde;71.552,51;Sí
+2025-09-24;Recursos Humanos;Imprenta Lumen;17.672,50;No
+2025-09-22;Tecnología;Consultores Ibarra;100.026,68;Sí
+2025-11-17;Finanzas Corporativas;Nube Azteca SA;45.346,06;Sí
+2026-05-30;Finanzas Corporativas;Nube Azteca SA;106.659,48;Sí
+2025-07-08;Recursos Humanos;Café Monteverde;110.348,35;Sí
+2025-11-04;Tecnología;Consultores Ibarra;187.991,46;Sí
+2025-10-28;Tecnología;Nube Azteca SA;182.906,21;Sí
+2025-11-15;Tecnología;Grupo Transmex;161.380,21;No
+2025-07-22;Logística Norte;Imprenta Lumen;19.596,69;No
+2026-04-19;Recursos Humanos;Nube Azteca SA;114.728,67;Sí
+2026-04-07;Tecnología;Nube Azteca SA;114.009,66;Sí
+2026-03-06;Tecnología;Grupo Transmex;160.164,39;Sí
+2025-10-28;Logística Norte;Café Monteverde;9.663,03;Sí
+2026-06-28;Recursos Humanos;Nube Azteca SA;75.162,92;Sí
+2026-01-14;Tecnología;Café Monteverde;17.709,58;No
+2025-08-02;Recursos Humanos;Consultores Ibarra;80.020,09;No
+2026-03-25;Logística Norte;Consultores Ibarra;57.527,93;Sí
+2025-10-17;Recursos Humanos;Papelería El Águila;27.606,53;Sí
+2026-01-02;Finanzas Corporativas;Café Monteverde;37.502,03;Sí
+2025-09-15;Recursos Humanos;Papelería El Águila;131.199,41;Sí
+2025-08-24;Logística Norte;Rentas Polanco;64.221,64;Sí
+2025-12-09;Finanzas Corporativas;Papelería El Águila;34.359,14;Sí
+2025-07-11;Marketing Digital;Papelería El Águila;27.987,04;No
+2026-04-16;Tecnología;Café Monteverde;120.856,15;Sí
+2025-11-21;Tecnología;Papelería El Águila;258.918,79;Sí
+2026-05-08;Recursos Humanos;Nube Azteca SA;103.524,99;Sí
+2025-10-01;Tecnología;Papelería El Águila;9.513,44;Sí
+2026-01-06;Tecnología;Consultores Ibarra;175.526,14;No
+2025-08-02;Finanzas Corporativas;Rentas Polanco;55.239,92;Sí
+2025-08-16;Logística Norte;Nube Azteca SA;77.964,41;Sí
+2026-06-08;Finanzas Corporativas;Consultores Ibarra;24.175,34;No
+2026-01-06;Recursos Humanos;Rentas Polanco;23.509,79;Sí
+2025-11-09;Logística Norte;Papelería El Águila;137.256,53;No
+2025-07-25;Logística Norte;Imprenta Lumen;68.472,57;Sí
+2026-03-05;Marketing Digital;Papelería El Águila;17.154,65;Sí
+2025-10-10;Logística Norte;Café Monteverde;87.466,29;Sí
+2025-08-23;Tecnología;Nube Azteca SA;93.137,92;Sí
+2026-01-08;Tecnología;Consultores Ibarra;32.559,54;Sí
+2025-09-12;Marketing Digital;Consultores Ibarra;102.266,43;Sí
+2025-07-19;Recursos Humanos;Imprenta Lumen;30.073,49;No
+2026-01-08;Recursos Humanos;Imprenta Lumen;46.514,86;Sí
+2026-01-14;Marketing Digital;Rentas Polanco;8.558,77;No
+2025-12-13;Recursos Humanos;Consultores Ibarra;12.081,55;Sí
+2025-12-17;Recursos Humanos;Rentas Polanco;6.360,97;Sí
+2026-04-10;Recursos Humanos;Consultores Ibarra;102.528,90;Sí
+2026-01-27;Recursos Humanos;Grupo Transmex;3.485,54;Sí
+2025-11-29;Logística Norte;Imprenta Lumen;26.584,92;Sí
+2025-12-10;Tecnología;Consultores Ibarra;21.494,59;No
+2025-07-30;Recursos Humanos;Café Monteverde;63.766,96;Sí
+2025-11-09;Recursos Humanos;Nube Azteca SA;66.378,10;Sí
+2025-10-31;Recursos Humanos;Papelería El Águila;58.128,92;Sí
+2025-09-22;Marketing Digital;Imprenta Lumen;103.568,92;Sí
+2026-05-24;Marketing Digital;Consultores Ibarra;99.065,36;Sí
+2025-09-10;Tecnología;Papelería El Águila;202.421,77;No
+2025-11-24;Recursos Humanos;Nube Azteca SA;66.858,44;No
+2025-10-20;Logística Norte;Café Monteverde;27.605,54;No
+2026-03-25;Recursos Humanos;Rentas Polanco;20.599,04;Sí
+2025-08-14;Finanzas Corporativas;Rentas Polanco;68.580,28;Sí
+2025-10-14;Recursos Humanos;Café Monteverde;98.896,11;Sí
+2025-10-07;Finanzas Corporativas;Nube Azteca SA;30.753,83;Sí
+2026-03-24;Tecnología;Imprenta Lumen;146.884,88;Sí
+2025-12-25;Logística Norte;Nube Azteca SA;82.641,35;No
+2026-03-10;Marketing Digital;Papelería El Águila;46.729,74;Sí
+2025-09-07;Logística Norte;Grupo Transmex;27.441,20;No
+2026-01-04;Marketing Digital;Grupo Transmex;72.528,01;Sí
+2025-07-03;Logística Norte;Café Monteverde;123.397,23;No
+2025-08-06;Marketing Digital;Nube Azteca SA;98.381,38;No
+2025-12-12;Tecnología;Café Monteverde;132.912,63;Sí
+2025-08-25;Tecnología;Consultores Ibarra;127.810,52;Sí
+2026-04-02;Recursos Humanos;Papelería El Águila;29.411,64;Sí
+2026-05-13;Recursos Humanos;Grupo Transmex;13.531,15;Sí
+2025-07-16;Marketing Digital;Papelería El Águila;122.635,59;Sí
+2025-11-11;Marketing Digital;Imprenta Lumen;91.576,39;Sí
+2026-03-25;Recursos Humanos;Rentas Polanco;50.606,01;Sí
+2025-08-18;Recursos Humanos;Papelería El Águila;38.322,51;Sí
+2026-04-26;Finanzas Corporativas;Imprenta Lumen;33.618,43;Sí
+2026-01-24;Recursos Humanos;Café Monteverde;61.261,77;No
+2025-09-14;Finanzas Corporativas;Consultores Ibarra;106.401,15;Sí
+2025-07-10;Tecnología;Rentas Polanco;101.331,07;No
+2026-03-27;Marketing Digital;Consultores Ibarra;109.403,27;Sí
+2026-01-02;Logística Norte;Consultores Ibarra;25.412,77;Sí
+2026-02-09;Finanzas Corporativas;Imprenta Lumen;106.285,39;Sí
+2026-01-22;Finanzas Corporativas;Papelería El Águila;34.032,67;Sí
+2026-06-14;Logística Norte;Grupo Transmex;111.044,37;Sí
+2025-07-06;Logística Norte;Papelería El Águila;70.763,03;Sí
+2026-02-07;Recursos Humanos;Café Monteverde;72.442,69;Sí
+2026-02-01;Tecnología;Imprenta Lumen;193.560,17;Sí
+2025-07-24;Marketing Digital;Papelería El Águila;114.673,98;Sí
+2026-06-13;Finanzas Corporativas;Nube Azteca SA;80.449,75;No
+2025-07-19;Finanzas Corporativas;Papelería El Águila;34.011,84;Sí
+2026-02-08;Recursos Humanos;Papelería El Águila;31.661,13;Sí
+2026-05-28;Recursos Humanos;Papelería El Águila;8.389,95;No
+2026-03-21;Logística Norte;Papelería El Águila;53.086,80;Sí
+2025-09-14;Tecnología;Papelería El Águila;131.948,79;No
+2026-01-25;Finanzas Corporativas;Nube Azteca SA;28.853,98;Sí
+2026-04-06;Logística Norte;Imprenta Lumen;53.963,80;Sí
+2025-10-22;Tecnología;Grupo Transmex;146.188,74;Sí
+2026-04-07;Logística Norte;Café Monteverde;56.728,44;No
+2025-07-16;Recursos Humanos;Nube Azteca SA;30.208,35;Sí
+2026-01-13;Finanzas Corporativas;Consultores Ibarra;2.104,16;Sí
+2025-10-31;Logística Norte;Café Monteverde;48.705,25;Sí
+2025-10-19;Logística Norte;Papelería El Águila;113.793,44;Sí
+2025-08-04;Finanzas Corporativas;Imprenta Lumen;48.520,79;Sí
+2026-03-22;Tecnología;Imprenta Lumen;90.223,04;Sí
+2025-08-25;Finanzas Corporativas;Grupo Transmex;135.745,61;Sí
+2025-09-18;Tecnología;Nube Azteca SA;171.659,15;Sí
+2025-10-12;Finanzas Corporativas;Café Monteverde;125.140,17;No
+2026-03-23;Marketing Digital;Rentas Polanco;96.641,33;No
+2026-03-01;Logística Norte;Imprenta Lumen;71.437,28;Sí
+2026-06-26;Recursos Humanos;Consultores Ibarra;111.085,97;Sí
+2026-04-08;Finanzas Corporativas;Papelería El Águila;59.063,22;No
+2026-04-19;Recursos Humanos;Consultores Ibarra;100.106,78;Sí
+2026-05-15;Finanzas Corporativas;Papelería El Águila;47.155,60;Sí
+2026-02-20;Logística Norte;Rentas Polanco;38.617,60;Sí
+2026-03-27;Finanzas Corporativas;Café Monteverde;43.934,90;Sí
+2026-03-13;Tecnología;Consultores Ibarra;62.094,22;Sí
+2025-09-13;Tecnología;Café Monteverde;97.810,95;Sí
+2025-12-17;Logística Norte;Imprenta Lumen;59.925,49;Sí
+2025-12-14;Recursos Humanos;Consultores Ibarra;87.435,32;No
+2025-07-14;Marketing Digital;Nube Azteca SA;75.240,10;Sí
+2026-04-01;Logística Norte;Café Monteverde;73.298,69;Sí
+2026-03-22;Tecnología;Consultores Ibarra;95.120,10;Sí
+2026-06-12;Logística Norte;Consultores Ibarra;120.820,02;Sí
+2026-03-26;Recursos Humanos;Papelería El Águila;46.730,00;Sí
+2026-05-29;Finanzas Corporativas;Café Monteverde;19.790,64;Sí
+2026-02-01;Tecnología;Consultores Ibarra;86.351,51;Sí
+2026-04-27;Logística Norte;Rentas Polanco;62.823,58;No
+2025-09-26;Logística Norte;Nube Azteca SA;52.882,66;Sí
+2025-12-07;Finanzas Corporativas;Grupo Transmex;11.586,21;No
+2026-06-19;Logística Norte;Imprenta Lumen;119.240,28;Sí
+2026-02-01;Recursos Humanos;Café Monteverde;31.917,98;Sí
+2026-03-16;Recursos Humanos;Consultores Ibarra;21.356,79;Sí
+2026-05-05;Marketing Digital;Nube Azteca SA;70.265,72;Sí
+2025-07-22;Tecnología;Papelería El Águila;188.006,20;Sí
+2026-06-19;Finanzas Corporativas;Papelería El Águila;116.921,57;Sí
+2025-08-20;Finanzas Corporativas;Papelería El Águila;92.059,15;Sí
+2026-03-12;Finanzas Corporativas;Café Monteverde;30.697,76;Sí
+2026-03-30;Finanzas Corporativas;Grupo Transmex;65.158,47;Sí
+2025-09-01;Recursos Humanos;Grupo Transmex;74.261,57;Sí
+2025-07-15;Marketing Digital;Papelería El Águila;23.513,69;Sí
+2026-02-25;Finanzas Corporativas;Consultores Ibarra;87.132,32;Sí
+2025-07-07;Finanzas Corporativas;Nube Azteca SA;20.023,91;Sí
+2025-11-19;Recursos Humanos;Papelería El Águila;41.464,31;Sí
+2026-04-25;Marketing Digital;Nube Azteca SA;23.362,88;Sí
+2025-07-11;Marketing Digital;Grupo Transmex;117.944,14;Sí
+2025-07-23;Tecnología;Papelería El Águila;148.473,72;Sí
+2025-07-23;Recursos Humanos;Café Monteverde;113.245,58;Sí
+2026-02-19;Logística Norte;Consultores Ibarra;65.326,78;No
+2026-03-11;Marketing Digital;Grupo Transmex;76.645,11;Sí
+2026-04-26;Recursos Humanos;Consultores Ibarra;37.061,63;No
+2026-03-06;Marketing Digital;Imprenta Lumen;97.976,38;Sí
+2025-09-26;Logística Norte;Consultores Ibarra;27.511,72;No
+2025-11-26;Tecnología;Café Monteverde;100.744,84;Sí
+2026-01-14;Logística Norte;Consultores Ibarra;67.328,13;No
+2026-02-02;Logística Norte;Café Monteverde;27.110,09;Sí
+2025-11-23;Logística Norte;Grupo Transmex;66.907,69;Sí
+2025-07-13;Logística Norte;Imprenta Lumen;21.593,31;Sí
+2025-08-17;Recursos Humanos;Nube Azteca SA;75.297,26;Sí
+2026-04-11;Tecnología;Consultores Ibarra;177.331,73;No
+2025-09-20;Logística Norte;Nube Azteca SA;31.726,96;Sí
+2026-05-19;Finanzas Corporativas;Grupo Transmex;37.160,24;Sí
+2025-10-13;Recursos Humanos;Imprenta Lumen;67.243,56;Sí
+2026-06-27;Logística Norte;Café Monteverde;114.722,17;Sí
+2026-01-05;Finanzas Corporativas;Grupo Transmex;42.118,90;Sí
+2025-09-03;Marketing Digital;Rentas Polanco;73.501,48;Sí
+2025-11-16;Tecnología;Papelería El Águila;180.591,71;Sí
+2025-12-07;Marketing Digital;Consultores Ibarra;69.894,96;Sí
+2025-10-27;Logística Norte;Grupo Transmex;97.854,07;Sí
+2026-04-14;Logística Norte;Imprenta Lumen;59.352,62;Sí
+2025-08-03;Logística Norte;Papelería El Águila;31.986,04;Sí
+2026-01-21;Logística Norte;Nube Azteca SA;42.040,10;No
+2026-05-18;Recursos Humanos;Nube Azteca SA;22.483,28;Sí
+2026-06-05;Logística Norte;Consultores Ibarra;4.295,67;Sí
+2026-02-22;Recursos Humanos;Imprenta Lumen;43.737,27;No
+2025-08-20;Recursos Humanos;Nube Azteca SA;16.862,66;No
+2025-10-21;Marketing Digital;Consultores Ibarra;7.103,79;Sí
+2025-10-10;Logística Norte;Grupo Transmex;56.758,63;Sí
+2025-12-07;Recursos Humanos;Café Monteverde;82.404,06;Sí
+2026-03-24;Logística Norte;Consultores Ibarra;75.846,51;Sí
+2025-07-01;Marketing Digital;Imprenta Lumen;101.309,15;Sí
+2025-07-22;Finanzas Corporativas;Café Monteverde;92.430,21;No
+2026-06-14;Marketing Digital;Papelería El Águila;101.059,61;Sí
+2025-12-24;Marketing Digital;Consultores Ibarra;68.337,88;Sí
+2026-05-12;Recursos Humanos;Nube Azteca SA;65.099,48;Sí
+2026-02-03;Tecnología;Nube Azteca SA;134.721,05;Sí
+2026-05-18;Tecnología;Café Monteverde;13.781,93;Sí
+2026-02-05;Finanzas Corporativas;Imprenta Lumen;100.119,60;Sí
+2025-10-05;Marketing Digital;Rentas Polanco;121.523,71;Sí
+2025-09-28;Finanzas Corporativas;Grupo Transmex;137.791,48;Sí
+2026-04-05;Logística Norte;Grupo Transmex;113.357,27;Sí
+2025-12-25;Tecnología;Papelería El Águila;36.750,73;Sí
+2025-09-08;Tecnología;Rentas Polanco;124.632,43;Sí
+2025-07-04;Finanzas Corporativas;Rentas Polanco;59.514,43;No
+2025-12-27;Logística Norte;Grupo Transmex;86.797,18;Sí
+2026-04-15;Recursos Humanos;Nube Azteca SA;74.395,65;Sí
+2026-02-03;Recursos Humanos;Rentas Polanco;72.163,98;Sí
+2026-02-22;Tecnología;Imprenta Lumen;41.371,13;Sí
+2025-07-07;Logística Norte;Consultores Ibarra;28.221,67;Sí
+2025-11-21;Logística Norte;Grupo Transmex;17.971,22;Sí
+2025-08-27;Recursos Humanos;Nube Azteca SA;61.724,31;Sí
+2025-11-26;Recursos Humanos;Café Monteverde;12.132,08;Sí
+2026-03-06;Marketing Digital;Rentas Polanco;81.098,32;No
+2026-04-15;Logística Norte;Papelería El Águila;76.226,66;No
+2026-03-08;Recursos Humanos;Imprenta Lumen;61.650,84;Sí
+2025-08-16;Logística Norte;Rentas Polanco;84.612,53;Sí
+2026-06-24;Logística Norte;Rentas Polanco;32.172,12;Sí
+2025-07-15;Marketing Digital;Imprenta Lumen;52.988,56;Sí
+2026-01-05;Recursos Humanos;Rentas Polanco;54.490,95;No
+2026-06-15;Recursos Humanos;Papelería El Águila;100.198,20;No
+2026-05-12;Logística Norte;Consultores Ibarra;23.472,92;No
+2025-12-11;Recursos Humanos;Nube Azteca SA;14.095,70;No
+2025-11-07;Recursos Humanos;Papelería El Águila;7.529,48;Sí
+2026-05-18;Tecnología;Papelería El Águila;208.463,17;Sí
+2026-03-13;Recursos Humanos;Nube Azteca SA;68.304,29;Sí
+2025-09-11;Recursos Humanos;Grupo Transmex;20.714,51;Sí
+2026-01-22;Marketing Digital;Papelería El Águila;87.667,16;Sí
+2025-10-20;Logística Norte;Papelería El Águila;5.941,30;Sí
+2026-03-19;Tecnología;Grupo Transmex;58.722,57;Sí
+2026-03-21;Tecnología;Nube Azteca SA;14.372,07;Sí
+2025-09-29;Recursos Humanos;Consultores Ibarra;42.892,70;Sí
+2026-04-15;Logística Norte;Café Monteverde;23.801,58;Sí
+2025-12-13;Finanzas Corporativas;Consultores Ibarra;42.466,64;Sí
+2026-05-17;Recursos Humanos;Consultores Ibarra;117.863,27;Sí
+2025-07-31;Logística Norte;Café Monteverde;87.503,04;Sí
+2026-02-01;Logística Norte;Consultores Ibarra;71.091,60;Sí
+2025-12-23;Finanzas Corporativas;Rentas Polanco;3.554,82;Sí
+2026-06-13;Tecnología;Rentas Polanco;21.359,10;Sí
+2026-01-07;Finanzas Corporativas;Café Monteverde;97.103,72;Sí
+2025-11-01;Finanzas Corporativas;Consultores Ibarra;60.999,84;Sí
+2025-10-01;Recursos Humanos;Café Monteverde;110.546,36;Sí
+2025-11-07;Marketing Digital;Grupo Transmex;81.243,07;Sí
+2026-03-08;Recursos Humanos;Café Monteverde;52.163,72;Sí
+2026-06-22;Marketing Digital;Rentas Polanco;65.917,62;Sí
+2025-08-11;Tecnología;Rentas Polanco;20.129,54;Sí
+2026-03-15;Finanzas Corporativas;Café Monteverde;80.814,98;Sí
+2025-08-28;Finanzas Corporativas;Papelería El Águila;63.752,90;Sí
+2026-04-05;Recursos Humanos;Grupo Transmex;66.658,43;Sí
+2025-09-09;Logística Norte;Imprenta Lumen;88.399,19;Sí
+2025-07-25;Logística Norte;Papelería El Águila;3.137,23;Sí
+2025-10-18;Tecnología;Nube Azteca SA;33.912,63;Sí
+2025-08-14;Finanzas Corporativas;Imprenta Lumen;28.609,52;Sí
+2025-12-29;Recursos Humanos;Nube Azteca SA;73.268,93;Sí
+2026-06-14;Marketing Digital;Imprenta Lumen;33.388,00;Sí
+2026-03-20;Finanzas Corporativas;Nube Azteca SA;81.616,46;Sí
+2026-05-06;Logística Norte;Papelería El Águila;44.262,71;Sí
+2026-05-05;Marketing Digital;Papelería El Águila;113.435,54;Sí
+2025-11-08;Logística Norte;Grupo Transmex;105.810,88;Sí
+2026-04-24;Tecnología;Papelería El Águila;167.859,92;Sí
+2025-08-07;Logística Norte;Grupo Transmex;21.624,80;No
+2026-06-17;Tecnología;Imprenta Lumen;34.779,58;No
+2026-04-02;Logística Norte;Consultores Ibarra;2.628,89;Sí
+2025-09-16;Tecnología;Café Monteverde;124.934,52;Sí
+2025-07-19;Marketing Digital;Grupo Transmex;82.517,27;Sí
+2026-05-04;Tecnología;Imprenta Lumen;105.907,03;Sí
+2026-02-15;Tecnología;Grupo Transmex;169.614,59;Sí
+2025-08-08;Logística Norte;Nube Azteca SA;73.038,57;Sí
+2025-09-06;Finanzas Corporativas;Café Monteverde;7.382,21;Sí
+2026-01-01;Tecnología;Nube Azteca SA;107.559,28;Sí
+2025-12-29;Logística Norte;Papelería El Águila;33.444,33;Sí
+2025-10-25;Marketing Digital;Grupo Transmex;68.222,19;No
+2025-07-24;Recursos Humanos;Rentas Polanco;89.147,43;Sí
+2025-11-17;Marketing Digital;Café Monteverde;150.598,90;Sí
+2026-04-20;Finanzas Corporativas;Café Monteverde;112.582,46;No
+2025-07-18;Finanzas Corporativas;Imprenta Lumen;13.640,04;Sí
+2026-02-04;Finanzas Corporativas;Rentas Polanco;11.513,84;Sí
+2025-10-30;Recursos Humanos;Rentas Polanco;11.771,66;No
+2025-12-22;Logística Norte;Café Monteverde;83.738,70;Sí
+2026-04-08;Tecnología;Nube Azteca SA;14.520,87;Sí
+2025-12-13;Tecnología;Café Monteverde;65.757,21;Sí
+2025-10-29;Logística Norte;Grupo Transmex;21.038,24;Sí
+2026-06-09;Tecnología;Consultores Ibarra;103.269,12;Sí
+2025-12-02;Recursos Humanos;Café Monteverde;7.293,50;Sí
+2025-12-05;Logística Norte;Rentas Polanco;56.409,95;Sí
+2025-12-22;Marketing Digital;Grupo Transmex;57.521,90;Sí
+2025-09-30;Logística Norte;Café Monteverde;51.027,72;Sí
+2026-06-19;Tecnología;Rentas Polanco;199.382,18;Sí
+2026-03-06;Logística Norte;Grupo Transmex;31.798,61;Sí
+2025-07-12;Recursos Humanos;Rentas Polanco;36.303,06;Sí
+2025-10-20;Marketing Digital;Consultores Ibarra;66.547,96;No
+2025-11-22;Finanzas Corporativas;Rentas Polanco;16.310,98;Sí
+2025-07-30;Recursos Humanos;Café Monteverde;7.521,65;Sí
+2026-04-21;Logística Norte;Rentas Polanco;16.952,45;Sí
+2026-04-01;Marketing Digital;Rentas Polanco;38.663,25;Sí
+2025-12-12;Logística Norte;Imprenta Lumen;73.646,87;Sí
+2026-01-24;Finanzas Corporativas;Rentas Polanco;82.537,40;Sí
+2026-01-29;Marketing Digital;Papelería El Águila;64.780,94;Sí
+2026-03-11;Finanzas Corporativas;Consultores Ibarra;29.692,12;Sí
+2025-07-07;Marketing Digital;Nube Azteca SA;75.135,78;No
+2025-07-29;Tecnología;Café Monteverde;169.712,37;No
+2025-09-19;Marketing Digital;Papelería El Águila;23.234,81;Sí
+2025-08-16;Logística Norte;Imprenta Lumen;50.388,45;Sí
+2026-06-14;Finanzas Corporativas;Imprenta Lumen;71.198,06;Sí
+2026-05-05;Finanzas Corporativas;Nube Azteca SA;28.993,50;Sí
+2026-06-30;Tecnología;Imprenta Lumen;9.180,23;Sí
+2026-05-30;Finanzas Corporativas;Rentas Polanco;56.093,24;Sí
+2026-03-25;Finanzas Corporativas;Nube Azteca SA;15.709,75;Sí
+2026-03-01;Marketing Digital;Rentas Polanco;91.383,04;No
+2025-09-16;Recursos Humanos;Consultores Ibarra;107.811,20;Sí
+2025-07-15;Finanzas Corporativas;Grupo Transmex;17.177,27;Sí
+2025-10-13;Finanzas Corporativas;Imprenta Lumen;27.770,63;No
+2026-01-04;Recursos Humanos;Grupo Transmex;89.724,22;No
+2025-09-21;Finanzas Corporativas;Papelería El Águila;50.652,78;Sí
+2026-02-12;Tecnología;Grupo Transmex;124.046,21;Sí
+2026-01-16;Tecnología;Grupo Transmex;61.066,38;No
+2025-08-25;Marketing Digital;Papelería El Águila;110.916,30;No
+2026-06-11;Logística Norte;Papelería El Águila;29.915,00;Sí
+2026-01-09;Recursos Humanos;Papelería El Águila;26.591,12;Sí
+2026-02-08;Recursos Humanos;Grupo Transmex;38.797,73;Sí
+2026-02-03;Logística Norte;Nube Azteca SA;94.914,25;Sí
+2026-04-18;Recursos Humanos;Consultores Ibarra;101.636,69;No
+2025-11-14;Recursos Humanos;Imprenta Lumen;46.505,00;Sí
+2025-07-03;Tecnología;Imprenta Lumen;212.400,70;Sí
+2026-06-15;Finanzas Corporativas;Café Monteverde;121.947,66;Sí
+2025-07-27;Recursos Humanos;Imprenta Lumen;117.029,77;Sí
+2026-02-10;Recursos Humanos;Consultores Ibarra;93.262,82;No
+2025-11-30;Marketing Digital;Imprenta Lumen;18.116,26;No
+2025-07-05;Recursos Humanos;Nube Azteca SA;20.925,63;Sí
+2025-08-19;Recursos Humanos;Consultores Ibarra;94.053,49;Sí
+2025-12-21;Tecnología;Nube Azteca SA;172.841,40;Sí
+2025-10-29;Recursos Humanos;Imprenta Lumen;92.694,95;Sí
+2025-09-08;Finanzas Corporativas;Café Monteverde;33.861,46;Sí
+2025-08-23;Marketing Digital;Papelería El Águila;135.945,92;Sí
+2025-08-26;Marketing Digital;Consultores Ibarra;133.199,67;Sí
+2025-07-02;Recursos Humanos;Grupo Transmex;91.038,18;Sí
+2026-04-06;Finanzas Corporativas;Papelería El Águila;62.799,45;No
+2025-08-09;Logística Norte;Grupo Transmex;117.230,57;No
+2025-10-23;Marketing Digital;Nube Azteca SA;103.804,58;Sí
+2025-11-15;Marketing Digital;Papelería El Águila;30.898,92;Sí
+2026-04-11;Logística Norte;Nube Azteca SA;2.254,60;Sí
+2026-05-31;Tecnología;Café Monteverde;63.584,00;Sí
+2026-01-27;Logística Norte;Consultores Ibarra;43.935,76;Sí
+2026-01-13;Recursos Humanos;Consultores Ibarra;78.515,92;No
+2025-09-12;Marketing Digital;Grupo Transmex;86.855,98;No
+2025-11-08;Finanzas Corporativas;Rentas Polanco;58.082,31;Sí
+2025-10-10;Marketing Digital;Papelería El Águila;124.129,53;Sí
+2025-07-26;Tecnología;Rentas Polanco;133.917,67;Sí
+2026-02-12;Finanzas Corporativas;Rentas Polanco;34.663,32;No
+2025-07-01;Tecnología;Rentas Polanco;154.883,16;Sí
+2025-12-23;Finanzas Corporativas;Café Monteverde;97.489,84;Sí
+2026-05-19;Tecnología;Nube Azteca SA;157.584,60;Sí
+2026-03-27;Logística Norte;Café Monteverde;74.669,77;No
+2025-08-06;Finanzas Corporativas;Rentas Polanco;31.556,12;Sí
+2025-11-13;Logística Norte;Imprenta Lumen;72.584,66;Sí
+2026-03-25;Finanzas Corporativas;Consultores Ibarra;64.738,14;No
+2025-08-03;Finanzas Corporativas;Nube Azteca SA;72.449,95;Sí
+2026-01-04;Recursos Humanos;Rentas Polanco;18.473,72;No
+2026-02-21;Recursos Humanos;Rentas Polanco;102.174,74;No
+2026-05-30;Marketing Digital;Nube Azteca SA;47.362,01;No
+2026-02-05;Marketing Digital;Consultores Ibarra;17.375,58;Sí
+2025-08-22;Logística Norte;Nube Azteca SA;91.365,22;Sí
+2025-12-02;Tecnología;Rentas Polanco;16.918,61;Sí
+2026-02-14;Marketing Digital;Consultores Ibarra;68.755,32;Sí
+2025-09-28;Finanzas Corporativas;Grupo Transmex;2.066,37;Sí
+2026-03-08;Finanzas Corporativas;Rentas Polanco;27.526,04;Sí
+2025-12-22;Tecnología;Nube Azteca SA;4.636,87;Sí
+2026-04-19;Logística Norte;Papelería El Águila;69.871,15;Sí
+2026-04-05;Logística Norte;Nube Azteca SA;30.820,33;Sí
+2026-02-10;Marketing Digital;Café Monteverde;68.916,42;No
+2025-10-12;Recursos Humanos;Consultores Ibarra;140.933,14;Sí
+2026-01-07;Marketing Digital;Rentas Polanco;46.033,88;Sí
+2026-06-30;Logística Norte;Consultores Ibarra;55.533,99;Sí
+2025-11-09;Logística Norte;Grupo Transmex;59.345,56;Sí
+2026-05-13;Recursos Humanos;Imprenta Lumen;87.513,37;Sí
+2026-06-06;Recursos Humanos;Nube Azteca SA;109.741,27;Sí
+2026-02-14;Tecnología;Consultores Ibarra;102.827,21;Sí
+2026-05-26;Marketing Digital;Papelería El Águila;73.047,80;Sí
+2026-02-22;Tecnología;Consultores Ibarra;193.064,79;Sí
+2025-08-03;Tecnología;Consultores Ibarra;122.413,78;Sí
+2025-07-05;Recursos Humanos;Rentas Polanco;27.410,11;Sí
+2026-06-14;Logística Norte;Café Monteverde;42.801,51;Sí
+2026-02-21;Marketing Digital;Papelería El Águila;24.521,01;Sí
+2025-07-08;Marketing Digital;Consultores Ibarra;12.721,74;Sí
+2026-04-15;Tecnología;Papelería El Águila;174.746,05;Sí
+2025-12-19;Tecnología;Imprenta Lumen;11.109,09;Sí
+2026-01-30;Finanzas Corporativas;Grupo Transmex;102.705,63;No
+2026-05-17;Recursos Humanos;Nube Azteca SA;41.663,42;Sí
+2025-07-04;Recursos Humanos;Café Monteverde;37.170,82;Sí
+2025-12-08;Tecnología;Nube Azteca SA;117.635,76;Sí
+2026-01-19;Finanzas Corporativas;Consultores Ibarra;70.366,02;Sí
+2025-11-05;Tecnología;Imprenta Lumen;120.576,83;Sí
+2025-12-04;Recursos Humanos;Grupo Transmex;5.912,22;Sí
+2026-01-08;Tecnología;Rentas Polanco;91.391,12;Sí
+2026-01-04;Logística Norte;Grupo Transmex;47.451,84;Sí
+2026-06-05;Marketing Digital;Rentas Polanco;40.795,30;Sí
+2026-01-26;Finanzas Corporativas;Imprenta Lumen;33.897,43;Sí
+2026-02-10;Logística Norte;Grupo Transmex;76.868,58;No
+2026-04-30;Finanzas Corporativas;Consultores Ibarra;48.352,03;Sí
+2025-10-13;Recursos Humanos;Papelería El Águila;27.525,15;No
+2025-09-02;Marketing Digital;Grupo Transmex;122.749,09;Sí
+2026-05-02;Tecnología;Grupo Transmex;5.014,48;Sí
+2025-09-23;Tecnología;Grupo Transmex;173.081,38;Sí
+2025-11-28;Recursos Humanos;Café Monteverde;127.551,25;Sí
+2025-10-14;Finanzas Corporativas;Papelería El Águila;69.133,77;Sí
+2025-08-16;Marketing Digital;Consultores Ibarra;31.624,87;No
+2026-06-27;Tecnología;Rentas Polanco;98.508,48;No
+2026-06-22;Recursos Humanos;Papelería El Águila;21.330,40;Sí
+2025-10-28;Finanzas Corporativas;Imprenta Lumen;47.721,88;Sí
+2025-09-17;Logística Norte;Nube Azteca SA;46.928,84;No
+2025-09-16;Recursos Humanos;Consultores Ibarra;138.461,94;Sí
+2025-09-18;Logística Norte;Grupo Transmex;93.476,61;Sí
+2025-10-10;Tecnología;Grupo Transmex;193.315,86;Sí
+2026-06-13;Tecnología;Papelería El Águila;10.812,27;Sí
+2026-06-02;Recursos Humanos;Rentas Polanco;119.750,22;Sí
+2025-11-26;Tecnología;Nube Azteca SA;7.188,56;Sí
+2025-08-17;Recursos Humanos;Consultores Ibarra;39.272,64;Sí
+2026-04-25;Finanzas Corporativas;Imprenta Lumen;11.329,63;Sí
+2025-11-16;Recursos Humanos;Café Monteverde;140.547,11;Sí
+2026-05-03;Marketing Digital;Papelería El Águila;42.873,26;No
+2026-06-02;Logística Norte;Papelería El Águila;22.825,23;Sí
+2026-03-04;Recursos Humanos;Nube Azteca SA;83.914,94;Sí
+2025-11-30;Marketing Digital;Rentas Polanco;85.519,48;Sí
+2026-04-09;Marketing Digital;Imprenta Lumen;19.832,60;Sí
+2025-07-19;Marketing Digital;Papelería El Águila;68.476,57;Sí
+2026-05-28;Recursos Humanos;Consultores Ibarra;71.252,21;Sí
+2026-01-08;Recursos Humanos;Nube Azteca SA;18.202,92;No
+2025-12-17;Marketing Digital;Imprenta Lumen;63.488,73;No
+2025-12-03;Recursos Humanos;Nube Azteca SA;9.983,38;No
+2025-08-29;Recursos Humanos;Consultores Ibarra;37.976,50;Sí
+2025-12-14;Tecnología;Grupo Transmex;30.213,36;Sí
+2026-03-17;Logística Norte;Nube Azteca SA;107.046,29;Sí
+2026-04-11;Recursos Humanos;Grupo Transmex;106.921,52;Sí
+2026-03-31;Finanzas Corporativas;Grupo Transmex;100.478,57;Sí
+2025-07-28;Tecnología;Imprenta Lumen;188.811,92;Sí
+2026-06-18;Recursos Humanos;Papelería El Águila;95.831,56;Sí
+2025-11-13;Marketing Digital;Consultores Ibarra;60.536,70;Sí
+2025-11-27;Finanzas Corporativas;Papelería El Águila;14.015,52;Sí
+2025-10-28;Recursos Humanos;Café Monteverde;114.204,61;Sí
+2025-08-01;Recursos Humanos;Papelería El Águila;82.684,19;No
+2025-07-22;Recursos Humanos;Café Monteverde;102.509,47;Sí
+2025-12-03;Logística Norte;Papelería El Águila;79.595,02;Sí
+2025-10-02;Marketing Digital;Nube Azteca SA;138.301,42;Sí
+2026-01-25;Marketing Digital;Papelería El Águila;81.336,96;Sí
+2026-03-19;Recursos Humanos;Grupo Transmex;90.093,97;Sí
+2025-10-13;Recursos Humanos;Grupo Transmex;101.247,63;Sí
+2025-08-04;Marketing Digital;Imprenta Lumen;120.973,37;Sí
+2026-03-27;Logística Norte;Papelería El Águila;84.932,62;Sí
+2025-10-10;Marketing Digital;Imprenta Lumen;54.553,80;Sí
+2026-05-30;Logística Norte;Café Monteverde;20.762,98;No
+2026-06-10;Tecnología;Grupo Transmex;60.937,26;Sí
+2025-12-03;Marketing Digital;Rentas Polanco;46.136,79;Sí
+2026-06-14;Finanzas Corporativas;Grupo Transmex;56.083,85;No
+2026-03-20;Logística Norte;Rentas Polanco;108.335,82;Sí
+2026-05-20;Marketing Digital;Papelería El Águila;118.669,86;Sí
+2025-11-07;Recursos Humanos;Grupo Transmex;31.134,88;Sí
+2025-10-30;Tecnología;Café Monteverde;240.499,13;Sí
+2026-06-29;Marketing Digital;Consultores Ibarra;84.916,04;Sí
+2026-05-17;Logística Norte;Imprenta Lumen;47.089,63;No
+2025-10-25;Logística Norte;Rentas Polanco;87.961,86;No
+2025-12-04;Marketing Digital;Nube Azteca SA;48.361,50;Sí
+2025-08-26;Tecnología;Consultores Ibarra;102.714,85;Sí
+2025-09-13;Logística Norte;Café Monteverde;31.329,82;Sí
+2026-02-24;Finanzas Corporativas;Papelería El Águila;32.153,66;Sí
+2025-11-16;Recursos Humanos;Rentas Polanco;135.268,98;Sí
+2026-04-02;Recursos Humanos;Papelería El Águila;26.238,85;Sí
+2026-01-09;Recursos Humanos;Consultores Ibarra;28.585,56;No
+2026-01-02;Recursos Humanos;Grupo Transmex;36.753,21;No
+2026-01-18;Logística Norte;Consultores Ibarra;33.381,21;No
+2026-05-07;Recursos Humanos;Imprenta Lumen;101.931,75;Sí
+2026-03-27;Marketing Digital;Papelería El Águila;96.331,75;Sí
+2025-11-03;Tecnología;Café Monteverde;221.756,71;Sí
+2025-12-28;Marketing Digital;Café Monteverde;72.213,63;Sí
+2026-06-07;Tecnología;Grupo Transmex;213.091,25;No
+2026-06-07;Tecnología;Papelería El Águila;118.899,75;Sí
+2025-11-14;Logística Norte;Nube Azteca SA;47.295,40;Sí
+2026-06-17;Tecnología;Café Monteverde;185.826,14;Sí
+2026-06-01;Tecnología;Consultores Ibarra;84.674,41;No
+2025-07-30;Marketing Digital;Café Monteverde;50.614,77;Sí
+2026-03-20;Recursos Humanos;Rentas Polanco;68.801,48;Sí
+2025-12-14;Tecnología;Grupo Transmex;2.766,37;No
+2025-11-16;Recursos Humanos;Grupo Transmex;89.791,96;Sí
+2025-07-24;Tecnología;Grupo Transmex;178.501,39;Sí
+2025-11-21;Recursos Humanos;Nube Azteca SA;117.699,17;Sí
+2026-04-07;Tecnología;Rentas Polanco;19.529,88;No
+2026-05-24;Tecnología;Consultores Ibarra;212.417,22;Sí
+2026-06-19;Logística Norte;Nube Azteca SA;21.548,99;Sí
+2025-07-25;Finanzas Corporativas;Nube Azteca SA;118.361,35;Sí
+2025-08-01;Recursos Humanos;Nube Azteca SA;101.612,25;Sí
+2025-12-07;Marketing Digital;Café Monteverde;29.764,97;Sí
+2026-01-01;Recursos Humanos;Nube Azteca SA;32.453,98;No
+2025-10-10;Finanzas Corporativas;Nube Azteca SA;136.514,70;Sí
+2026-06-14;Logística Norte;Nube Azteca SA;50.861,57;Sí
+2026-02-27;Logística Norte;Papelería El Águila;22.732,74;No
+2026-02-16;Finanzas Corporativas;Imprenta Lumen;44.563,27;Sí
+2025-12-09;Marketing Digital;Grupo Transmex;27.945,52;Sí
+2026-06-04;Finanzas Corporativas;Imprenta Lumen;85.799,05;Sí
+2025-11-18;Tecnología;Nube Azteca SA;196.794,92;Sí
+2025-11-25;Marketing Digital;Nube Azteca SA;69.028,05;Sí
+2026-03-30;Finanzas Corporativas;Nube Azteca SA;40.488,65;No
+2025-11-13;Recursos Humanos;Papelería El Águila;133.167,56;Sí
+2026-05-05;Tecnología;Imprenta Lumen;178.479,13;Sí
+2025-12-05;Recursos Humanos;Rentas Polanco;17.989,06;Sí
+2026-06-20;Marketing Digital;Imprenta Lumen;52.107,16;No
+2025-12-22;Tecnología;Consultores Ibarra;88.932,00;Sí
+2025-10-04;Recursos Humanos;Café Monteverde;108.478,99;Sí
+2025-11-25;Recursos Humanos;Grupo Transmex;52.324,17;Sí
+2026-01-28;Marketing Digital;Café Monteverde;1.209,52;Sí
+2025-10-29;Finanzas Corporativas;Consultores Ibarra;60.101,36;Sí
+2025-11-18;Recursos Humanos;Grupo Transmex;34.774,11;No
+2025-10-31;Finanzas Corporativas;Papelería El Águila;132.185,14;No
+2026-05-29;Tecnología;Nube Azteca SA;30.608,41;Sí
+2026-06-26;Tecnología;Café Monteverde;205.737,59;Sí
+2026-05-05;Finanzas Corporativas;Imprenta Lumen;62.882,56;Sí
+2025-10-23;Logística Norte;Papelería El Águila;53.698,36;Sí
+2025-08-10;Logística Norte;Papelería El Águila;96.320,30;Sí
+2025-12-14;Recursos Humanos;Papelería El Águila;45.319,17;Sí
+2026-02-14;Logística Norte;Café Monteverde;7.250,75;Sí
+2026-04-11;Finanzas Corporativas;Imprenta Lumen;4.781,48;Sí
+2026-02-25;Marketing Digital;Consultores Ibarra;24.923,09;Sí
+2025-12-22;Logística Norte;Café Monteverde;56.075,10;Sí
+2025-10-15;Logística Norte;Imprenta Lumen;143.197,10;Sí
+2025-07-16;Recursos Humanos;Imprenta Lumen;23.841,92;No
+2025-11-15;Tecnología;Nube Azteca SA;19.462,81;Sí
+2025-08-15;Finanzas Corporativas;Papelería El Águila;55.612,96;Sí
+2026-04-28;Tecnología;Grupo Transmex;141.741,37;No
+2025-07-29;Logística Norte;Café Monteverde;44.352,44;No
+2025-08-06;Tecnología;Café Monteverde;34.884,75;Sí
+2026-06-15;Finanzas Corporativas;Consultores Ibarra;25.194,07;Sí
+2025-08-27;Tecnología;Grupo Transmex;71.322,99;Sí
+2026-03-22;Marketing Digital;Consultores Ibarra;87.833,98;Sí
+2025-10-09;Logística Norte;Grupo Transmex;82.919,96;Sí
+2025-11-29;Marketing Digital;Rentas Polanco;110.118,34;Sí
+2025-08-02;Logística Norte;Grupo Transmex;58.030,60;No
+2026-05-25;Finanzas Corporativas;Nube Azteca SA;68.794,70;Sí
+2026-04-16;Logística Norte;Nube Azteca SA;36.664,05;Sí
+2025-09-28;Logística Norte;Consultores Ibarra;127.870,18;No
+2026-02-18;Marketing Digital;Nube Azteca SA;12.337,49;Sí
+2026-02-27;Tecnología;Papelería El Águila;177.059,17;Sí
+2026-03-01;Recursos Humanos;Imprenta Lumen;13.140,26;Sí
+2026-03-18;Tecnología;Grupo Transmex;72.912,10;Sí
+2025-10-07;Logística Norte;Imprenta Lumen;144.165,88;Sí
+2026-01-13;Recursos Humanos;Imprenta Lumen;92.329,25;Sí
+2025-09-09;Marketing Digital;Papelería El Águila;31.382,19;Sí
+2026-01-11;Marketing Digital;Papelería El Águila;83.845,26;No
+2025-08-14;Tecnología;Imprenta Lumen;12.730,51;No
+2026-03-31;Marketing Digital;Imprenta Lumen;37.104,77;Sí
+2026-02-22;Tecnología;Imprenta Lumen;124.689,01;Sí
+2025-11-02;Recursos Humanos;Nube Azteca SA;58.932,00;Sí
+2026-04-29;Recursos Humanos;Grupo Transmex;52.319,50;Sí
+2026-05-22;Tecnología;Imprenta Lumen;16.679,81;Sí
+2025-07-28;Tecnología;Grupo Transmex;96.546,31;Sí
+2025-10-31;Tecnología;Rentas Polanco;233.287,19;Sí
+2025-08-30;Tecnología;Café Monteverde;95.587,58;Sí
+2025-10-26;Marketing Digital;Consultores Ibarra;83.767,02;Sí
+2025-10-23;Marketing Digital;Grupo Transmex;14.943,60;No
+2025-07-01;Marketing Digital;Consultores Ibarra;7.532,11;Sí
+2025-10-21;Marketing Digital;Café Monteverde;94.340,73;No
+2025-11-12;Marketing Digital;Grupo Transmex;71.777,35;Sí
+2025-08-23;Marketing Digital;Grupo Transmex;20.673,85;Sí
+2026-05-12;Finanzas Corporativas;Nube Azteca SA;13.910,06;Sí
+2026-01-12;Marketing Digital;Papelería El Águila;87.743,15;Sí
+2025-08-13;Finanzas Corporativas;Café Monteverde;85.495,03;Sí
+2026-04-02;Marketing Digital;Rentas Polanco;7.343,02;Sí
+2025-11-26;Tecnología;Consultores Ibarra;184.164,70;Sí
+2025-10-15;Marketing Digital;Grupo Transmex;122.177,66;No
+2026-02-20;Recursos Humanos;Papelería El Águila;76.609,30;Sí
+2026-06-09;Tecnología;Papelería El Águila;141.270,22;Sí
+2026-03-24;Logística Norte;Rentas Polanco;11.482,87;Sí
+2025-08-21;Marketing Digital;Nube Azteca SA;38.456,55;Sí
+2025-11-29;Recursos Humanos;Consultores Ibarra;92.634,83;No
+2025-10-07;Marketing Digital;Papelería El Águila;12.203,71;Sí
+2026-06-20;Finanzas Corporativas;Grupo Transmex;66.794,19;Sí
+2026-01-25;Finanzas Corporativas;Café Monteverde;67.052,25;No
+2025-08-10;Marketing Digital;Imprenta Lumen;9.201,58;Sí
+2026-06-09;Recursos Humanos;Imprenta Lumen;116.181,88;No
+2025-07-29;Recursos Humanos;Café Monteverde;124.791,04;Sí
+2026-06-27;Recursos Humanos;Nube Azteca SA;100.585,93;No
+2025-07-15;Logística Norte;Consultores Ibarra;13.569,90;Sí
+2026-05-31;Tecnología;Imprenta Lumen;138.103,11;Sí
+2025-12-14;Logística Norte;Imprenta Lumen;25.112,96;Sí
+2025-07-11;Logística Norte;Grupo Transmex;72.490,83;Sí
+2025-12-16;Marketing Digital;Imprenta Lumen;75.753,01;Sí
+2025-12-23;Marketing Digital;Café Monteverde;16.520,80;Sí
+2025-12-08;Tecnología;Rentas Polanco;60.453,05;Sí
+2025-09-01;Tecnología;Grupo Transmex;55.848,85;Sí
+2026-06-05;Finanzas Corporativas;Grupo Transmex;119.562,71;Sí
+2026-03-23;Marketing Digital;Rentas Polanco;24.704,23;Sí
+2025-07-07;Logística Norte;Consultores Ibarra;95.027,47;No
+2025-09-29;Finanzas Corporativas;Consultores Ibarra;87.763,11;Sí
+2025-11-23;Tecnología;Grupo Transmex;94.998,59;No
+2025-08-16;Recursos Humanos;Rentas Polanco;36.487,31;No
+2026-05-26;Finanzas Corporativas;Grupo Transmex;80.739,57;Sí
+2026-06-21;Tecnología;Nube Azteca SA;19.707,59;Sí
+2026-04-01;Marketing Digital;Papelería El Águila;43.163,78;Sí
+2025-08-27;Tecnología;Rentas Polanco;239.503,56;Sí
+2025-11-18;Tecnología;Grupo Transmex;246.287,03;Sí
+2026-01-19;Tecnología;Rentas Polanco;128.211,65;Sí
+2025-08-18;Tecnología;Nube Azteca SA;81.142,79;Sí
+2026-01-15;Recursos Humanos;Papelería El Águila;88.110,20;No
+2026-06-09;Logística Norte;Nube Azteca SA;80.025,23;No
+2025-08-07;Marketing Digital;Grupo Transmex;107.609,67;Sí
+2025-12-07;Logística Norte;Grupo Transmex;5.285,49;Sí
+2025-07-30;Tecnología;Nube Azteca SA;156.039,86;Sí
+2025-10-23;Marketing Digital;Papelería El Águila;44.392,84;Sí
+2025-09-05;Logística Norte;Nube Azteca SA;77.608,23;Sí
+2026-01-06;Logística Norte;Nube Azteca SA;38.250,72;Sí
+2025-08-27;Recursos Humanos;Imprenta Lumen;23.743,79;Sí
+2025-07-16;Recursos Humanos;Rentas Polanco;26.581,82;Sí
+2026-01-13;Logística Norte;Grupo Transmex;66.322,69;Sí
+2025-07-04;Marketing Digital;Papelería El Águila;88.184,99;No
+2025-10-29;Logística Norte;Papelería El Águila;70.142,94;Sí
+2025-08-26;Tecnología;Café Monteverde;176.335,53;Sí
+2025-08-30;Tecnología;Consultores Ibarra;228.129,69;No
+2026-02-04;Tecnología;Papelería El Águila;24.440,85;Sí
+2026-01-01;Tecnología;Consultores Ibarra;45.504,81;Sí
+2025-07-30;Marketing Digital;Café Monteverde;30.316,45;Sí
+2026-04-15;Finanzas Corporativas;Imprenta Lumen;117.588,19;No
+2026-01-09;Marketing Digital;Papelería El Águila;97.156,33;Sí
+2025-10-31;Finanzas Corporativas;Grupo Transmex;75.665,25;Sí
+2025-08-21;Marketing Digital;Consultores Ibarra;37.273,89;No
+2026-02-21;Recursos Humanos;Papelería El Águila;87.146,67;Sí
+2025-08-20;Recursos Humanos;Nube Azteca SA;91.355,70;Sí
+2025-08-31;Tecnología;Consultores Ibarra;65.138,72;Sí
+2026-05-18;Finanzas Corporativas;Papelería El Águila;79.215,24;Sí
+2025-07-17;Finanzas Corporativas;Rentas Polanco;31.848,63;Sí
+2026-05-06;Recursos Humanos;Rentas Polanco;45.325,04;Sí
+2025-12-12;Marketing Digital;Imprenta Lumen;84.160,03;Sí
+2026-05-30;Recursos Humanos;Rentas Polanco;28.615,42;Sí
+2025-08-11;Tecnología;Grupo Transmex;210.259,50;Sí
+2025-09-10;Recursos Humanos;Nube Azteca SA;106.732,34;Sí
+2025-08-03;Tecnología;Papelería El Águila;168.402,82;Sí
+2026-03-05;Recursos Humanos;Papelería El Águila;54.274,84;Sí
+2026-03-09;Recursos Humanos;Café Monteverde;102.198,97;Sí
+2026-02-26;Recursos Humanos;Nube Azteca SA;107.755,30;Sí
+2025-10-24;Logística Norte;Papelería El Águila;60.582,06;Sí
+2026-06-08;Marketing Digital;Café Monteverde;48.332,64;Sí
+2025-07-01;Recursos Humanos;Café Monteverde;107.607,53;Sí
+2026-03-01;Finanzas Corporativas;Café Monteverde;80.494,15;Sí
+2025-11-01;Finanzas Corporativas;Papelería El Águila;42.560,70;Sí
+2025-09-09;Finanzas Corporativas;Grupo Transmex;83.134,69;No
+2025-07-30;Recursos Humanos;Grupo Transmex;56.604,56;Sí
+2026-02-17;Tecnología;Nube Azteca SA;172.568,07;Sí
+2025-09-16;Logística Norte;Rentas Polanco;58.671,26;Sí
+2025-08-23;Marketing Digital;Nube Azteca SA;10.783,42;Sí
+2025-09-28;Recursos Humanos;Consultores Ibarra;11.564,04;Sí
+2025-12-01;Finanzas Corporativas;Café Monteverde;12.177,33;Sí
+2026-06-02;Finanzas Corporativas;Café Monteverde;86.962,33;Sí
+2026-03-25;Finanzas Corporativas;Grupo Transmex;49.687,72;Sí
+2025-11-07;Finanzas Corporativas;Consultores Ibarra;28.652,06;Sí
+2025-11-08;Recursos Humanos;Consultores Ibarra;56.471,07;Sí
+2026-06-12;Marketing Digital;Rentas Polanco;94.725,00;Sí
+2026-02-27;Recursos Humanos;Rentas Polanco;35.998,71;No
+2026-02-13;Tecnología;Nube Azteca SA;132.089,17;Sí
+2026-05-28;Recursos Humanos;Consultores Ibarra;117.458,96;Sí
+2025-10-28;Tecnología;Papelería El Águila;253.558,31;Sí
+2026-01-26;Tecnología;Grupo Transmex;166.875,35;Sí
+2026-06-28;Logística Norte;Consultores Ibarra;84.881,06;Sí
+2025-09-04;Recursos Humanos;Rentas Polanco;31.511,00;Sí
+2025-07-19;Finanzas Corporativas;Grupo Transmex;117.160,00;Sí
+2026-05-27;Marketing Digital;Consultores Ibarra;71.781,96;No
+2026-04-22;Finanzas Corporativas;Nube Azteca SA;41.252,21;Sí
+2025-12-09;Recursos Humanos;Imprenta Lumen;47.647,56;Sí
+2026-06-12;Recursos Humanos;Consultores Ibarra;47.797,09;No
+2025-11-27;Finanzas Corporativas;Rentas Polanco;32.039,53;Sí
+2026-04-30;Recursos Humanos;Nube Azteca SA;90.342,57;Sí
+2025-11-08;Recursos Humanos;Imprenta Lumen;11.064,85;Sí
+2026-06-06;Finanzas Corporativas;Papelería El Águila;26.151,41;Sí
+2026-03-31;Tecnología;Rentas Polanco;114.508,03;Sí
+2025-07-03;Recursos Humanos;Papelería El Águila;92.414,72;Sí
+2025-10-26;Recursos Humanos;Nube Azteca SA;132.516,81;Sí
+2025-10-30;Marketing Digital;Papelería El Águila;17.920,83;No
+2025-10-10;Recursos Humanos;Consultores Ibarra;50.144,89;Sí
+2025-12-11;Logística Norte;Consultores Ibarra;73.471,76;No
+2025-12-18;Marketing Digital;Papelería El Águila;26.496,35;Sí
+2025-08-02;Finanzas Corporativas;Papelería El Águila;95.938,26;Sí
+2025-12-16;Logística Norte;Café Monteverde;48.627,54;Sí
+2026-04-13;Marketing Digital;Imprenta Lumen;18.964,15;Sí
+2026-01-14;Logística Norte;Rentas Polanco;2.588,56;Sí
+2025-08-06;Tecnología;Papelería El Águila;18.211,26;Sí
+2026-06-28;Tecnología;Imprenta Lumen;108.479,02;No
+2026-05-15;Marketing Digital;Imprenta Lumen;81.630,80;Sí
+2025-09-09;Marketing Digital;Grupo Transmex;132.745,02;Sí
+2026-05-21;Tecnología;Grupo Transmex;166.037,14;Sí
+2026-03-25;Finanzas Corporativas;Nube Azteca SA;81.912,46;Sí
+2025-07-13;Recursos Humanos;Café Monteverde;39.287,41;Sí
+2026-06-19;Tecnología;Café Monteverde;45.713,03;Sí
+2025-12-07;Logística Norte;Grupo Transmex;16.136,16;Sí
+2025-12-21;Logística Norte;Consultores Ibarra;31.496,46;Sí
+2025-07-29;Finanzas Corporativas;Nube Azteca SA;12.838,04;Sí
+2026-03-21;Recursos Humanos;Grupo Transmex;20.560,59;Sí
+2025-11-03;Tecnología;Papelería El Águila;55.959,91;Sí
+2026-03-17;Finanzas Corporativas;Imprenta Lumen;41.514,74;Sí
+2026-03-28;Logística Norte;Imprenta Lumen;9.349,88;Sí
+2026-05-16;Tecnología;Consultores Ibarra;107.605,60;Sí
+2026-06-08;Finanzas Corporativas;Grupo Transmex;57.890,58;No
+2026-06-30;Tecnología;Imprenta Lumen;162.295,00;Sí
+2025-12-09;Finanzas Corporativas;Papelería El Águila;11.045,78;Sí
+2026-05-23;Logística Norte;Grupo Transmex;5.601,51;No
+2026-04-12;Recursos Humanos;Papelería El Águila;55.330,92;Sí
+2025-12-01;Marketing Digital;Imprenta Lumen;73.778,69;Sí
+2026-02-09;Finanzas Corporativas;Papelería El Águila;16.412,11;Sí
+2025-07-27;Marketing Digital;Nube Azteca SA;120.472,06;Sí
+2026-03-29;Marketing Digital;Rentas Polanco;8.869,51;Sí
+2026-03-30;Finanzas Corporativas;Imprenta Lumen;46.375,69;Sí
+2026-01-15;Tecnología;Rentas Polanco;63.673,80;Sí
+2025-11-02;Tecnología;Café Monteverde;34.079,06;Sí
+2026-01-14;Tecnología;Grupo Transmex;177.213,99;Sí
+2025-11-25;Tecnología;Consultores Ibarra;196.452,47;Sí
+2025-09-05;Recursos Humanos;Consultores Ibarra;16.305,34;No
+2025-12-21;Recursos Humanos;Papelería El Águila;25.638,53;Sí
+2026-06-22;Recursos Humanos;Imprenta Lumen;78.821,99;Sí
+2025-12-22;Recursos Humanos;Rentas Polanco;41.499,40;No
+2025-10-27;Finanzas Corporativas;Nube Azteca SA;2.792,77;Sí
+2026-05-07;Marketing Digital;Papelería El Águila;116.673,45;Sí
+2025-12-10;Logística Norte;Nube Azteca SA;30.147,37;Sí
+2026-01-18;Tecnología;Nube Azteca SA;21.848,41;Sí
+2026-06-12;Tecnología;Imprenta Lumen;146.528,62;No
+2025-11-03;Marketing Digital;Rentas Polanco;27.130,94;Sí
+2025-12-05;Logística Norte;Café Monteverde;64.573,82;Sí
+2025-12-05;Recursos Humanos;Grupo Transmex;53.225,82;Sí
+2025-07-29;Logística Norte;Imprenta Lumen;23.792,09;Sí
+2025-09-10;Finanzas Corporativas;Rentas Polanco;129.573,89;Sí
+2026-04-07;Tecnología;Nube Azteca SA;100.508,53;Sí
+2025-10-18;Logística Norte;Nube Azteca SA;37.610,77;Sí
+2025-12-15;Marketing Digital;Imprenta Lumen;3.334,46;Sí
+2026-05-11;Marketing Digital;Consultores Ibarra;91.060,56;Sí
+2026-02-22;Tecnología;Nube Azteca SA;156.030,11;No
+2025-12-06;Finanzas Corporativas;Consultores Ibarra;31.794,72;Sí
+2025-12-07;Logística Norte;Café Monteverde;89.697,33;Sí
+2026-03-23;Marketing Digital;Consultores Ibarra;50.820,95;Sí
+2026-06-06;Recursos Humanos;Grupo Transmex;27.427,51;Sí
+2026-06-03;Marketing Digital;Rentas Polanco;116.579,95;Sí
+2026-04-29;Finanzas Corporativas;Consultores Ibarra;3.775,30;Sí
+2025-08-17;Recursos Humanos;Café Monteverde;40.768,10;Sí
+2025-12-30;Marketing Digital;Grupo Transmex;77.978,03;Sí
+2025-07-30;Recursos Humanos;Nube Azteca SA;116.969,58;No
+2026-02-07;Recursos Humanos;Consultores Ibarra;69.002,17;Sí
+2026-01-30;Recursos Humanos;Nube Azteca SA;31.674,67;Sí
+2025-10-04;Tecnología;Café Monteverde;199.595,62;Sí
+2025-09-12;Finanzas Corporativas;Consultores Ibarra;142.094,38;Sí
+2025-09-23;Recursos Humanos;Papelería El Águila;129.449,14;Sí
+2025-08-27;Finanzas Corporativas;Nube Azteca SA;8.455,28;Sí
+2026-03-16;Marketing Digital;Café Monteverde;96.071,56;Sí
+2026-06-30;Recursos Humanos;Café Monteverde;59.504,20;Sí
+2025-10-18;Recursos Humanos;Grupo Transmex;93.237,84;No
+2026-02-03;Recursos Humanos;Café Monteverde;74.412,08;Sí
+2025-10-28;Tecnología;Grupo Transmex;136.916,26;Sí
+2025-08-17;Marketing Digital;Imprenta Lumen;47.461,37;Sí
+2025-10-30;Finanzas Corporativas;Nube Azteca SA;35.095,48;No
+2025-10-27;Finanzas Corporativas;Grupo Transmex;133.030,78;Sí
+2026-04-26;Marketing Digital;Rentas Polanco;54.920,92;Sí
+2025-10-19;Logística Norte;Imprenta Lumen;123.443,92;No
+2025-07-27;Tecnología;Papelería El Águila;106.558,08;Sí
+2025-08-05;Finanzas Corporativas;Rentas Polanco;57.640,09;Sí
+2025-09-26;Recursos Humanos;Café Monteverde;48.570,61;Sí
+2025-11-03;Recursos Humanos;Grupo Transmex;25.595,45;Sí
+2026-05-13;Tecnología;Nube Azteca SA;69.683,01;Sí
+2026-02-14;Marketing Digital;Grupo Transmex;21.573,03;Sí
+2026-03-16;Logística Norte;Grupo Transmex;47.637,01;No
+2026-04-30;Tecnología;Consultores Ibarra;200.100,23;Sí
+2025-10-10;Tecnología;Café Monteverde;135.805,48;Sí
+2025-10-28;Marketing Digital;Nube Azteca SA;103.477,83;No
+2026-01-23;Marketing Digital;Nube Azteca SA;75.771,23;Sí
+2026-06-26;Tecnología;Rentas Polanco;36.617,51;No
+2026-04-20;Finanzas Corporativas;Papelería El Águila;5.874,63;Sí
+2026-03-02;Logística Norte;Café Monteverde;71.357,45;No
+2026-01-22;Tecnología;Café Monteverde;56.364,21;Sí
+2026-06-05;Marketing Digital;Rentas Polanco;19.457,75;Sí
+2026-01-21;Logística Norte;Café Monteverde;59.182,42;Sí
+2025-09-19;Finanzas Corporativas;Café Monteverde;57.935,16;Sí
+2025-08-29;Recursos Humanos;Imprenta Lumen;133.865,73;Sí
+2026-03-03;Tecnología;Consultores Ibarra;56.997,76;Sí
+2025-07-11;Logística Norte;Café Monteverde;70.916,65;No
+2026-05-24;Tecnología;Papelería El Águila;74.619,32;Sí
+2026-05-08;Finanzas Corporativas;Imprenta Lumen;105.146,42;Sí
+2026-01-15;Marketing Digital;Nube Azteca SA;83.559,92;Sí
+2025-07-07;Logística Norte;Nube Azteca SA;38.911,44;Sí
+2026-06-19;Tecnología;Papelería El Águila;19.203,02;Sí
+2025-09-10;Recursos Humanos;Nube Azteca SA;33.348,48;Sí
+2025-11-13;Marketing Digital;Rentas Polanco;147.563,36;No
+2025-08-24;Recursos Humanos;Café Monteverde;76.109,35;No
+2025-09-15;Tecnología;Imprenta Lumen;51.138,94;Sí
+2026-01-14;Tecnología;Papelería El Águila;117.203,45;Sí
+2025-09-30;Finanzas Corporativas;Grupo Transmex;138.830,63;Sí
+2025-07-29;Recursos Humanos;Papelería El Águila;6.264,05;Sí
+2026-06-21;Recursos Humanos;Papelería El Águila;59.625,65;Sí
+2025-10-10;Finanzas Corporativas;Nube Azteca SA;99.273,06;No
+2026-01-01;Marketing Digital;Imprenta Lumen;45.210,34;Sí
+2025-11-07;Tecnología;Grupo Transmex;133.308,15;Sí
+2026-06-10;Recursos Humanos;Grupo Transmex;23.825,34;Sí
+2025-12-27;Marketing Digital;Consultores Ibarra;52.360,14;Sí
+2025-07-18;Tecnología;Café Monteverde;188.780,39;Sí
+2026-02-17;Tecnología;Papelería El Águila;117.291,53;Sí
+2026-01-19;Finanzas Corporativas;Grupo Transmex;88.559,19;No
+2026-04-14;Finanzas Corporativas;Grupo Transmex;58.932,13;Sí
+2025-09-19;Marketing Digital;Café Monteverde;114.216,80;Sí
+2026-03-21;Marketing Digital;Imprenta Lumen;90.141,35;Sí
+2026-06-08;Recursos Humanos;Café Monteverde;49.163,27;Sí
+2025-12-18;Tecnología;Café Monteverde;163.973,84;Sí
+2025-12-09;Tecnología;Grupo Transmex;48.560,96;No
+2026-06-06;Finanzas Corporativas;Imprenta Lumen;1.645,81;Sí
+2025-12-15;Logística Norte;Rentas Polanco;74.446,46;Sí
+2026-05-09;Logística Norte;Grupo Transmex;70.720,33;Sí
+2025-11-18;Marketing Digital;Consultores Ibarra;141.390,96;Sí
+2025-09-15;Tecnología;Imprenta Lumen;23.166,63;Sí
+2025-11-28;Finanzas Corporativas;Café Monteverde;65.658,61;No
+2025-08-14;Finanzas Corporativas;Imprenta Lumen;19.361,18;Sí
+2025-08-28;Finanzas Corporativas;Imprenta Lumen;60.404,27;No
+2025-11-09;Marketing Digital;Rentas Polanco;68.914,92;Sí
+2025-07-19;Tecnología;Imprenta Lumen;172.465,06;Sí
+2026-06-01;Logística Norte;Nube Azteca SA;99.875,90;Sí
+2026-03-18;Finanzas Corporativas;Café Monteverde;48.655,94;Sí
+2026-05-28;Logística Norte;Consultores Ibarra;79.155,46;Sí
+2026-06-15;Tecnología;Papelería El Águila;12.521,34;No
+2026-06-13;Logística Norte;Papelería El Águila;77.124,57;No
+2025-09-06;Logística Norte;Rentas Polanco;121.156,55;No
+2025-11-10;Finanzas Corporativas;Papelería El Águila;68.300,02;Sí
+2025-08-11;Marketing Digital;Grupo Transmex;64.374,43;Sí
+2025-08-11;Logística Norte;Nube Azteca SA;115.423,06;Sí
+2025-09-08;Marketing Digital;Rentas Polanco;27.424,51;Sí
+2025-12-20;Recursos Humanos;Grupo Transmex;88.906,40;Sí
+2025-10-23;Logística Norte;Nube Azteca SA;134.265,06;Sí
+2026-05-10;Logística Norte;Imprenta Lumen;8.723,13;Sí
+2026-05-16;Tecnología;Grupo Transmex;23.407,25;No
+2025-12-08;Marketing Digital;Rentas Polanco;38.110,79;Sí
+2026-03-04;Finanzas Corporativas;Grupo Transmex;104.123,28;Sí
+2026-06-16;Marketing Digital;Café Monteverde;41.299,21;No
+2025-09-09;Tecnología;Consultores Ibarra;127.265,11;Sí
+2026-01-05;Marketing Digital;Café Monteverde;51.639,64;No
+2025-12-16;Recursos Humanos;Nube Azteca SA;86.932,48;Sí
+2025-08-27;Recursos Humanos;Consultores Ibarra;80.387,29;No
+2026-01-14;Finanzas Corporativas;Café Monteverde;19.071,33;Sí
+2025-12-10;Recursos Humanos;Consultores Ibarra;12.895,96;Sí
+2026-05-19;Logística Norte;Café Monteverde;95.537,67;No
+2026-06-22;Logística Norte;Consultores Ibarra;121.009,45;Sí
+2026-04-05;Recursos Humanos;Nube Azteca SA;22.976,38;Sí
+2025-11-28;Recursos Humanos;Rentas Polanco;147.817,26;Sí
+2025-07-06;Recursos Humanos;Café Monteverde;10.448,18;Sí
+2026-06-05;Marketing Digital;Imprenta Lumen;106.793,20;Sí
+2026-06-16;Logística Norte;Papelería El Águila;126.404,53;Sí
+2026-06-07;Marketing Digital;Nube Azteca SA;7.323,86;Sí
+2025-11-21;Logística Norte;Café Monteverde;105.691,33;Sí
+2025-12-27;Finanzas Corporativas;Café Monteverde;80.934,88;Sí
+2025-10-12;Recursos Humanos;Imprenta Lumen;33.939,80;Sí
+2025-09-01;Logística Norte;Café Monteverde;125.264,09;Sí
+2025-12-13;Tecnología;Consultores Ibarra;175.115,73;Sí
+2026-05-02;Tecnología;Papelería El Águila;183.251,76;No
+2026-03-21;Recursos Humanos;Consultores Ibarra;41.669,86;Sí
+2025-07-14;Marketing Digital;Consultores Ibarra;82.893,46;Sí
+2025-09-21;Logística Norte;Rentas Polanco;52.715,91;Sí
+2026-01-06;Logística Norte;Café Monteverde;15.343,25;Sí
+2025-09-15;Marketing Digital;Café Monteverde;113.483,06;Sí
+2025-12-06;Finanzas Corporativas;Café Monteverde;56.656,20;Sí
+2026-01-28;Tecnología;Café Monteverde;139.323,48;Sí
+2025-10-29;Tecnología;Grupo Transmex;64.397,07;Sí
+2025-11-01;Logística Norte;Grupo Transmex;117.808,10;No
+2026-04-28;Tecnología;Consultores Ibarra;72.242,82;Sí
+2025-10-22;Marketing Digital;Consultores Ibarra;145.221,12;Sí
+2025-07-20;Finanzas Corporativas;Grupo Transmex;27.143,88;Sí
+2025-12-17;Marketing Digital;Nube Azteca SA;63.883,82;Sí
+2025-12-05;Marketing Digital;Café Monteverde;76.527,93;Sí
+2026-06-17;Recursos Humanos;Grupo Transmex;39.668,45;Sí
+2025-08-24;Finanzas Corporativas;Consultores Ibarra;127.458,03;Sí
+2026-03-12;Marketing Digital;Imprenta Lumen;83.084,26;Sí
+2026-05-17;Marketing Digital;Nube Azteca SA;62.618,39;Sí
+2025-08-22;Finanzas Corporativas;Rentas Polanco;102.938,78;Sí
+2026-01-24;Recursos Humanos;Grupo Transmex;69.196,27;Sí
+2026-06-04;Tecnología;Papelería El Águila;56.585,90;Sí
+2026-06-25;Recursos Humanos;Rentas Polanco;51.417,39;Sí
+2025-08-14;Finanzas Corporativas;Rentas Polanco;40.318,09;Sí
+2025-11-05;Logística Norte;Rentas Polanco;102.307,84;Sí
+2026-01-22;Tecnología;Rentas Polanco;156.681,93;Sí
+2025-08-13;Marketing Digital;Papelería El Águila;75.045,29;No
+2026-05-18;Marketing Digital;Consultores Ibarra;62.060,64;Sí
+2025-10-08;Marketing Digital;Rentas Polanco;136.058,93;Sí
+2026-02-15;Logística Norte;Papelería El Águila;100.735,24;No
+2026-02-28;Recursos Humanos;Grupo Transmex;8.106,96;Sí
+2026-06-03;Marketing Digital;Rentas Polanco;24.449,23;No
+2025-07-24;Marketing Digital;Papelería El Águila;106.300,71;Sí
+2025-10-22;Finanzas Corporativas;Rentas Polanco;40.366,09;Sí
+2026-01-04;Tecnología;Rentas Polanco;153.545,67;Sí
+2026-02-10;Tecnología;Grupo Transmex;2.375,38;Sí
+2026-02-06;Recursos Humanos;Rentas Polanco;97.888,51;Sí
+2025-11-11;Marketing Digital;Papelería El Águila;122.953,89;Sí
+2025-10-22;Marketing Digital;Grupo Transmex;7.441,98;Sí
+2025-12-04;Finanzas Corporativas;Nube Azteca SA;83.110,10;Sí
+2026-04-13;Finanzas Corporativas;Consultores Ibarra;114.026,75;Sí
+2026-04-16;Finanzas Corporativas;Grupo Transmex;37.294,89;Sí
+2025-12-20;Recursos Humanos;Nube Azteca SA;35.312,35;Sí
+2025-10-22;Finanzas Corporativas;Nube Azteca SA;97.384,49;Sí
+2025-07-12;Tecnología;Consultores Ibarra;158.856,10;Sí
+2026-03-30;Logística Norte;Nube Azteca SA;14.261,48;Sí
+2026-02-14;Logística Norte;Café Monteverde;51.840,24;Sí
+2026-03-19;Finanzas Corporativas;Consultores Ibarra;61.759,18;Sí
+2026-06-28;Marketing Digital;Imprenta Lumen;33.537,27;Sí
+2026-06-15;Recursos Humanos;Rentas Polanco;58.194,17;Sí
+2025-12-04;Tecnología;Nube Azteca SA;16.603,34;Sí
+2026-05-31;Recursos Humanos;Imprenta Lumen;29.455,18;Sí
+2026-06-01;Logística Norte;Rentas Polanco;47.385,66;Sí
+2026-04-07;Marketing Digital;Nube Azteca SA;43.060,38;Sí
+2026-05-08;Finanzas Corporativas;Rentas Polanco;106.510,62;Sí
+2025-10-26;Logística Norte;Nube Azteca SA;70.090,74;Sí
+2025-10-04;Tecnología;Papelería El Águila;99.154,56;Sí
+2026-03-07;Marketing Digital;Rentas Polanco;15.628,78;Sí
+2026-02-01;Tecnología;Nube Azteca SA;82.709,17;Sí
+2026-05-25;Recursos Humanos;Rentas Polanco;20.225,10;Sí
+2026-06-11;Recursos Humanos;Nube Azteca SA;5.740,13;Sí
+2025-07-28;Tecnología;Consultores Ibarra;47.463,03;Sí
+2026-01-08;Finanzas Corporativas;Papelería El Águila;12.252,69;Sí
+2026-03-19;Tecnología;Café Monteverde;200.522,07;No
+2026-01-17;Tecnología;Grupo Transmex;71.247,95;Sí
+2026-01-07;Marketing Digital;Imprenta Lumen;33.643,58;Sí
+2025-07-18;Finanzas Corporativas;Rentas Polanco;25.859,35;Sí
+2026-06-11;Finanzas Corporativas;Café Monteverde;30.371,44;Sí
+2026-06-28;Recursos Humanos;Grupo Transmex;60.626,54;Sí
+2025-12-12;Marketing Digital;Papelería El Águila;56.383,66;Sí
+2026-05-05;Marketing Digital;Café Monteverde;56.950,36;Sí
+2026-02-11;Logística Norte;Consultores Ibarra;98.732,43;Sí
+2025-10-25;Marketing Digital;Nube Azteca SA;145.016,57;Sí
+2026-02-02;Recursos Humanos;Nube Azteca SA;63.690,78;Sí
+2025-07-20;Finanzas Corporativas;Imprenta Lumen;73.298,13;Sí
+2026-02-26;Tecnología;Consultores Ibarra;191.540,45;Sí
+2026-01-11;Tecnología;Grupo Transmex;111.595,17;Sí
+2026-05-03;Tecnología;Café Monteverde;210.935,92;Sí
+2025-08-23;Logística Norte;Imprenta Lumen;103.562,69;Sí
+2025-08-16;Logística Norte;Consultores Ibarra;119.679,86;Sí
+2025-08-04;Marketing Digital;Papelería El Águila;26.191,58;Sí
+2026-01-27;Finanzas Corporativas;Consultores Ibarra;30.402,20;Sí
+2026-03-22;Logística Norte;Rentas Polanco;19.883,90;Sí
+2026-03-10;Marketing Digital;Nube Azteca SA;33.404,50;Sí
+2025-10-21;Tecnología;Nube Azteca SA;224.703,43;Sí
+2026-04-13;Finanzas Corporativas;Nube Azteca SA;34.126,97;Sí
+2026-01-06;Marketing Digital;Nube Azteca SA;67.860,33;Sí
+2025-12-15;Recursos Humanos;Nube Azteca SA;66.328,63;Sí
+2025-09-21;Tecnología;Papelería El Águila;244.850,28;Sí
+2026-01-22;Marketing Digital;Grupo Transmex;102.742,62;Sí
+2026-03-30;Tecnología;Nube Azteca SA;83.385,44;Sí
+2026-06-26;Tecnología;Grupo Transmex;191.108,25;Sí
+2025-07-30;Marketing Digital;Consultores Ibarra;29.963,13;No
+2026-06-15;Tecnología;Rentas Polanco;11.577,14;Sí
+2025-10-10;Finanzas Corporativas;Grupo Transmex;11.107,08;Sí
+2025-10-04;Logística Norte;Imprenta Lumen;95.204,04;Sí
+2026-05-10;Recursos Humanos;Rentas Polanco;62.938,94;Sí
+2026-04-08;Finanzas Corporativas;Grupo Transmex;84.553,37;Sí
+2025-08-26;Recursos Humanos;Nube Azteca SA;43.172,84;Sí
+2026-04-06;Finanzas Corporativas;Imprenta Lumen;91.944,01;Sí
+2025-10-22;Tecnología;Rentas Polanco;220.047,65;Sí
+2026-01-03;Tecnología;Consultores Ibarra;102.563,08;Sí
+2025-07-31;Marketing Digital;Papelería El Águila;81.394,10;Sí
+2026-06-18;Finanzas Corporativas;Rentas Polanco;19.746,28;No
+2025-08-05;Recursos Humanos;Imprenta Lumen;130.335,86;Sí
+2026-05-13;Recursos Humanos;Consultores Ibarra;11.618,98;No
+2026-02-18;Finanzas Corporativas;Grupo Transmex;93.098,62;Sí
+2026-05-21;Logística Norte;Café Monteverde;4.224,11;Sí
+2025-08-03;Marketing Digital;Papelería El Águila;86.080,68;Sí
+2025-09-20;Logística Norte;Rentas Polanco;40.498,65;No
+2025-08-14;Recursos Humanos;Consultores Ibarra;83.192,29;No
+2026-04-10;Marketing Digital;Imprenta Lumen;7.887,97;Sí
+2025-12-05;Marketing Digital;Rentas Polanco;54.492,69;Sí
+2025-09-12;Tecnología;Rentas Polanco;139.853,51;Sí
+2026-02-19;Recursos Humanos;Grupo Transmex;30.981,71;Sí
+2026-03-19;Recursos Humanos;Grupo Transmex;78.628,17;Sí
+2025-10-23;Marketing Digital;Grupo Transmex;65.364,52;Sí
+2026-02-22;Finanzas Corporativas;Nube Azteca SA;54.503,32;Sí
+2026-06-28;Logística Norte;Consultores Ibarra;27.593,40;Sí
+2026-06-02;Tecnología;Grupo Transmex;121.258,01;Sí
+2025-10-03;Tecnología;Café Monteverde;57.278,59;No
+2026-05-31;Recursos Humanos;Nube Azteca SA;70.413,79;No
+2025-11-13;Logística Norte;Nube Azteca SA;97.029,26;Sí
+2026-01-09;Finanzas Corporativas;Café Monteverde;86.755,65;Sí
+2025-07-01;Logística Norte;Nube Azteca SA;105.167,43;Sí
+2026-04-09;Finanzas Corporativas;Café Monteverde;74.003,19;Sí
+2025-09-26;Logística Norte;Rentas Polanco;122.768,66;Sí
+2026-06-13;Tecnología;Imprenta Lumen;108.168,62;No
+2026-02-09;Recursos Humanos;Imprenta Lumen;11.698,77;Sí
+2026-03-18;Recursos Humanos;Nube Azteca SA;25.689,37;No
+2026-01-15;Logística Norte;Grupo Transmex;11.068,68;Sí
+2025-10-06;Recursos Humanos;Consultores Ibarra;86.726,16;Sí
+2026-05-27;Finanzas Corporativas;Consultores Ibarra;102.683,49;Sí
+2025-10-11;Tecnología;Papelería El Águila;235.624,38;Sí
+2025-08-22;Finanzas Corporativas;Consultores Ibarra;30.788,66;Sí
+2025-12-04;Finanzas Corporativas;Grupo Transmex;92.122,51;Sí
+2025-12-25;Logística Norte;Papelería El Águila;47.476,17;Sí
+2026-05-26;Recursos Humanos;Rentas Polanco;38.344,91;Sí
+2025-08-21;Marketing Digital;Imprenta Lumen;79.061,89;No
+2025-10-10;Recursos Humanos;Grupo Transmex;13.525,28;Sí
+2025-08-14;Logística Norte;Consultores Ibarra;25.996,89;Sí
+2026-02-22;Recursos Humanos;Nube Azteca SA;26.865,66;No
+2026-01-28;Marketing Digital;Imprenta Lumen;23.687,34;Sí
+2025-12-16;Marketing Digital;Consultores Ibarra;68.579,18;Sí
+2025-10-24;Recursos Humanos;Nube Azteca SA;6.618,36;Sí
+2026-01-27;Finanzas Corporativas;Consultores Ibarra;23.719,13;Sí
+2026-05-13;Finanzas Corporativas;Rentas Polanco;54.579,38;Sí
+2026-03-29;Tecnología;Nube Azteca SA;37.588,56;Sí
+2026-01-25;Recursos Humanos;Rentas Polanco;5.901,36;Sí
+2026-04-21;Recursos Humanos;Café Monteverde;60.314,04;Sí
+2026-06-16;Logística Norte;Consultores Ibarra;124.652,90;Sí
+2026-05-18;Tecnología;Rentas Polanco;36.407,64;Sí
+2025-09-06;Logística Norte;Consultores Ibarra;101.629,08;Sí
+2025-10-13;Recursos Humanos;Rentas Polanco;58.557,15;Sí
+2025-11-29;Marketing Digital;Consultores Ibarra;67.818,36;Sí
+2026-05-02;Recursos Humanos;Nube Azteca SA;9.306,54;Sí
+2025-08-10;Logística Norte;Papelería El Águila;108.728,06;Sí
+2026-04-06;Recursos Humanos;Papelería El Águila;11.710,32;Sí
+2025-12-01;Marketing Digital;Imprenta Lumen;71.190,95;Sí
+2025-09-30;Finanzas Corporativas;Consultores Ibarra;90.920,46;Sí
+2025-09-01;Marketing Digital;Café Monteverde;66.591,56;Sí
+2026-02-13;Tecnología;Papelería El Águila;85.420,01;Sí
+2025-10-11;Logística Norte;Consultores Ibarra;95.450,26;No
+2026-01-18;Finanzas Corporativas;Imprenta Lumen;57.626,44;No
+2026-04-27;Marketing Digital;Rentas Polanco;53.359,85;No
+2025-10-12;Recursos Humanos;Consultores Ibarra;58.072,54;Sí
+2026-01-02;Recursos Humanos;Café Monteverde;53.859,86;Sí
+2025-11-17;Recursos Humanos;Papelería El Águila;85.771,88;Sí
+2025-07-18;Finanzas Corporativas;Consultores Ibarra;88.162,35;Sí
+2026-04-27;Tecnología;Rentas Polanco;161.913,73;Sí
+2025-08-25;Tecnología;Nube Azteca SA;126.050,42;No
+2026-01-09;Logística Norte;Grupo Transmex;82.341,20;Sí
+2025-07-14;Recursos Humanos;Café Monteverde;30.322,67;Sí
+2025-08-16;Finanzas Corporativas;Grupo Transmex;83.390,23;Sí
+2025-11-26;Tecnología;Consultores Ibarra;70.642,50;Sí
+2025-07-25;Finanzas Corporativas;Rentas Polanco;129.211,52;Sí
+2026-06-02;Tecnología;Nube Azteca SA;137.851,39;No
+2025-08-21;Tecnología;Papelería El Águila;142.212,91;Sí
+2025-11-20;Tecnología;Nube Azteca SA;52.961,86;Sí
+2025-11-22;Tecnología;Café Monteverde;90.554,73;Sí
+2026-05-23;Finanzas Corporativas;Papelería El Águila;12.492,56;Sí
+2025-12-22;Recursos Humanos;Nube Azteca SA;12.015,94;Sí
+2026-03-15;Logística Norte;Rentas Polanco;35.395,43;Sí
+2026-03-20;Logística Norte;Café Monteverde;110.583,34;No
+2026-02-08;Tecnología;Nube Azteca SA;183.678,25;No
+2025-10-13;Recursos Humanos;Café Monteverde;95.657,65;No
+2026-04-12;Marketing Digital;Papelería El Águila;31.021,82;Sí
+2026-01-01;Logística Norte;Rentas Polanco;63.750,50;Sí
+2026-02-22;Recursos Humanos;Rentas Polanco;70.468,41;Sí
+2025-08-23;Recursos Humanos;Consultores Ibarra;88.509,35;Sí
+2026-01-31;Marketing Digital;Grupo Transmex;98.622,22;Sí
+2026-06-16;Tecnología;Grupo Transmex;87.147,90;Sí
+2026-05-29;Logística Norte;Consultores Ibarra;81.016,49;Sí
+2026-01-19;Recursos Humanos;Consultores Ibarra;97.741,32;No
+2025-12-20;Finanzas Corporativas;Consultores Ibarra;4.408,72;Sí
+2026-06-15;Marketing Digital;Rentas Polanco;71.636,04;Sí
+2026-01-01;Logística Norte;Imprenta Lumen;47.735,15;Sí
+2026-05-04;Logística Norte;Imprenta Lumen;109.174,59;Sí
+2026-04-06;Recursos Humanos;Grupo Transmex;11.347,59;No
+2026-03-29;Recursos Humanos;Consultores Ibarra;38.579,30;Sí
+2025-09-18;Recursos Humanos;Rentas Polanco;78.836,02;No
+2025-12-16;Logística Norte;Nube Azteca SA;8.829,88;Sí
+2025-07-07;Tecnología;Grupo Transmex;91.751,05;Sí
+2026-05-20;Tecnología;Imprenta Lumen;2.005,86;No
+2025-10-25;Tecnología;Nube Azteca SA;65.378,17;Sí
+2026-02-22;Tecnología;Café Monteverde;129.939,89;Sí
+2026-02-15;Logística Norte;Grupo Transmex;104.603,41;Sí
+2025-07-17;Marketing Digital;Imprenta Lumen;112.384,28;Sí
+2026-06-30;Finanzas Corporativas;Imprenta Lumen;112.800,12;Sí
+2025-09-13;Tecnología;Grupo Transmex;229.170,31;Sí
+2025-12-25;Tecnología;Grupo Transmex;34.979,94;Sí
+2026-04-20;Logística Norte;Café Monteverde;51.582,28;Sí
+2025-11-26;Finanzas Corporativas;Rentas Polanco;50.425,79;No
+2026-01-07;Finanzas Corporativas;Papelería El Águila;4.783,69;Sí
+2026-05-27;Logística Norte;Rentas Polanco;34.347,65;Sí
+2026-03-26;Tecnología;Consultores Ibarra;94.625,79;Sí
+2025-12-10;Marketing Digital;Rentas Polanco;61.049,57;No
+2025-11-05;Recursos Humanos;Grupo Transmex;21.757,82;Sí
+2025-12-19;Recursos Humanos;Nube Azteca SA;97.680,27;Sí
+2025-07-24;Recursos Humanos;Imprenta Lumen;128.601,51;Sí
+2025-08-08;Marketing Digital;Consultores Ibarra;5.390,26;No
+2026-01-27;Finanzas Corporativas;Papelería El Águila;43.086,89;No
+2025-07-26;Finanzas Corporativas;Consultores Ibarra;32.335,80;Sí
+2026-03-09;Tecnología;Consultores Ibarra;13.276,52;No
+2025-07-05;Logística Norte;Papelería El Águila;80.732,88;No
+2025-10-12;Recursos Humanos;Nube Azteca SA;145.064,32;Sí
+2025-07-29;Tecnología;Imprenta Lumen;199.546,67;Sí
+2026-01-08;Marketing Digital;Café Monteverde;39.503,97;Sí
+2026-01-13;Logística Norte;Consultores Ibarra;64.209,29;Sí
+2026-04-04;Finanzas Corporativas;Consultores Ibarra;13.105,82;Sí
+2026-06-03;Marketing Digital;Consultores Ibarra;93.489,67;No
+2026-05-03;Marketing Digital;Papelería El Águila;89.922,87;Sí
+2025-12-03;Marketing Digital;Café Monteverde;86.195,54;Sí
+2025-11-19;Marketing Digital;Imprenta Lumen;72.776,69;No
+2025-12-27;Finanzas Corporativas;Consultores Ibarra;37.658,92;Sí
+2026-05-05;Finanzas Corporativas;Papelería El Águila;41.357,34;Sí
+2026-04-17;Tecnología;Café Monteverde;169.495,46;Sí
+2026-02-06;Tecnología;Café Monteverde;123.732,66;Sí
+2025-09-13;Finanzas Corporativas;Rentas Polanco;68.568,75;Sí
+2026-03-31;Marketing Digital;Rentas Polanco;33.323,03;Sí
+2025-09-14;Logística Norte;Rentas Polanco;124.683,11;Sí
+2025-11-03;Marketing Digital;Rentas Polanco;26.121,90;Sí
+2026-01-12;Recursos Humanos;Rentas Polanco;72.783,67;Sí
+2026-05-07;Logística Norte;Café Monteverde;72.310,96;No
+2025-08-21;Recursos Humanos;Consultores Ibarra;71.374,94;Sí
+2025-12-25;Recursos Humanos;Imprenta Lumen;44.402,86;No
+2025-11-25;Logística Norte;Papelería El Águila;80.806,17;Sí
+2025-07-27;Marketing Digital;Grupo Transmex;111.096,18;Sí
+2026-04-07;Marketing Digital;Nube Azteca SA;39.434,64;Sí
+2025-09-07;Logística Norte;Café Monteverde;99.946,03;Sí
+2025-09-01;Tecnología;Café Monteverde;192.619,79;Sí
+2025-08-31;Recursos Humanos;Grupo Transmex;111.408,53;Sí
+2025-07-01;Marketing Digital;Imprenta Lumen;120.847,77;Sí
+2025-10-02;Tecnología;Rentas Polanco;139.129,81;No
+2025-12-15;Recursos Humanos;Grupo Transmex;31.310,05;Sí
+2026-06-16;Recursos Humanos;Imprenta Lumen;86.540,73;Sí
+2025-11-06;Finanzas Corporativas;Café Monteverde;28.943,01;Sí
+2026-01-07;Recursos Humanos;Grupo Transmex;71.755,06;Sí
+2025-09-01;Recursos Humanos;Imprenta Lumen;44.375,46;Sí
+2025-12-13;Marketing Digital;Rentas Polanco;28.229,64;Sí
+2026-02-24;Finanzas Corporativas;Grupo Transmex;48.247,52;Sí
+2026-01-22;Recursos Humanos;Grupo Transmex;22.045,91;No
+2025-07-04;Marketing Digital;Rentas Polanco;53.770,06;Sí
+2026-02-18;Marketing Digital;Imprenta Lumen;101.756,20;Sí
+2025-08-29;Marketing Digital;Consultores Ibarra;47.522,13;Sí
+2026-02-09;Logística Norte;Imprenta Lumen;49.433,38;Sí

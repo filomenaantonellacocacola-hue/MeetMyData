@@ -7,14 +7,19 @@ import { asciiMap } from './ascii';
 import { boxOf, canvasOverflow, clipToCanvas, containment, gridColumns, pct, readingRows, visibleElements } from './layout';
 import { safeFileName, slugify, uniqueName } from './slug';
 import { styleSectionMarkdown } from './styleGuide';
+import { componentStyleLines } from './planStyle';
+import { contentOverrides, dataLine, hasDataSources, sampleLines, sourcesSection, type ContentOverrides } from './planData';
 import { hasMix, mixSummary, resolveTokens } from '../styles/catalog';
 
 export interface PlanOptions {
   appVersion: string;
   /** Fecha ISO corta (la única parte variable del documento). */
   date: string;
-  /** Nombre del archivo de la imagen del plano, p. ej. "mi-dashboard.png". */
+  /** Nombre del archivo de la imagen del plano, p. ej. "mi-dashboard.png". Con varias páginas se ignora a favor de
+   *  `imageNames` (o, si no viene, de `<slug>-p1.png`, `<slug>-p2.png`… a partir de este nombre). */
   imageName: string;
+  /** Una imagen por página (mismo orden que doc.pages). Ver `pageImageNames`. */
+  imageNames?: string[];
   /** Carpeta de imágenes junto al .md, p. ej. "mi-dashboard_assets". */
   assetsDir: string;
 }
@@ -32,8 +37,15 @@ export interface PlanAsset {
 export interface PlanResult {
   markdown: string;
   assets: PlanAsset[];
-  /** Orden de lectura: id interno del elemento → "E1", "E2"… */
+  /** Orden de lectura: id interno del elemento → "E1", "E2"… (siguen corriendo entre páginas: únicos en todo el plano). */
   ids: { id: string; ref: string }[];
+  /** Imágenes del plano, una por página, en el orden de doc.pages. */
+  pageImages: { pageId: string; fileName: string }[];
+}
+
+/** Nombres de las imágenes del plano: una página → `<slug>.png`; varias → `<slug>-p1.png`, `<slug>-p2.png`… */
+export function pageImageNames(doc: Pick<MMDDocument, 'pages'>, slug: string): string[] {
+  return doc.pages.length <= 1 ? [`${slug}.png`] : doc.pages.map((_, i) => `${slug}-p${i + 1}.png`);
 }
 
 /** Nombre base de archivos de un documento: `<slug>` (vacío → "dashboard"). */
@@ -51,7 +63,7 @@ function parseDataUrl(src: string): { mime: string; base64: string } | null {
   return { mime, base64: btoa(bin) };
 }
 
-const PROP_ORDER = ['title', 'value', 'unit', 'delta', 'deltaDirection', 'progress', 'series', 'points', 'rows', 'columns', 'items', 'orientation', 'showLegend', 'showGrid', 'sparkline'];
+const PROP_ORDER = ['title', 'value', 'unit', 'delta', 'deltaDirection', 'progress', 'series', 'points', 'rows', 'columns', 'items', 'active', 'orientation', 'showLegend', 'showGrid', 'sparkline'];
 
 export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: PlanOptions): PlanResult {
   const lang = doc.lang;
@@ -61,14 +73,22 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
   const yes = t('export.md.yes');
   const no = t('export.md.no');
 
-  const visible = visibleElements(doc);
-  const rows = readingRows(visible);
-  const ordered = rows.flatMap((r) => r.members);
+  // Cada página tiene sus elementos en orden de lectura; los ids E1, E2… siguen corriendo entre páginas (únicos en todo el plano).
+  const multi = doc.pages.length > 1;
+  const pageData = doc.pages.map((page, i) => {
+    const visible = visibleElements(doc, page.id);
+    const rows = readingRows(visible);
+    return { page, n: i + 1, visible, rows, ordered: rows.flatMap((r) => r.members) };
+  });
+  type PageData = (typeof pageData)[number];
+  const ordered = pageData.flatMap((p) => p.ordered);
   const refOf = new Map<string, string>();
   ordered.forEach((e, i) => refOf.set(e.id, `E${i + 1}`));
-  const rowOf = new Map<string, number>();
-  rows.forEach((r, ri) => r.members.forEach((m) => rowOf.set(m.id, ri + 1)));
-  const parent = containment(visible);
+  const pageOf = new Map<string, PageData>();
+  for (const p of pageData) for (const e of p.ordered) pageOf.set(e.id, p);
+  const pageById = new Map(pageData.map((p) => [p.page.id, p]));
+  const parent = new Map<string, string>();
+  for (const p of pageData) for (const [k, v] of containment(p.visible)) parent.set(k, v);
   const children = new Map<string, string[]>();
   for (const e of ordered) {
     const p = parent.get(e.id);
@@ -133,6 +153,63 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
   const out: string[] = [];
   const name = doc.name || t('export.md.untitled');
   const hasImages = assets.length > 0;
+  const imageNames = multi
+    ? opts.imageNames && opts.imageNames.length === doc.pages.length
+      ? opts.imageNames
+      : pageImageNames(doc, opts.imageName.replace(/\.png$/i, ''))
+    : [opts.imageName];
+  const pageImages = doc.pages.map((p, i) => ({ pageId: p.id, fileName: imageNames[i] }));
+  const withData = hasDataSources(doc) || ordered.some((e) => e.kind === 'component' && e.data);
+  const pageTitle = (p: PageData) => t('export.md.page.title', { n: p.n, name: p.page.name });
+  /** "Página 2 — Proveedores" para los enlaces. */
+  const pageRef = (id: string) => {
+    const p = pageById.get(id);
+    return p ? pageTitle(p) : null;
+  };
+  /** Opciones de un molde enlazado a páginas: nombre de la opción + página a la que lleva. */
+  const navTargets = (e: ComponentElement): { label: string; page: PageData }[] => {
+    const ids = e.itemPageIds;
+    if (!ids || ids.length === 0) return [];
+    const items = String(e.props?.items ?? '').split(',').map((x) => x.trim());
+    const res: { label: string; page: PageData }[] = [];
+    ids.forEach((id, i) => {
+      const p = pageById.get(id);
+      if (p) res.push({ label: items[i] || p.page.name, page: p });
+    });
+    return res;
+  };
+  /** Cómo se navega entre páginas: pestañas, menú lateral y/o enlaces al hacer clic (con los ids de los elementos). */
+  const navLists = () => {
+    const tabs: string[] = [];
+    const side: string[] = [];
+    const links: string[] = [];
+    for (const e of ordered) {
+      if (e.kind === 'component' && (e.componentType === 'tabs' || e.componentType === 'sidebar') && navTargets(e).length) {
+        (e.componentType === 'tabs' ? tabs : side).push(`${refOf.get(e.id)} (${t('export.md.page.short', { n: pageOf.get(e.id)!.n })})`);
+      }
+      if (e.linkPageId && pageById.has(e.linkPageId)) links.push(`${refOf.get(e.id)} → ${t('export.md.page.short', { n: pageById.get(e.linkPageId)!.n })}`);
+    }
+    return { tabs, side, links };
+  };
+  /** Solo la navegación que EXISTE en el plano: «pestañas», «menú lateral», «enlaces al hacer clic» (o un selector sencillo). */
+  const navKindsText = (): string => {
+    const { tabs, side, links } = navLists();
+    const kinds = [tabs.length ? t('export.md.nav.tabs') : '', side.length ? t('export.md.nav.sidebar') : '', links.length ? t('export.md.nav.links') : ''].filter(Boolean);
+    if (kinds.length === 0) return t('export.md.nav.selector');
+    return kinds.length === 1 ? kinds[0] : `${kinds.slice(0, -1).join(', ')} ${t('export.md.data.and')} ${kinds[kinds.length - 1]}`;
+  };
+  const hasMenus = (): boolean => {
+    const { tabs, side } = navLists();
+    return tabs.length + side.length > 0;
+  };
+  const navSummary = (): string => {
+    const { tabs, side, links } = navLists();
+    const bits: string[] = [];
+    if (tabs.length) bits.push(`${t('export.md.nav.tabs')}: ${tabs.join(', ')}`);
+    if (side.length) bits.push(`${t('export.md.nav.sidebar')}: ${side.join(', ')}`);
+    if (links.length) bits.push(`${t('export.md.nav.links')}: ${links.join(', ')}`);
+    return bits.length ? bits.join(' · ') : t('export.md.nav.none');
+  };
 
   // ---- elementos que se salen del lienzo: todo lo calculado (columnas, %, posición) usa la caja ya recortada ----
   const overflowOf = new Map(ordered.map((e) => [e.id, canvasOverflow(doc, boxOf(e))]));
@@ -155,6 +232,9 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
   out.push(`- ${t('export.md.s0.b5')}`);
   out.push(`- ${t('export.md.s0.b6')}`);
   out.push(`- ${t('export.md.s0.b7')}`);
+  if (multi) out.push(`- ${t('export.md.s0.b8', { n: doc.pages.length, nav: navKindsText() })}`);
+  if (multi && hasMenus()) out.push(`- ${t('export.md.s0.b8a')}`);
+  if (withData) out.push(`- ${t('export.md.s0.b9')}`);
   out.push('');
 
   // ---- 1. resumen ----
@@ -171,38 +251,61 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
   out.push(`- ${t('export.md.s1.grid')}: ${t('export.md.s1.gridValue', { columns: doc.grid.columns, gutter: doc.grid.gutter, margin: doc.grid.margin })}`);
   out.push(`- ${t('export.md.s1.style')}: ${styleLine}`);
   out.push(`- ${t('export.md.s1.elements')}: ${ordered.length}${countText ? ` (${countText})` : ''}`);
-  out.push(`- ${t('export.md.s1.image')}: \`${opts.imageName}\``);
+  if (multi) {
+    out.push(`- ${t('export.md.s1.pages')}: ${t('export.md.s1.pagesValue', { n: doc.pages.length, names: pageData.map((p) => `${p.n}. ${p.page.name}`).join(' · ') })}`);
+    out.push(`- ${t('export.md.s1.nav')}: ${navSummary()}`);
+    out.push(`- ${t('export.md.s1.images')}: ${pageData.map((p) => `\`${imageNames[p.n - 1]}\` (${t('export.md.page.short', { n: p.n })})`).join(' · ')}`);
+  } else {
+    out.push(`- ${t('export.md.s1.image')}: \`${opts.imageName}\``);
+  }
   out.push('');
 
   // ---- 2. estilo visual ----
   out.push(styleSectionMarkdown(tokens, lang));
-  out.push('');
-
-  // ---- 3. mapa del layout ----
-  out.push(`## ${t('export.md.s3.title')}`);
-  out.push(t('export.md.s3.intro', { cols: 96 }));
-  out.push('```text');
-  out.push(asciiMap(doc, visible, refOf, (e) => labelOf(e) || typeName(e)));
-  out.push('```');
-  out.push('');
-  if (rows.length === 0) out.push(`- ${t('export.md.noElements')}`);
-  rows.forEach((r, i) => {
-    const parts = r.members.map((m) => {
-      const b = clippedBox(m);
-      const [a, z] = gridColumns(doc, b.x, b.w);
-      return `${refOf.get(m.id)} ${titleOf(m)} (${colsShort(a, z)})`;
+  {
+    const cs = componentStyleLines(tokens, lang, {
+      tabs: ordered.some((e) => e.kind === 'component' && e.componentType === 'tabs'),
+      sidebar: ordered.some((e) => e.kind === 'component' && e.componentType === 'sidebar'),
+      header: ordered.some((e) => e.kind === 'component' && e.componentType === 'header'),
     });
-    out.push(`- **${t('export.md.row', { n: i + 1 })}** ${parts.join(' · ')}`);
-  });
+    if (cs.length) out.push('', ...cs);
+  }
   out.push('');
 
-  // ---- 4. elementos ----
-  out.push(`## ${t('export.md.s4.title')}`);
-  if (ordered.length === 0) out.push(`- ${t('export.md.noElements')}`);
+  // ---- mapa del layout (de una página) ----
+  const mapLines = (p: PageData): string[] => {
+    const out: string[] = [];
+    out.push('```text');
+    out.push(asciiMap(doc, p.visible, refOf, (e) => labelOf(e) || typeName(e)));
+    out.push('```');
+    out.push('');
+    if (p.rows.length === 0) out.push(`- ${t('export.md.noElements')}`);
+    p.rows.forEach((r, i) => {
+      const parts = r.members.map((m) => {
+        const b = clippedBox(m);
+        const [a, z] = gridColumns(doc, b.x, b.w);
+        return `${refOf.get(m.id)} ${titleOf(m)} (${colsShort(a, z)})`;
+      });
+      out.push(`- **${t('export.md.row', { n: i + 1 })}** ${parts.join(' · ')}`);
+    });
+    return out;
+  };
+
+  // ---- fuentes de datos (antes del layout, para que los elementos las puedan citar) ----
+  if (hasDataSources(doc)) {
+    const usedBy = new Map<string, string[]>();
+    for (const e of ordered) if (e.kind === 'component' && e.data) usedBy.set(e.data.sourceId, [...(usedBy.get(e.data.sourceId) ?? []), refOf.get(e.id)!]);
+    out.push(`## ${t('export.md.ds.title')}`);
+    out.push(...sourcesSection(doc, t, usedBy));
+    out.push('');
+  }
+
+  // ---- elementos (van en la sección 4, o dentro de cada página) ----
   const groupNo = new Map<string, number>();
   for (const e of ordered) if (e.groupId && !groupNo.has(e.groupId)) groupNo.set(e.groupId, groupNo.size + 1);
 
-  for (const e of ordered) {
+  const elementLines = (e: DashElement): string[] => {
+    const out: string[] = [];
     const ref = refOf.get(e.id)!;
     const b = clippedBox(e);
     const [ca, cz] = gridColumns(doc, b.x, b.w);
@@ -239,8 +342,14 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
       }
     }
     if (e.kind === 'component') {
-      const content = componentContent(e, t, yes, no);
+      const content = componentContent(e, t, yes, no, contentOverrides(e, doc, lang, t));
       if (content) out.push(`- ${t('export.md.f.content')}: ${content}`);
+      const dl = dataLine(e, doc, t);
+      if (dl) {
+        out.push(`- ${t('export.md.f.data')}: ${dl}`);
+        const sample = sampleLines(e, doc, lang, t);
+        if (sample) out.push(...sample);
+      }
     } else if (e.kind === 'text') {
       if (e.label) out.push(`- ${t('export.md.f.text')}: "${oneLine(e.label)}"`);
       out.push(`- ${t('export.md.f.align')}: ${t(`export.md.align.${e.align ?? 'left'}`)}`);
@@ -261,6 +370,17 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
       const mates = ordered.filter((o) => o.groupId === e.groupId && o.id !== e.id).map((o) => refOf.get(o.id)!);
       out.push(`- ${t('export.md.f.group')}: G${groupNo.get(e.groupId)}${mates.length ? ` (${t('export.md.f.with')} ${mates.join(', ')})` : ''}`);
     }
+    if (e.linkPageId && pageRef(e.linkPageId)) out.push(`- ${t('export.md.f.link')}: ${pageRef(e.linkPageId)}`);
+    if (e.kind === 'component' && (e.componentType === 'tabs' || e.componentType === 'sidebar')) {
+      const targets = navTargets(e);
+      if (targets.length) {
+        const own = pageOf.get(e.id)!;
+        const act = Math.round(Number(e.props?.active ?? NaN));
+        const idx = Number.isFinite(act) && act >= 0 && act < targets.length ? act : targets.findIndex((x) => x.page === own);
+        const options = targets.map((x) => `${x.label} → ${t('export.md.page.short', { n: x.page.n })}`).join(' · ');
+        out.push(`- ${t('export.md.f.nav')}: ${t('export.md.f.navValue', { options, active: (targets[idx] ?? targets[0]).label })}`);
+      }
+    }
     if (e.kind === 'image') {
       const a = assetOf.get(e.id);
       out.push(`- ${t('export.md.f.image')}: ${a ? `\`${a.relPath}\`` : t('export.md.f.imageMissing', { file: e.fileName || '?' })}`);
@@ -269,8 +389,48 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
       out.push(`- ${t('export.md.f.note')}:`);
       for (const line of e.note.replace(/\r\n/g, '\n').split('\n')) out.push(`  > ${line}`);
     }
+    return out;
+  };
+
+  if (!multi) {
+    // ---- 3. mapa del layout ----
+    out.push(`## ${t('export.md.s3.title')}`);
+    out.push(t('export.md.s3.intro', { cols: 96 }));
+    out.push(...mapLines(pageData[0]));
+    out.push('');
+    // ---- 4. elementos ----
+    out.push(`## ${t('export.md.s4.title')}`);
+    if (ordered.length === 0) out.push(`- ${t('export.md.noElements')}`);
+    for (const e of ordered) out.push(...elementLines(e));
+    out.push('');
+  } else {
+    // ---- 3. páginas y navegación, y una sección por página (mapa + elementos) ----
+    out.push(`## ${t('export.md.s3p.title')}`);
+    out.push(t('export.md.s3p.intro', { n: doc.pages.length, cols: 96 }));
+    out.push('');
+    for (const p of pageData) {
+      const first = p.ordered[0] ? refOf.get(p.ordered[0].id) : null;
+      const last = p.ordered.length ? refOf.get(p.ordered[p.ordered.length - 1].id) : null;
+      out.push(`- **${pageTitle(p)}** — ${first ? (first === last ? first : `${first}–${last}`) : t('export.md.noElements')} · \`${imageNames[p.n - 1]}\``);
+    }
+    out.push('');
+    out.push(t('export.md.s3p.ids'));
+    out.push('');
+    for (const p of pageData) {
+      out.push(`## ${pageTitle(p)}`);
+      if (p.page.note && p.page.note.trim()) for (const line of p.page.note.replace(/\r\n/g, '\n').split('\n')) out.push(`> ${line}`);
+      out.push(`- ${t('export.md.page.image')}: \`${imageNames[p.n - 1]}\``);
+      out.push('');
+      out.push(`**${t('export.md.page.map')}**`);
+      out.push('');
+      out.push(...mapLines(p));
+      out.push('');
+      out.push(`**${t('export.md.page.elements')}**`);
+      if (p.ordered.length === 0) out.push('', `- ${t('export.md.noElements')}`);
+      for (const e of p.ordered) out.push(...elementLines(e));
+      out.push('');
+    }
   }
-  out.push('');
 
   // ---- 5. checklist ----
   out.push(`## ${t('export.md.s5.title')}`);
@@ -284,6 +444,8 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
       out.push(`- [ ] ${refOf.get(e.id)}: ${flat.length > 80 ? flat.slice(0, 80) : flat}`);
     }
   }
+  if (multi) out.push(`- [ ] ${t('export.md.s5.pages', { n: doc.pages.length, nav: navKindsText() })}`);
+  if (withData) out.push(`- [ ] ${t('export.md.s5.connect')}`);
   out.push(`- [ ] ${t('export.md.s5.data')}`);
   out.push(`- [ ] ${t('export.md.s5.responsive')}`);
   out.push('');
@@ -292,6 +454,7 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
     markdown: out.join('\n'),
     assets,
     ids: ordered.map((e) => ({ id: e.id, ref: refOf.get(e.id)! })),
+    pageImages,
   };
 }
 
@@ -311,8 +474,9 @@ function ownStyle(e: DashElement, t: (k: string, v?: Record<string, string | num
   return parts.join(', ');
 }
 
-function componentContent(e: ComponentElement, t: (k: string, v?: Record<string, string | number>) => string, yes: string, no: string): string {
-  const props = e.props ?? {};
+function componentContent(e: ComponentElement, t: (k: string, v?: Record<string, string | number>) => string, yes: string, no: string, over: ContentOverrides | null = null): string {
+  const props = { ...(e.props ?? {}) };
+  for (const k of over?.seed ?? []) if (!(k in props)) props[k] = '';
   const keys = Object.keys(props);
   const parts: string[] = [];
   const done = new Set<string>();
@@ -322,6 +486,12 @@ function componentContent(e: ComponentElement, t: (k: string, v?: Record<string,
     if (!(k in props) || done.has(k)) continue;
     const v = props[k];
     done.add(k);
+    if (over?.drop.has(k)) continue;
+    const rep = over?.replace.get(k);
+    if (rep !== undefined) {
+      parts.push(rep);
+      continue;
+    }
     if (k === 'delta') {
       const dir = props.deltaDirection;
       done.add('deltaDirection');
@@ -335,6 +505,10 @@ function componentContent(e: ComponentElement, t: (k: string, v?: Record<string,
     }
     if (k === 'progress') {
       parts.push(`${t('export.md.p.progress')} ${v} %`);
+      continue;
+    }
+    if (k === 'active' && typeof v === 'number') {
+      parts.push(t('export.md.p.activeOption', { n: v + 1 }));
       continue;
     }
     if (k === 'orientation') {
@@ -370,7 +544,7 @@ function componentContent(e: ComponentElement, t: (k: string, v?: Record<string,
     else if (typeof v === 'number') parts.push(`${t(`export.md.p.${k}`)} ${v}`);
     else parts.push(`${t(`export.md.p.${k}`)} ${q(v)}`);
   }
-  for (const k of keys.filter((x) => !done.has(x)).sort()) {
+  for (const k of keys.filter((x) => !done.has(x) && !over?.drop.has(x)).sort()) {
     const v = props[k];
     if (typeof v === 'boolean') parts.push(`${k}: ${v ? yes : no}`);
     else if (typeof v === 'number') parts.push(`${k} ${v}`);

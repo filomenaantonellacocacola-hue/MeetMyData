@@ -5,6 +5,7 @@ import { useDocStore } from '../store/doc';
 import { useT } from '../i18n';
 import { CANVAS_PRESETS, type CanvasPreset, type Lang } from '../types/document';
 import { CheckField, NumberField, Row, Section, SelectField, TextField } from './inspector/fields';
+import { DataSourcesSection } from './data/DataSourcesSection';
 import './editor.css';
 
 const PRESETS = Object.keys(CANVAS_PRESETS) as Exclude<CanvasPreset, 'custom'>[];
@@ -117,6 +118,8 @@ export function DocumentPanel() {
           </div>
         )}
       </Section>
+
+      <DataSourcesSection />
 
       <Section title={t('editor.doc.grid')}>
         <div className="f-grid2">

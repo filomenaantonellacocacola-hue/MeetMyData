@@ -62,7 +62,7 @@ describe('datos de muestra deterministas', () => {
     expect(shares(r, 5).reduce((s, v) => s + v, 0)).toBeCloseTo(1, 10);
   });
   it('buildCtx entrega el mismo generador por elemento aunque cambie su posición', () => {
-    const el = buildShowcaseDoc('es').elements[12] as ComponentElement;
+    const el = buildShowcaseDoc('es').pages[0].elements[12] as ComponentElement;
     const t = getStyle('saas-limpio');
     const a = buildCtx(el, t, 'es').rng('bars')();
     const b = buildCtx({ ...el, x: 999, y: 5, width: 200 }, getStyle('neon-ciano-electrico'), 'en').rng('bars')();
@@ -129,10 +129,10 @@ describe('paintFor', () => {
 describe('plano de muestra con los 24 moldes', () => {
   it('trae un elemento por cada tipo, ids únicos y dentro del lienzo', () => {
     const doc = buildShowcaseDoc('es');
-    const types = doc.elements.map((e) => (e.kind === 'component' ? e.componentType : ''));
+    const types = doc.pages[0].elements.map((e) => (e.kind === 'component' ? e.componentType : ''));
     for (const t of COMPONENT_TYPES) expect(types).toContain(t);
-    expect(new Set(doc.elements.map((e) => e.id)).size).toBe(doc.elements.length);
-    for (const e of doc.elements) {
+    expect(new Set(doc.pages[0].elements.map((e) => e.id)).size).toBe(doc.pages[0].elements.length);
+    for (const e of doc.pages[0].elements) {
       expect(e.x + e.width).toBeLessThanOrEqual(doc.canvas.width);
       expect(e.y + e.height).toBeLessThanOrEqual(doc.canvas.height);
     }

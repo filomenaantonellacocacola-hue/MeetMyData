@@ -4,7 +4,7 @@ import {
   AlignCenter, AlignLeft, AlignRight, ArrowDownToLine, ArrowUpToLine, ChevronDown, ChevronUp, Copy, Eye, EyeOff,
   Lock, LockOpen, Trash2,
 } from 'lucide-react';
-import { useDocStore } from '../../store/doc';
+import { useDocStore, selectElements } from '../../store/doc';
 import { useT } from '../../i18n';
 import { useActiveTokens } from '../../lib/useActiveTokens';
 import { paintForElement, isFilledFreehand } from '../shapes/paintElement';
@@ -13,6 +13,9 @@ import { fitTextHeight, toast } from '../actions';
 import { iconFor } from '../icons';
 import { reshapeFreehand, scaleFreehand, type ReshapeMode } from '../pencil';
 import { CheckField, ColorField, IconButton, NumberField, Row, Section, SelectField, TextField, doneEdit, liveEdit } from './fields';
+import { isPageMenu, linksAllPages } from '../pageLinks';
+import { PagesLinkToggle, PagesSection } from './PageFields';
+import { DataSection } from '../data/DataSection';
 
 const KNOWN_PROPS = new Set([
   'title', 'value', 'unit', 'delta', 'deltaDirection', 'series', 'points', 'rows', 'columns', 'items',
@@ -27,7 +30,7 @@ const isLine = (e: DashElement) => e.kind === 'line' || e.kind === 'arrow';
 
 /** Cambia un ajuste de estilo propio. value undefined = volver al del estilo. */
 function liveStyle(id: string, key: keyof ElementStyleOverride, value: number | string | undefined, hold = true) {
-  const cur = useDocStore.getState().doc.elements.find((e) => e.id === id);
+  const cur = selectElements(useDocStore.getState()).find((e) => e.id === id);
   if (!cur) return;
   const style = { ...cur.style };
   if (value === undefined) delete style[key];
@@ -40,6 +43,8 @@ export function ElementPanel({ el }: { el: DashElement }) {
   const t = useT();
   const tokens = useActiveTokens();
   const store = useDocStore.getState();
+  const pages = useDocStore((s) => s.doc.pages);
+  const linkedItems = linksAllPages(el, pages); // Pestañas / Menú lateral con las páginas del dashboard
   const paint = paintForElement(el, tokens);
   const Icon = iconFor(el);
   const merged = el.kind === 'freehand' && !!el.rings?.length;
@@ -53,11 +58,11 @@ export function ElementPanel({ el }: { el: DashElement }) {
   };
 
   const setProp = (key: string, v: string | number | boolean) => {
-    const cur = useDocStore.getState().doc.elements.find((e) => e.id === el.id) as ComponentElement | undefined;
+    const cur = selectElements(useDocStore.getState()).find((e) => e.id === el.id) as ComponentElement | undefined;
     if (cur) liveEdit(el.id, { props: { ...cur.props, [key]: v } } as Partial<ComponentElement>);
   };
   const commitProp = (key: string, v: string | number | boolean) => {
-    const cur = useDocStore.getState().doc.elements.find((e) => e.id === el.id) as ComponentElement | undefined;
+    const cur = selectElements(useDocStore.getState()).find((e) => e.id === el.id) as ComponentElement | undefined;
     if (cur) useDocStore.getState().updateElement(el.id, { props: { ...cur.props, [key]: v } } as Partial<ComponentElement>);
   };
 
@@ -123,6 +128,8 @@ export function ElementPanel({ el }: { el: DashElement }) {
         />
       </Section>
 
+      <DataSection el={el} />
+
       <Section title={t('editor.insp.note')}>
         <div className="note-box">
           <TextField
@@ -140,8 +147,16 @@ export function ElementPanel({ el }: { el: DashElement }) {
 
       {el.kind === 'component' && Object.keys(el.props).length > 0 && (
         <Section title={t('editor.insp.props')}>
+          {isPageMenu(el) && <PagesLinkToggle el={el} />}
           {Object.entries(el.props).map(([key, val]) => {
+            if (key === 'active' && linkedItems) return null; // lo mantiene la app (índice de la página donde está el molde)
             const label = KNOWN_PROPS.has(key) ? t(`editor.prop.${key}`) : key;
+            if (key === 'items' && linkedItems)
+              return (
+                <Row key={key} label={label} hint={t('editor.page.items.linked')}>
+                  <input className="f-input" disabled aria-label={label} value={String(val)} readOnly />
+                </Row>
+              );
             if (typeof val === 'boolean') return <CheckField key={key} checked={val} label={label} onChange={(v) => commitProp(key, v)} />;
             if (ENUM_PROPS[key])
               return (
@@ -187,6 +202,8 @@ export function ElementPanel({ el }: { el: DashElement }) {
           <div className="f-hint">{t('editor.pencil.help')}</div>
         </Section>
       )}
+
+      <PagesSection els={[el]} />
 
       {(hasFill || hasStroke || hasTextColor || hasAccent) && (
         <Section title={t('editor.insp.colors')}>

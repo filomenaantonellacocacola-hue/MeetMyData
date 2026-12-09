@@ -25,3 +25,6 @@ dist-ssr
 
 # Meet my data
 /release
+
+# Scripts de revisión del Lead (rutas locales): no se publican
+mcp/e2e/local/

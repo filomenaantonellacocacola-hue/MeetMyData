@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Konva from 'konva';
 import { Stage, Layer, Rect } from 'react-konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
-import { useDocStore } from '../store/doc';
+import { useDocStore, selectElements } from '../store/doc';
 import { useUiStore } from '../store/ui';
 import { useActiveTokens } from '../lib/useActiveTokens';
 import { registerCanvasExporter } from '../lib/canvasExport';
@@ -27,6 +27,7 @@ import { ElementNode, type NodeHandlers } from './shapes/ElementNode';
 import { TextEditor } from './TextEditor';
 import { UiLayer, type Draft, type ShapeDraft } from './UiLayer';
 import { ZoomControls } from './ZoomControls';
+import { useWorkspace } from '../store/workspace';
 import { stageHolder, useViewStore } from './view';
 import './editor.css';
 
@@ -57,6 +58,7 @@ function runGesture(onMove: (ev: MouseEvent) => void, onUp: (ev: MouseEvent) => 
 
 export function CanvasStage() {
   const doc = useDocStore((s) => s.doc);
+  const pageElements = useDocStore(selectElements);
   const tool = useDocStore((s) => s.tool);
   const lang = useUiStore((s) => s.lang);
   const tokens = useActiveTokens();
@@ -112,7 +114,7 @@ export function CanvasStage() {
     stageHolder.stage = stageRef.current;
     stageHolder.container = wrapRef.current;
     registerCanvasExporter(exportPaperImage);
-    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__mmd = { doc: useDocStore, view: useViewStore, ui: useUiStore };
+    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__mmd = { doc: useDocStore, view: useViewStore, ui: useUiStore, ws: useWorkspace, stageHolder, exportPaperImage };
     return () => {
       registerCanvasExporter(null);
       stageHolder.stage = null;
@@ -165,7 +167,7 @@ export function CanvasStage() {
         if (e.evt.button !== 0 || useViewStore.getState().spaceDown) return;
         e.cancelBubble = true;
         const s = useDocStore.getState();
-        const ids = expandToGroups(s.doc.elements, [id]);
+        const ids = expandToGroups(selectElements(s), [id]);
         if (e.evt.shiftKey) {
           const allIn = ids.every((i) => s.selectedIds.includes(i));
           s.select(allIn ? s.selectedIds.filter((i) => !ids.includes(i)) : [...new Set([...s.selectedIds, ...ids])]);
@@ -174,13 +176,21 @@ export function CanvasStage() {
         }
       },
       onClick(id, e) {
-        if (e.evt.button !== 0 || e.evt.shiftKey) return;
+        if (e.evt.button !== 0) return;
+        // Ctrl+clic en un elemento con "ir a la página": navega a esa página (como haría el dashboard terminado).
+        if (e.evt.ctrlKey || e.evt.metaKey) {
+          const s = useDocStore.getState();
+          const target = selectElements(s).find((x) => x.id === id)?.linkPageId;
+          if (target && s.doc.pages.some((p) => p.id === target)) s.setActivePage(target);
+          return;
+        }
+        if (e.evt.shiftKey) return;
         const s = useDocStore.getState();
-        if (s.selectedIds.length > 1 && s.selectedIds.includes(id)) s.select(expandToGroups(s.doc.elements, [id]));
+        if (s.selectedIds.length > 1 && s.selectedIds.includes(id)) s.select(expandToGroups(selectElements(s), [id]));
       },
       onDblClick(id) {
         const s = useDocStore.getState();
-        const el = s.doc.elements.find((x) => x.id === id);
+        const el = selectElements(s).find((x) => x.id === id);
         if (!el) return;
         // Dentro de un grupo, el primer doble clic "entra" al elemento; el siguiente edita su texto.
         if (el.groupId && !(s.selectedIds.length === 1 && s.selectedIds[0] === id)) {
@@ -191,8 +201,8 @@ export function CanvasStage() {
       },
       onDragStart(id) {
         const s = useDocStore.getState();
-        const base = s.selectedIds.includes(id) ? s.selectedIds : expandToGroups(s.doc.elements, [id]);
-        const els = s.doc.elements.filter((e) => base.includes(e.id) && !e.locked && !e.hidden);
+        const base = s.selectedIds.includes(id) ? s.selectedIds : expandToGroups(selectElements(s), [id]);
+        const els = selectElements(s).filter((e) => base.includes(e.id) && !e.locked && !e.hidden);
         const ids = els.map((e) => e.id);
         dragRef.current = {
           ids,
@@ -269,7 +279,7 @@ export function CanvasStage() {
         const box = boxFromDrag(a, toDoc(ev.clientX, ev.clientY));
         setMarquee(box);
         const st = useDocStore.getState();
-        const hits = expandToGroups(st.doc.elements, marqueeHits(st.doc.elements, box));
+        const hits = expandToGroups(selectElements(st), marqueeHits(selectElements(st), box));
         const next = [...new Set([...base, ...hits])];
         if (next.join() !== st.selectedIds.join()) st.select(next);
       },
@@ -437,7 +447,7 @@ export function CanvasStage() {
             ))}
           </Layer>
           <Layer name="mmd-content" ref={contentRef}>
-            {doc.elements.map((el) =>
+            {pageElements.map((el) =>
               el.hidden ? null : (
                 <ElementNode
                   key={el.id}

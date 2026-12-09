@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { useDocStore, createEmptyDocument } from '../src/store/doc';
+import { useDocStore, createEmptyDocument, selectElements } from '../src/store/doc';
 import { editor } from '../src/i18n/editor';
 import { core } from '../src/i18n/core';
 import { COMPONENT_TYPES } from '../src/types/document';
@@ -8,7 +8,7 @@ const base = { rotation: 0, label: '', note: '', style: {} } as const;
 const add = (x: number, y: number, w = 100, h = 50) =>
   useDocStore.getState().addElement({ kind: 'rect', x, y, width: w, height: h, ...base });
 const st = () => useDocStore.getState();
-const xOf = (id: string) => st().doc.elements.find((e) => e.id === id)!.x;
+const xOf = (id: string) => selectElements(st()).find((e) => e.id === id)!.x;
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -48,7 +48,7 @@ describe('historial: un paso por gesto', () => {
     expect(st().transientBase).not.toBeNull();
     st().commitTransient();
     expect(st().past.length).toBe(2); // alta + edición de texto
-    expect(st().doc.elements[0].label).toBe('ab');
+    expect(selectElements(st())[0].label).toBe('ab');
   });
 
   it('deshacer con una edición pendiente la descarta en un solo paso', () => {
@@ -56,7 +56,7 @@ describe('historial: un paso por gesto', () => {
     st().transientUpdate([{ id, patch: { x: 99 } }], { hold: true });
     st().undo();
     expect(xOf(id)).toBe(10);
-    expect(st().doc.elements).toHaveLength(1); // el alta no se deshizo
+    expect(selectElements(st())).toHaveLength(1); // el alta no se deshizo
   });
 
   it('otra acción con edición pendiente cuenta como un solo paso', () => {
@@ -66,7 +66,7 @@ describe('historial: un paso por gesto', () => {
     st().updateElement(id, { y: 3 });
     expect(st().past.length).toBe(pastBefore + 1);
     st().undo();
-    expect(st().doc.elements[0]).toMatchObject({ x: 0, y: 0 });
+    expect(selectElements(st())[0]).toMatchObject({ x: 0, y: 0 });
   });
 
   it('las flechas (nudge) seguidas se funden en un paso', () => {
@@ -104,7 +104,7 @@ describe('grupos, copiar y pegar', () => {
     const c = add(400, 0);
     const gid = st().groupElements([a, b]);
     expect(gid).toBeTruthy();
-    const g = (id: string) => st().doc.elements.find((e) => e.id === id)!.groupId;
+    const g = (id: string) => selectElements(st()).find((e) => e.id === id)!.groupId;
     expect(g(a)).toBe(gid);
     expect(g(b)).toBe(gid);
     expect(g(c)).toBeUndefined();
@@ -122,7 +122,7 @@ describe('grupos, copiar y pegar', () => {
     const b = add(200, 0);
     const gid = st().groupElements([a, b]) as string;
     const copies = st().duplicateElements([a, b]);
-    const gs = copies.map((id) => st().doc.elements.find((e) => e.id === id)!.groupId);
+    const gs = copies.map((id) => selectElements(st()).find((e) => e.id === id)!.groupId);
     expect(gs[0]).toBe(gs[1]);
     expect(gs[0]).not.toBe(gid);
     expect(st().selectedIds).toEqual(copies);
@@ -134,7 +134,7 @@ describe('grupos, copiar y pegar', () => {
     st().copySelection();
     const p1 = st().pasteClipboard();
     const p2 = st().pasteClipboard();
-    expect(st().doc.elements).toHaveLength(3);
+    expect(selectElements(st())).toHaveLength(3);
     expect(xOf(p1[0])).toBe(124);
     expect(xOf(p2[0])).toBe(148);
     expect(st().selectedIds).toEqual(p2);
@@ -144,9 +144,9 @@ describe('grupos, copiar y pegar', () => {
     const a = add(0, 0);
     st().select([a]);
     st().cutSelection();
-    expect(st().doc.elements).toHaveLength(0);
+    expect(selectElements(st())).toHaveLength(0);
     st().pasteClipboard();
-    expect(st().doc.elements).toHaveLength(1);
+    expect(selectElements(st())).toHaveLength(1);
   });
 
   it('seleccionar todo omite ocultos y bloqueados', () => {

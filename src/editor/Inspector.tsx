@@ -5,7 +5,7 @@ import {
   AlignStartHorizontal, AlignStartVertical, AlignVerticalDistributeCenter, AlignCenterHorizontal, AlignCenterVertical,
   Combine, Copy, Group, MousePointer2, Trash2, Ungroup,
 } from 'lucide-react';
-import { useDocStore } from '../store/doc';
+import { useDocStore, selectElements } from '../store/doc';
 import { useT } from '../i18n';
 import { mergeSelection } from './actions';
 import { expandToGroups, groupsIn, type AlignMode } from './geometry';
@@ -13,6 +13,7 @@ import { mergeBlockReason } from './merge';
 import { ElementPanel } from './inspector/ElementPanel';
 import { IconButton, Section } from './inspector/fields';
 import { Layers } from './inspector/Layers';
+import { PagesSection } from './inspector/PageFields';
 import './editor.css';
 
 const ALIGN: { mode: AlignMode; icon: typeof AlignEndHorizontal }[] = [
@@ -27,7 +28,7 @@ const ALIGN: { mode: AlignMode; icon: typeof AlignEndHorizontal }[] = [
 function MultiPanel({ ids }: { ids: string[] }) {
   const t = useT();
   const store = useDocStore.getState();
-  const elements = useDocStore((s) => s.doc.elements);
+  const elements = useDocStore(selectElements);
   const grouped = groupsIn(elements, ids).length > 0;
   const block = mergeBlockReason(elements.filter((e) => ids.includes(e.id)));
   const mergeTip = block === 'locked' ? t('editor.merge.locked') : block === 'kind' ? t('editor.merge.disabled') : t('editor.merge.help');
@@ -56,6 +57,7 @@ function MultiPanel({ ids }: { ids: string[] }) {
         </div>
         {ids.length < 3 && <div className="f-hint">{t('editor.dist.need3')}</div>}
       </Section>
+      <PagesSection els={elements.filter((e) => ids.includes(e.id))} />
       <Section title={t('editor.multi.actions')}>
         <div className="f-btnrow wide">
           <button className="f-btn" onClick={() => store.groupElements(ids)}>
@@ -88,7 +90,7 @@ function MultiPanel({ ids }: { ids: string[] }) {
 
 export function Inspector() {
   const t = useT();
-  const elements = useDocStore((s) => s.doc.elements);
+  const elements = useDocStore(selectElements);
   const selectedIds = useDocStore((s) => s.selectedIds);
   const sel = elements.filter((e) => selectedIds.includes(e.id));
   const ids = expandToGroups(elements, sel.map((e) => e.id));

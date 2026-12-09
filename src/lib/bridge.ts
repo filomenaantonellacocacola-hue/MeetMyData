@@ -41,9 +41,38 @@ export interface OpenResult {
   base64?: string;
 }
 
+/** Archivo de la carpeta compartida con la skill: <MEETMYDATA_HOME o ~/Meet my data>/proyectos|estilos. */
+export interface WorkspaceEntry {
+  kind: 'project' | 'style';
+  /** Nombre del archivo: "ventas.mmd". */
+  name: string;
+  /** Ruta relativa a la raíz, con "/": "proyectos/ventas.mmd". */
+  relPath: string;
+  /** Ruta absoluta (para "Guardar" directo y recientes). */
+  filePath: string;
+  mtimeMs: number;
+  size: number;
+}
+
+interface NativeWorkspace {
+  /** Ruta absoluta de la carpeta compartida (la crea si no existe). */
+  root(): Promise<string>;
+  /** Proyectos (.mmd en proyectos/) y estilos (.mmstyle en estilos/), del más reciente al más viejo. */
+  list(): Promise<WorkspaceEntry[]>;
+  read(relPath: string): Promise<string>;
+  /** Escribe texto en proyectos/ o estilos/ (solo .mmd / .mmstyle). Devuelve la ruta absoluta. */
+  write(relPath: string, text: string): Promise<string>;
+  remove(relPath: string): Promise<void>;
+  /** Avisa cuando algo cambia en la carpeta (p. ej. la skill dejó un proyecto o un estilo nuevo). */
+  onChange(cb: (entries: WorkspaceEntry[]) => void): () => void;
+}
+
 interface NativeBridge {
   saveFiles(req: SaveRequest): Promise<SaveResult>;
   openFile(req: OpenRequest): Promise<OpenResult>;
+  /** Lee un .mmd / .mmstyle por ruta absoluta (recientes, restaurar sesión). */
+  readPath(filePath: string, as: 'text' | 'base64'): Promise<OpenResult>;
+  workspace: NativeWorkspace;
 }
 
 declare global {
@@ -121,6 +150,16 @@ export async function openFile(req: OpenRequest): Promise<OpenResult> {
     };
     input.click();
   });
+}
+
+/** Carpeta compartida con la skill. Solo existe en la app de escritorio; en la web devuelve null
+ *  (ahí los proyectos y estilos de la skill se abren / importan con Archivo > Abrir). */
+export const workspace = (): NativeWorkspace | null => (typeof window !== 'undefined' && window.mmdNative?.workspace) || null;
+
+/** Lee por ruta absoluta (solo escritorio). En la web devuelve { canceled: true }. */
+export async function readPath(filePath: string, as: 'text' | 'base64' = 'text'): Promise<OpenResult> {
+  if (window.mmdNative) return window.mmdNative.readPath(filePath, as);
+  return { canceled: true };
 }
 
 /** Convierte un data URL ("data:image/png;base64,....") en payload base64. */

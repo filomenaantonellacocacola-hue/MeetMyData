@@ -27,7 +27,8 @@ export function asciiMap(doc: MMDDocument, visible: DashElement[], ids: Map<stri
   const grid: string[][] = Array.from({ length: rows }, () => Array.from({ length: ASCII_COLS }, () => ' '));
   const W = Math.max(1, doc.canvas.width);
   const H = Math.max(1, doc.canvas.height);
-  const ordered = [...visible].sort((a, b) => doc.elements.indexOf(a) - doc.elements.indexOf(b));
+  const order = doc.pages.flatMap((p) => p.elements);
+  const ordered = [...visible].sort((a, b) => order.indexOf(a) - order.indexOf(b));
 
   for (const el of ordered) {
     const id = ids.get(el.id);

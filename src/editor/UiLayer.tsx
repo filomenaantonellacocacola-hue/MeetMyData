@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Layer, Rect, Ellipse, Line, Arrow, Text, Group, Circle, Transformer } from 'react-konva';
 import type Konva from 'konva';
-import { useDocStore } from '../store/doc';
+import { useDocStore, selectElements } from '../store/doc';
 import { useUiStore } from '../store/ui';
 import type { DashElement, LineElement } from '../types/document';
 import {
@@ -14,6 +14,9 @@ import {
 import { snapEnabled, snapPoint, snapThreshold, currentSnapTargets } from './actions';
 import { PENCIL_TENSION, scaleFreehand } from './pencil';
 import { useViewStore } from './view';
+import { useT } from '../i18n';
+import { bindingIssues, describeBinding, snapshotStale } from './dataModel';
+import { useActiveTokens } from '../lib/useActiveTokens';
 
 export const GUIDE_COLOR = '#e5007e';
 let accentCache: string | null = null;
@@ -54,7 +57,7 @@ const setCursor = (e: Konva.KonvaEventObject<MouseEvent>, c: string) => {
 };
 
 export function UiLayer({ getNode, marquee, draft }: Props) {
-  const elements = useDocStore((s) => s.doc.elements);
+  const elements = useDocStore(selectElements);
   const selectedIds = useDocStore((s) => s.selectedIds);
   const tool = useDocStore((s) => s.tool);
   const scale = useViewStore((s) => s.scale);
@@ -118,10 +121,10 @@ export function UiLayer({ getNode, marquee, draft }: Props) {
   const onTransformEnd = () => {
     const tr = trRef.current;
     if (!tr) return;
-    const doc = useDocStore.getState().doc;
+    const pageEls = selectElements(useDocStore.getState());
     const patches: { id: string; patch: Partial<DashElement> }[] = [];
     for (const node of tr.nodes()) {
-      const el = doc.elements.find((e) => e.id === node.id());
+      const el = pageEls.find((e) => e.id === node.id());
       if (!el) continue;
       const sx = Math.abs(node.scaleX());
       const sy = Math.abs(node.scaleY());
@@ -155,6 +158,12 @@ export function UiLayer({ getNode, marquee, draft }: Props) {
 
   const hover = hoverId && tool === 'select' && !selectedIds.includes(hoverId) ? elements.find((e) => e.id === hoverId) : undefined;
   const notes = elements.filter((e) => !e.hidden && e.note.trim() !== '');
+  const dataEls = elements.filter((e) => !e.hidden && e.data);
+  const staleEls = dataEls.filter((e) => snapshotStale(e.data));
+  const tokens = useActiveTokens();
+  const dataSources = useDocStore((s) => s.doc.dataSources);
+  const dataDoc = useMemo(() => ({ dataSources }), [dataSources]);
+  const t = useT();
 
   return (
     <Layer name="mmd-ui">
@@ -248,6 +257,59 @@ export function UiLayer({ getNode, marquee, draft }: Props) {
           listening={false}
         />
       ))}
+
+      {/* valores por recalcular: velo suave + rótulo, solo en el editor (esta capa no se exporta) */}
+      {staleEls.map((el) => (
+        <Group key={'stale-' + el.id} name="mmd-stale" x={el.x} y={el.y} rotation={el.rotation} listening={false}>
+          <Rect width={el.width} height={el.height} fill={tokens.palette.surface} opacity={0.5} listening={false} />
+          <Group x={0} y={Math.max(0, el.height - 22 * px)} scaleX={px} scaleY={px} listening={false}>
+            <Rect x={6} y={2} width={Math.min(Math.max(40, el.width / px - 12), 108)} height={18} cornerRadius={9} fill="#f59e0b" listening={false} />
+            <Text x={6} y={2} width={Math.min(Math.max(40, el.width / px - 12), 108)} height={18} align="center" verticalAlign="middle" text={t('data.render.stale')} fontSize={10.5} fontStyle="600" fill="#ffffff" wrap="none" ellipsis listening={false} />
+          </Group>
+        </Group>
+      ))}
+
+      {/* insignias de datos: un cilindro arriba a la izquierda; con el puntero encima, "Fuente · cálculo por dimensión".
+          Rojo si la fuente o una columna ya no existe. Esta capa no sale en la imagen exportada. */}
+      {dataEls.map((el) => {
+        const bad = bindingIssues(el.data, dataDoc).length > 0;
+        const tip = () => describeBinding(el.data!, dataDoc, t);
+        return (
+          <Group
+            key={'data-' + el.id}
+            name="mmd-data-badge"
+            x={el.x}
+            y={el.y}
+            rotation={el.rotation}
+            scaleX={px}
+            scaleY={px}
+            onMouseDown={(e) => {
+              e.cancelBubble = true;
+              if (tool !== 'select') return;
+              useDocStore.getState().select([el.id]);
+              useUiStore.getState().setRightTab('element');
+            }}
+            onMouseEnter={(e) => {
+              setCursor(e, 'pointer');
+              useUiStore.getState().setDataTip({ text: tip(), x: e.evt.clientX, y: e.evt.clientY });
+            }}
+            onMouseMove={(e) => useUiStore.getState().setDataTip({ text: tip(), x: e.evt.clientX, y: e.evt.clientY })}
+            onMouseLeave={(e) => {
+              setCursor(e, '');
+              useUiStore.getState().setDataTip(null);
+            }}
+          >
+            <Group x={14} y={-14}>
+              <Circle radius={9} fill={bad ? '#dc2626' : '#0284c7'} stroke="#ffffff" strokeWidth={1.5} shadowColor="rgba(0,0,0,0.35)" shadowBlur={4} shadowOffsetY={1} />
+              <Ellipse x={0} y={-3} radiusX={4.5} radiusY={1.9} stroke="#ffffff" strokeWidth={1.3} listening={false} />
+              <Line points={[-4.5, -3, -4.5, 3]} stroke="#ffffff" strokeWidth={1.3} listening={false} />
+              <Line points={[4.5, -3, 4.5, 3]} stroke="#ffffff" strokeWidth={1.3} listening={false} />
+              <Line points={[-4.5, 3, 0, 5.2, 4.5, 3]} tension={0.5} stroke="#ffffff" strokeWidth={1.3} listening={false} />
+              <Line points={[-4.5, 0, 0, 2.2, 4.5, 0]} tension={0.5} stroke="#ffffff" strokeWidth={1} opacity={0.8} listening={false} />
+            </Group>
+          </Group>
+        );
+      })}
 
       {/* insignias de nota (no salen en la imagen exportada porque esta capa no se exporta) */}
       {notes.map((el) => {

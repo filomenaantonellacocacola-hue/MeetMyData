@@ -1,13 +1,16 @@
 // Barra superior: logo, menús Archivo y Exportar, nombre editable, indicador de cambios e idioma.
 import { isElectron } from '../lib/bridge';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown, FileDown, FilePlus2, FolderOpen, Image as ImageIcon, Palette, Save, SaveAll } from 'lucide-react';
+import { ChevronDown, FileDown, FilePlus2, FolderOpen, FolderKanban, Image as ImageIcon, LayoutGrid, Palette, Save, SaveAll } from 'lucide-react';
 import { useUiStore } from '../store/ui';
 import { useDocStore } from '../store/doc';
 import { useT } from '../i18n';
 import { DialogHost } from './dialogs';
-import { exportPlan, exportPng, exportStyleGuide, newProject, openProject, saveProject } from './fileActions';
+import { exportPlan, exportPng, exportStyleCatalog, exportStyleGuide } from './fileActions';
+import { openProjectFile, saveActiveAs } from '../editor/projectFiles';
 import { useFileShortcuts } from './shortcuts';
+import { useWorkspace } from '../store/workspace';
+import { saveActiveTab } from '../editor/tabActions';
 
 interface Item {
   label: string;
@@ -126,11 +129,12 @@ export function TopBar() {
   useFileShortcuts();
 
   const fileItems: (Item | 'sep')[] = [
-    { label: t('file.new'), shortcut: isElectron() ? 'Ctrl+N' : 'Alt+N', icon: <FilePlus2 size={16} />, run: () => void newProject() },
-    { label: t('file.open'), shortcut: 'Ctrl+O', icon: <FolderOpen size={16} />, run: () => void openProject() },
+    { label: t('file.new'), shortcut: isElectron() ? 'Ctrl+N' : 'Alt+N', icon: <FilePlus2 size={16} />, run: () => void useWorkspace.getState().newTab(lang) },
+    { label: t('file.open'), shortcut: 'Ctrl+O', icon: <FolderOpen size={16} />, run: () => void openProjectFile() },
+    { label: t('editor.proj.menu'), icon: <FolderKanban size={16} />, run: () => useUiStore.getState().openProjects() },
     'sep',
-    { label: t('file.save'), shortcut: 'Ctrl+S', icon: <Save size={16} />, run: () => void saveProject(false) },
-    { label: t('file.saveAs'), shortcut: 'Ctrl+Shift+S', icon: <SaveAll size={16} />, run: () => void saveProject(true) },
+    { label: t('file.save'), shortcut: 'Ctrl+S', icon: <Save size={16} />, run: () => void saveActiveTab() },
+    { label: isElectron() ? t('file.saveAs') : t('editor.proj.download'), shortcut: 'Ctrl+Shift+S', icon: <SaveAll size={16} />, run: () => void saveActiveAs() },
   ];
   const exportItems: (Item | 'sep')[] = [
     { label: t('export.plan'), hint: t('export.planHint'), shortcut: 'Ctrl+E', icon: <FileDown size={16} />, run: () => void exportPlan() },
@@ -139,13 +143,17 @@ export function TopBar() {
     { label: t('export.png2'), icon: <ImageIcon size={16} />, run: () => void exportPng(2) },
     'sep',
     { label: t('export.guide'), icon: <Palette size={16} />, run: () => void exportStyleGuide() },
+    { label: t('export.catalog'), hint: t('export.catalogHint'), icon: <LayoutGrid size={16} />, run: () => void exportStyleCatalog() },
   ];
 
   return (
     <header className="topbar">
       <div className="mmd-brand">
         <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="" width={26} height={26} draggable={false} />
-        <strong>{t('app.name')}</strong>
+        <span className="mmd-brand-text">
+          <strong>{t('app.name')}</strong>
+          <small>by Anchor Devs</small>
+        </span>
       </div>
       <Menu label={t('topbar.file')} items={fileItems} />
       <Menu label={t('topbar.export')} items={exportItems} />

@@ -6,6 +6,7 @@ import type { ComponentType } from '../types/document';
 import { useT } from '../i18n';
 import { COMPONENT_MIME, insertComponent } from './actions';
 import { COMPONENT_ICONS, LIBRARY_CATEGORIES } from './icons';
+import { PanelHideButton } from './PanelToggle';
 import './editor.css';
 
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -30,7 +31,10 @@ export function ComponentLibrary() {
   return (
     <aside className="library">
       <div className="lib-head">
-        <div className="lib-title">{t('editor.library.title')}</div>
+        <div className="lib-title-row">
+          <div className="lib-title">{t('editor.library.title')}</div>
+          <PanelHideButton side="left" />
+        </div>
         <label className="lib-search">
           <Search size={14} />
           <input
