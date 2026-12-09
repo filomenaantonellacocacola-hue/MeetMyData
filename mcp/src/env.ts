@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { WORKSPACE_DIRNAME, WORKSPACE_PROJECTS, WORKSPACE_STYLES } from '../../src/types/document';
 import { UserError } from './errors';
+import { resolveUserPath } from './paths';
 
 export interface Env {
   cwd: string;
@@ -41,7 +42,7 @@ export const homeProjectsDir = (env: Env): string | null => (env.home ? path.joi
 
 /** ¿Se puede escribir aquí? Solo dentro de la carpeta de trabajo (donde corre la IA) o de la carpeta compartida. */
 export function assertWritable(env: Env, target: string): string {
-  const abs = path.resolve(env.cwd, target);
+  const abs = resolveUserPath(target, env.cwd);
   if (isInside(abs, env.cwd) || (env.home && isInside(abs, env.home))) return abs;
   throw new UserError(
     `Por seguridad no escribo en «${abs}»: solo puedo escribir dentro de la carpeta de trabajo (${env.cwd})${env.home ? ` o de la carpeta compartida (${env.home})` : ''}. Usa una ruta dentro de esas carpetas.`,
@@ -64,10 +65,10 @@ export function writeFileSafe(env: Env, target: string, data: string | Uint8Arra
 }
 
 export function readText(file: string, env: Env): { text: string; abs: string } {
-  const abs = path.resolve(env.cwd, file);
+  const abs = resolveUserPath(file, env.cwd);
   try {
     return { text: fs.readFileSync(abs, 'utf8'), abs };
   } catch {
-    throw new UserError(`No encuentro o no puedo leer el archivo: ${abs}.`, `Cannot find or read the file: ${abs}.`, 'notFound');
+    throw new UserError(`No encuentro o no puedo leer el archivo: ${abs}. Revisa la ruta (absoluta o relativa a la carpeta de trabajo) y que no esté abierto en otro programa.`, `Cannot find or read the file: ${abs}. Check the path (absolute or relative to the working folder) and that no other program has it open.`, 'notFound');
   }
 }

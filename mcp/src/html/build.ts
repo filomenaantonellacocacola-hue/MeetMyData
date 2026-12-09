@@ -95,7 +95,7 @@ export function buildHtml(env: Env, a: { mmdPath: string; outPath?: string; lang
       return null;
     }
     try {
-      const s = sourceFromDoc(env, ds, side, mmdDir, cache);
+      const s = sourceFromDoc(env, ds, side, mmdDir, cache, doc.lang);
       try {
         newest = Math.max(newest, fs.statSync(dataPathOf(env, ds, mmdDir)).mtimeMs);
       } catch {

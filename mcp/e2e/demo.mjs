@@ -164,6 +164,37 @@ ok('create_style acepta tokens sueltos y avisa lo corregido', st.id === 'marca-d
 const st2 = await call('list_styles', { lang: 'en' });
 ok('el estilo nuevo aparece en list_styles (source user)', st2.find((s) => s.id === 'marca-demo')?.source === 'user');
 
+// ---- T19: ruta con espacios y acentos (con "\" en Windows), Excel con varias hojas y título, moneda sugerida, stale
+const folder = path.join(work, 'Mis documentos', 'Datos año');
+fs.mkdirSync(folder, { recursive: true });
+const xl = path.join(folder, 'reporte gastos 2026.xlsx');
+fs.copyFileSync(path.join(mcpDir, 'fixtures', 'reporte-con-titulo.xlsx'), xl);
+const px = await call('profile_data', { path: xl, lang: 'es' });
+ok('profile_data con ruta con espacios y acentos: hoja con tabla, encabezados en la fila 4, 60 filas', px.sheet === 'Reporte 2026' && px.headerRow === 4 && px.rows === 60 && px.sheetsInfo.length === 3, `${px.sheet} fila ${px.headerRow}`);
+ok('profile_data avisa con notes (hoja elegida y fila de encabezados)', px.notes.length >= 2 && px.notes.some((n) => /fila 4/.test(n)), px.notes.join(' | ').slice(0, 160));
+const monto = px.columns.find((c) => c.name === 'Monto');
+ok('Monto: type number + suggestedType currency / suggestedUnit MXN', monto.type === 'number' && monto.suggestedType === 'currency' && monto.suggestedUnit === 'MXN', JSON.stringify([monto.type, monto.suggestedType, monto.suggestedUnit]));
+const rel = path.join('Mis documentos', 'Datos año', 'reporte gastos 2026.xlsx');
+const cx = await call('create_dashboard', { name: 'Gastos con título', lang: 'es', sources: [{ id: 'g', path: rel }], pages: [{ name: 'Resumen', elements: [{ type: 'kpi', title: 'Gasto total', data: { sourceId: 'g', measures: [{ field: 'Monto', agg: 'sum' }] } }, { type: 'chart-bar', title: 'Por sucursal', data: { sourceId: 'g', measures: [{ field: 'Monto', agg: 'sum' }], dimensions: ['Sucursal'] } }] }] });
+const cdoc = JSON.parse(fs.readFileSync(cx.mmdPath, 'utf8'));
+ok('create_dashboard (ruta relativa con espacios): formato de moneda en el .mmd y avisos de lectura', cdoc.pages[0].elements[0].data.measures[0].format === '$#,##0.00' && cx.warnings.some((w) => /fila 4/.test(w)), cdoc.pages[0].elements[0].data.measures[0].format);
+ok('el HTML muestra el gasto real con moneda', fs.readFileSync(cx.htmlPath, 'utf8').includes('$273,935.06'));
+const cdoc2 = JSON.parse(fs.readFileSync(cx.mmdPath, 'utf8'));
+cdoc2.pages[0].elements[0].data.measures[0].agg = 'avg';
+cdoc2.pages[0].elements[0].data.snapshot.stale = true; // lo que hace la app al cambiar el enlace
+fs.writeFileSync(cx.mmdPath, JSON.stringify(cdoc2, null, 2));
+const rs = await call('rebuild_dashboard', { mmdPath: cx.mmdPath });
+const cdoc3 = JSON.parse(fs.readFileSync(cx.mmdPath, 'utf8'));
+ok('rebuild_dashboard: stale → dato falso nuevo (promedio), sin stale, y refreshed lo dice', rs.refreshed.length === 1 && rs.refreshed[0].reason === 'stale' && cdoc3.pages[0].elements[0].data.snapshot.stale === undefined && cdoc3.pages[0].elements[0].data.snapshot.rows[0][0] < 20000, JSON.stringify(rs.refreshed));
+ok('el HTML refleja el promedio real (273935.06 / 60 = 4565.58)', fs.readFileSync(rs.htmlPath, 'utf8').includes('$4,565.58'));
+const bad1 = await client.callTool({ name: 'profile_data', arguments: { path: 'no existe/datos año.xlsx' } });
+ok('error de archivo inexistente dice qué hacer', bad1.isError === true && /Revisa la ruta/.test(bad1.content[0].text), bad1.content[0].text.slice(0, 120));
+// avisos del Lead: "measures" opcional en filtros (create_dashboard y set_element_data)
+const cf = await call('create_dashboard', { name: 'Con filtro', sources: [{ id: 'v', path: 'datos/ventas.csv' }], pages: [{ name: 'Uno', elements: [{ type: 'filter-dropdown', title: 'Región', data: { sourceId: 'v', dimensions: ['región'] } }, { type: 'kpi', title: 'Ventas', data: { sourceId: 'v', measures: [{ field: 'importe', agg: 'sum' }] } }] }] });
+ok('create_dashboard acepta un filtro sin "measures"', fs.existsSync(cf.mmdPath), cf.mmdPath);
+const sf = await call('set_element_data', { mmdPath: cf.mmdPath, elementId: JSON.parse(fs.readFileSync(cf.mmdPath, 'utf8')).pages[0].elements[0].id, data: { sourceId: 'v', dimensions: ['canal'] } });
+ok('set_element_data acepta un filtro sin "measures" y devuelve los valores distintos', sf.realData.rows.length >= 2, `${sf.realData.rows.length} valores`);
+
 await client.close();
 const bad = steps.filter((s) => !s[1]);
 console.log(`\nResumen: ${steps.length - bad.length}/${steps.length} OK`);

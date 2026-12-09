@@ -1,8 +1,9 @@
 // profile_data: resumen de un archivo de datos (tipos, formatos, estadísticas, tendencias mensuales, muestra).
-import path from 'node:path';
 import type { Cell, ColumnMeta, Table } from './types';
 import { formatValue, isCategoricalType, isDateType, isNumericType } from './types';
 import { loadTable } from './load';
+import { suggestCurrency } from './suggest';
+import { resolveUserPath } from '../paths';
 
 export interface ProfileColumn {
   name: string;
@@ -18,6 +19,10 @@ export interface ProfileColumn {
   dateRange?: [string, string];
   top?: { value: Cell; count: number }[];
   example: string;
+  /** Sugerencia (no cambia `type`): la columna se llama como un importe y tiene 2 decimales. */
+  suggestedType?: 'currency';
+  /** "MXN" si los datos traen "$" o el idioma es español. */
+  suggestedUnit?: string;
   /** Aviso de formato (p. ej. fechas dd/mm vs mm/dd sin evidencia). */
   note?: string;
 }
@@ -28,6 +33,12 @@ export interface Profile {
   sheets?: string[];
   sheet?: string;
   encoding?: string;
+  /** Excel con varias hojas: filas y columnas de cada una. */
+  sheetsInfo?: { name: string; rows: number; columns: number }[];
+  /** Fila donde se encontraron los encabezados (si no fue la primera). */
+  headerRow?: number;
+  /** Avisos de lectura (hoja elegida, fila de encabezados): léelos y confirma con el usuario si algo no cuadra. */
+  notes?: string[];
   delimiter?: string;
   rows: number;
   analyzedRows: number;
@@ -38,7 +49,7 @@ export interface Profile {
 
 const r6 = (n: number) => Math.round(n * 1e6) / 1e6;
 
-export function profileTable(table: Table, filePath: string): Profile {
+export function profileTable(table: Table, filePath: string, lang: 'es' | 'en' = 'es'): Profile {
   const cols: ProfileColumn[] = table.columns.map((c, ci) => {
     let nulls = 0;
     const counts = new Map<Cell, number>();
@@ -78,6 +89,11 @@ export function profileTable(table: Table, filePath: string): Profile {
         .map(([value, count]) => ({ value, count }));
     }
     if (c.dateOrderGuessed) out.note = 'dd/mm vs mm/dd ambiguous: assumed day first (no value had a day > 12)';
+    const sug = suggestCurrency(table, ci, lang);
+    if (sug) {
+      out.suggestedType = sug.suggestedType;
+      if (sug.suggestedUnit) out.suggestedUnit = sug.suggestedUnit;
+    }
     return out;
   });
 
@@ -107,6 +123,9 @@ export function profileTable(table: Table, filePath: string): Profile {
     kind: table.kind,
     sheets: table.sheets,
     sheet: table.sheet,
+    ...(table.sheetsInfo ? { sheetsInfo: table.sheetsInfo } : {}),
+    ...(table.headerRow ? { headerRow: table.headerRow } : {}),
+    ...(table.notes?.length ? { notes: table.notes.map((n) => (lang === 'en' ? n.en : n.es)) } : {}),
     encoding: table.encoding,
     delimiter: table.delimiter,
     rows: table.totalRows,
@@ -117,7 +136,7 @@ export function profileTable(table: Table, filePath: string): Profile {
   };
 }
 
-export function profileFile(file: string, opts: { sheet?: string; maxRows?: number; cwd?: string } = {}): Profile {
+export function profileFile(file: string, opts: { sheet?: string; maxRows?: number; cwd?: string; lang?: 'es' | 'en' } = {}): Profile {
   const table = loadTable(file, opts);
-  return profileTable(table, path.resolve(opts.cwd ?? process.cwd(), file));
+  return profileTable(table, resolveUserPath(file, opts.cwd ?? process.cwd()), opts.lang);
 }

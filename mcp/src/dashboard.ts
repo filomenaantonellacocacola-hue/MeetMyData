@@ -17,8 +17,9 @@ import { bindData, checkBindingShape, dataSourceFor, expectedColumns, openSource
 import { registerUserStyles, suggestStyleIds } from './styles';
 import { findColumn } from './data/query';
 import { isDateType } from './data/types';
-import { allElements, loadMmd, newSidecar, readSidecar, sidecarPath, sourceFromDoc, specFromBinding, type Sidecar } from './project';
+import { allElements, bindingFingerprint, loadMmd, newSidecar, readSidecar, sidecarPath, sourceFromDoc, specFromBinding, type Sidecar } from './project';
 import { buildHtml } from './html/build';
+import { resolveUserPath } from './paths';
 
 export const GENERATOR = 'meet-my-data-mcp 1.0';
 export const DEFAULT_GRID: GridSpec = { columns: 12, gutter: 16, margin: 24 };
@@ -106,14 +107,14 @@ function resolveStyle(env: Env, spec: DashboardSpec, lang: Lang): { selection: S
 const MIME: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml' };
 
 function imageData(env: Env, file: string): { src: string; fileName: string } {
-  const abs = path.resolve(env.cwd, file);
+  const abs = resolveUserPath(file, env.cwd);
   const mime = MIME[path.extname(abs).toLowerCase()];
-  if (!mime) throw new UserError(`La imagen «${file}» debe ser png, jpg, webp, gif o svg.`, `Image "${file}" must be png, jpg, webp, gif or svg.`, 'badImage');
+  if (!mime) throw new UserError(`La imagen «${file}» debe ser png, jpg, webp, gif o svg. Cambia el archivo por uno de esos formatos.`, `Image "${file}" must be png, jpg, webp, gif or svg. Use a file in one of those formats.`, 'badImage');
   let buf: Buffer;
   try {
     buf = fs.readFileSync(abs);
   } catch {
-    throw new UserError(`No encuentro la imagen: ${abs}.`, `Image not found: ${abs}.`, 'notFound');
+    throw new UserError(`No encuentro la imagen: ${abs}. Revisa la ruta (absoluta o relativa a la carpeta de trabajo).`, `Image not found: ${abs}. Check the path (absolute or relative to the working folder).`, 'notFound');
   }
   if (buf.length > 3 * 1024 * 1024) throw new UserError(`La imagen «${file}» pesa más de 3 MB; reduce su tamaño.`, `Image "${file}" is larger than 3 MB; make it smaller.`, 'badImage');
   return { src: `data:${mime};base64,${buf.toString('base64')}`, fileName: path.basename(abs) };
@@ -186,7 +187,7 @@ function buildElement(spec: ElementSpec, ctx: { env: Env; lang: Lang; canvasW: n
     return { el: baseEl(id, 'rect', label, note) as DashElement, item: { cols, height: resolveHeight(spec.height, RECT_BASE_H), fixed }, spec };
   }
   if (type === 'image') {
-    if (!spec.src) throw new UserError(`${where}: un elemento «image» necesita "src" (ruta de la imagen).`, `${where}: an "image" element needs "src" (image path).`, 'badImage');
+    if (!spec.src) throw new UserError(`${where}: un elemento «image» necesita "src" (ruta de la imagen). Agrégalo o usa otro tipo de elemento.`, `${where}: an "image" element needs "src" (image path). Add it or use another element type.`, 'badImage');
     const img = imageData(ctx.env, spec.src);
     return { el: { ...baseEl(id, 'image', label, note), ...img } as DashElement, item: { cols, height: resolveHeight(spec.height, IMAGE_BASE_H), fixed }, spec };
   }
@@ -201,7 +202,7 @@ function buildElement(spec: ElementSpec, ctx: { env: Env; lang: Lang; canvasW: n
     const src = ctx.sources.get(data.sourceId);
     if (!src) {
       const ids = [...ctx.sources.keys()];
-      throw new UserError(`${where}: la fuente «${data.sourceId}» no existe en "sources"${ids.length ? ` (hay: ${ids.join(', ')})` : ''}.`, `${where}: source "${data.sourceId}" is not in "sources"${ids.length ? ` (available: ${ids.join(', ')})` : ''}.`, 'noSource');
+      throw new UserError(`${where}: la fuente «${data.sourceId}» no existe en "sources"${ids.length ? ` (hay: ${ids.join(', ')})` : ''}. Corrige el sourceId o agrega la fuente en "sources".`, `${where}: source "${data.sourceId}" is not in "sources"${ids.length ? ` (available: ${ids.join(', ')})` : ''}. Fix the sourceId or add the source to "sources".`, 'noSource');
     }
     for (const w of checkBindingShape(ctype, data, lang)) ctx.warnings.push(`${where}: ${w}`);
     const out = wrap(where, () => bindData(src, data));
@@ -209,7 +210,7 @@ function buildElement(spec: ElementSpec, ctx: { env: Env; lang: Lang; canvasW: n
     bound = out;
     el.data = out.binding;
     el.props = { ...propsFromData(ctype, props, out, data.dimensions ?? [], id), ...cleanProps(spec.props, [], where) };
-    if (out.realFilters.length) ctx.sidecar.elements[id] = { filters: out.realFilters };
+    ctx.sidecar.elements[id] = { ...(out.realFilters.length ? { filters: out.realFilters } : {}), spec: bindingFingerprint(out.binding) };
     // si la dimensión es fecha y no hay timeGrain en un gráfico de tiempo, se avisa
     const d0 = data.dimensions?.[0];
     if (d0 && !data.timeGrain && ['chart-line', 'chart-area', 'sparkline'].includes(type)) {
@@ -225,8 +226,8 @@ function buildElement(spec: ElementSpec, ctx: { env: Env; lang: Lang; canvasW: n
 export function createDashboard(env: Env, spec: DashboardSpec): CreateResult {
   const lang: Lang = spec.lang ?? 'es';
   const warnings: string[] = [];
-  if (!spec.name || !spec.name.trim()) throw new UserError('Falta el nombre del dashboard ("name").', 'The dashboard name ("name") is missing.', 'badSpec');
-  if (!spec.pages?.length) throw new UserError('Falta al menos una página en "pages".', 'At least one page is needed in "pages".', 'badSpec');
+  if (!spec.name || !spec.name.trim()) throw new UserError('Falta el nombre del dashboard: agrega "name" (p. ej. "Ventas 2026").', 'The dashboard name is missing: add "name" (e.g. "Sales 2026").', 'badSpec');
+  if (!spec.pages?.length) throw new UserError('Falta al menos una página: agrega una en "pages" con su "name" y sus "elements".', 'At least one page is needed: add one to "pages" with its "name" and "elements".', 'badSpec');
   const { selection, embedded } = resolveStyle(env, spec, lang);
 
   const preset = spec.canvas ?? 'desktop';
@@ -236,9 +237,11 @@ export function createDashboard(env: Env, spec: DashboardSpec): CreateResult {
   const sources = new Map<string, Source>();
   const sidecar = newSidecar();
   for (const s of spec.sources ?? []) {
-    if (sources.has(s.id)) throw new UserError(`La fuente «${s.id}» está repetida.`, `Source "${s.id}" is repeated.`, 'badSpec');
-    sources.set(s.id, openSource(s, env.cwd));
-    if (s.sheet) sidecar.sources[s.id] = { sheet: s.sheet };
+    if (sources.has(s.id)) throw new UserError(`La fuente «${s.id}» está repetida. Usa un id distinto para cada fuente.`, `Source "${s.id}" is repeated. Use a different id for each source.`, 'badSpec');
+    const opened = openSource(s, env.cwd, lang);
+    sources.set(s.id, opened);
+    for (const n of opened.table.notes ?? []) warnings.push(`${s.id}: ${pick(lang, n.es, n.en)}`);
+    if (opened.sheet) sidecar.sources[s.id] = { sheet: opened.sheet };
   }
 
   const grid = DEFAULT_GRID;
@@ -284,7 +287,7 @@ export function createDashboard(env: Env, spec: DashboardSpec): CreateResult {
       Object.assign(b.el, { x: p.x, y: p.y, width: p.w, height: p.h });
       if (b.spec.linkPage) {
         const target = nameToId.get(b.spec.linkPage);
-        if (!target) throw new UserError(`linkPage «${b.spec.linkPage}» no es una página (páginas: ${pageNames.join(', ')}).`, `linkPage "${b.spec.linkPage}" is not a page (pages: ${pageNames.join(', ')}).`, 'badSpec');
+        if (!target) throw new UserError(`linkPage «${b.spec.linkPage}» no es una página (páginas: ${pageNames.join(', ')}). Usa el nombre exacto de una de ellas.`, `linkPage "${b.spec.linkPage}" is not a page (pages: ${pageNames.join(', ')}). Use the exact name of one of them.`, 'badSpec');
         b.el.linkPageId = target;
       }
       if (b.bound) realData[b.el.id] = b.bound.real;
@@ -410,6 +413,8 @@ export interface RebuildResult {
   realData: Record<string, DataSnapshot>;
   missingData: { elementId: string; page: string; type: string; title: string }[];
   changed: boolean;
+  /** Elementos cuyo snapshot FALSO se regeneró (stale, cambió el enlace, faltaba o cambiaron las columnas). */
+  refreshed: { elementId: string; page: string; reason: 'sinSnapshot' | 'stale' | 'columnas' | 'enlaceCambio' }[];
   warnings: string[];
   htmlPath?: string;
 }
@@ -419,6 +424,9 @@ export function rebuildDashboard(env: Env, a: { mmdPath: string; outDir?: string
   const { doc, abs } = loadMmd(env, a.mmdPath, lang);
   if (a.outDir) assertWritable(env, a.outDir);
   const side = readSidecar(abs);
+  const sideNew: Sidecar = side ? { ...side, elements: { ...side.elements } } : newSidecar();
+  let sideChanged = false;
+  const refreshed: RebuildResult['refreshed'] = [];
   const cache = new Map<string, Source>();
   const warnings: string[] = [];
   const realData: Record<string, DataSnapshot> = {};
@@ -438,16 +446,32 @@ export function rebuildDashboard(env: Env, a: { mmdPath: string; outDir?: string
       continue;
     }
     try {
-      const src = sourceFromDoc(env, ds, side, path.dirname(abs), cache);
+      const had = cache.has(ds.id);
+      const src = sourceFromDoc(env, ds, side, path.dirname(abs), cache, doc.lang);
+      if (!had) for (const n of src.table.notes ?? []) warnings.push(`${ds.id}: ${pick(lang, n.es, n.en)}`);
       const filters = side?.elements?.[el.id]?.filters;
       if (!filters && b.filters) warnings.push(pick(lang, `${page.name} · ${el.label || el.id}: tiene filtros en texto («${b.filters}») que no se pueden recalcular; vuelve a definirlos con set_element_data.`, `${page.name} · ${el.label || el.id}: has text filters ("${b.filters}") that cannot be recomputed; set them again with set_element_data.`));
       const bound = bindData(src, specFromBinding(b), { realFilters: filters ?? [] });
       realData[el.id] = bound.real;
-      const stale = !b.snapshot || b.snapshot.columns.join('\u0001') !== bound.real.columns.join('\u0001');
-      if (stale) {
-        el.data = { ...b, snapshot: bound.binding.snapshot };
+      // ¿El snapshot falso ya no corresponde al enlace? (la app lo marca con stale; además se compara con la huella con que se generó)
+      const fp = bindingFingerprint(b);
+      const known = side?.elements?.[el.id]?.spec;
+      const why = !b.snapshot ? 'sinSnapshot' : b.snapshot.stale ? 'stale' : b.snapshot.columns.join('\u0001') !== bound.real.columns.join('\u0001') ? 'columnas' : known !== undefined && known !== fp ? 'enlaceCambio' : '';
+      if (why) {
+        const fresh = { ...bound.binding.snapshot! };
+        delete fresh.stale;
+        el.data = { ...b, snapshot: fresh };
         if (isComp) (el as ComponentElement).props = propsFromData((el as ComponentElement).componentType, (el as ComponentElement).props, bound, b.dimensions, el.id);
+        refreshed.push({ elementId: el.id, page: page.name, reason: why });
         changed = true;
+      }
+      if (sideNew) {
+        const prev = sideNew.elements[el.id];
+        const fpNow = bindingFingerprint(el.data!);
+        if (!prev || prev.spec !== fpNow) {
+          sideNew.elements[el.id] = { ...(prev?.filters ? { filters: prev.filters } : {}), spec: fpNow };
+          sideChanged = true;
+        }
       }
     } catch (e) {
       if (e instanceof UserError) warnings.push(`${page.name} · ${el.label || el.id}: ${e.text(lang)}`);
@@ -458,8 +482,12 @@ export function rebuildDashboard(env: Env, a: { mmdPath: string; outDir?: string
     doc.updatedAt = iso();
     writeFileSafe(env, abs, serializeProject(doc));
   }
+  // los elementos que ya no existen salen de la huella
+  const ids = new Set(allElements(doc).map((x) => x.el.id));
+  for (const k of Object.keys(sideNew.elements)) if (!ids.has(k)) (delete sideNew.elements[k], (sideChanged = true));
+  if (sideChanged) writeFileSafe(env, sidecarPath(abs), JSON.stringify(sideNew, null, 2));
   const html = tryBuildHtml(env, abs, lang, a.outDir ? path.join(a.outDir, path.basename(abs).replace(/\.mmd$/i, '.html')) : undefined, warnings);
-  return { realData, missingData, changed, warnings, htmlPath: html?.htmlPath };
+  return { realData, missingData, changed, refreshed, warnings, htmlPath: html?.htmlPath };
 }
 
 export function setElementData(env: Env, a: { mmdPath: string; elementId: string; data: DataSpec; lang?: Lang }) {
@@ -468,12 +496,12 @@ export function setElementData(env: Env, a: { mmdPath: string; elementId: string
   const found = allElements(doc).find((x) => x.el.id === a.elementId);
   if (!found) {
     const ids = allElements(doc).map((x) => x.el.id).slice(0, 30).join(', ');
-    throw new UserError(`No existe el elemento «${a.elementId}» en el proyecto. Elementos: ${ids}.`, `Element "${a.elementId}" does not exist in the project. Elements: ${ids}.`, 'noElement');
+    throw new UserError(`No existe el elemento «${a.elementId}» en el proyecto. Elementos: ${ids}. Usa uno de esos ids (los ves en missingData de rebuild_dashboard).`, `Element "${a.elementId}" does not exist in the project. Elements: ${ids}. Use one of those ids (see missingData from rebuild_dashboard).`, 'noElement');
   }
   const ds = doc.dataSources.find((d) => d.id === a.data.sourceId);
   if (!ds) throw new UserError(`La fuente «${a.data.sourceId}» no está en el proyecto (fuentes: ${doc.dataSources.map((d) => d.id).join(', ') || 'ninguna'}). Agrégala primero con create_dashboard.`, `Source "${a.data.sourceId}" is not in the project (sources: ${doc.dataSources.map((d) => d.id).join(', ') || 'none'}). Add it first with create_dashboard.`, 'noSource');
   const side = readSidecar(abs) ?? newSidecar();
-  const src = sourceFromDoc(env, ds, side, path.dirname(abs), new Map());
+  const src = sourceFromDoc(env, ds, side, path.dirname(abs), new Map(), doc.lang);
   const el = found.el;
   const warnings: string[] = [];
   if (el.kind === 'component') warnings.push(...checkBindingShape((el as ComponentElement).componentType, a.data, lang));
@@ -481,11 +509,10 @@ export function setElementData(env: Env, a: { mmdPath: string; elementId: string
   if (bound.warn.includes('filtersText')) warnings.push(pick(lang, '"filters" en texto no se aplica; usa filtros estructurados [{field, op, value}].', 'text "filters" is not applied; use structured filters [{field, op, value}].'));
   el.data = bound.binding;
   if (el.kind === 'component') (el as ComponentElement).props = propsFromData((el as ComponentElement).componentType, (el as ComponentElement).props, bound, a.data.dimensions ?? [], el.id);
-  if (bound.realFilters.length) side.elements[el.id] = { filters: bound.realFilters };
-  else delete side.elements[el.id];
+  side.elements[el.id] = { ...(bound.realFilters.length ? { filters: bound.realFilters } : {}), spec: bindingFingerprint(bound.binding) };
   doc.updatedAt = iso();
   writeFileSafe(env, abs, serializeProject(doc));
-  if (Object.keys(side.elements).length || Object.keys(side.sources).length || fs.existsSync(sidecarPath(abs))) writeFileSafe(env, sidecarPath(abs), JSON.stringify(side, null, 2));
+  writeFileSafe(env, sidecarPath(abs), JSON.stringify(side, null, 2));
   warnings.push(...leakWarnings(doc, [src], lang));
   return { elementId: el.id, realData: bound.real, warnings };
 }

@@ -21,12 +21,26 @@ export interface ColumnMeta {
   hasTime?: boolean;
   /** Fechas ambiguas (dd/mm vs mm/dd) sin evidencia: se asumió el orden de `dateOrder`. */
   dateOrderGuessed?: boolean;
+  /** La columna se llama como un importe y tiene 2 decimales: se muestra como moneda (ver suggest.ts). */
+  suggestedCurrency?: boolean;
+}
+
+export interface TableNote {
+  code: 'headerRow' | 'sheetAuto' | 'sheets';
+  es: string;
+  en: string;
 }
 
 export interface Table {
   kind: 'csv' | 'excel' | 'json';
   sheets?: string[];
   sheet?: string;
+  /** Excel con varias hojas: filas y columnas con datos de cada una (para elegir cuál usar). */
+  sheetsInfo?: { name: string; rows: number; columns: number }[];
+  /** Fila (1 = la primera de la hoja/archivo) donde se encontraron los encabezados, si no fue la primera. */
+  headerRow?: number;
+  /** Avisos de lectura: dónde estaban los encabezados, qué hoja se eligió. */
+  notes?: TableNote[];
   columns: ColumnMeta[];
   /** Valores ya interpretados: números (el % como fracción), fechas ISO, booleanos, textos. */
   rows: Cell[][];
