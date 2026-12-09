@@ -15,6 +15,8 @@ import { startRecentsTracking } from './store/projects';
 import { startWorkspaceWatch } from './editor/openProject';
 import { ProjectTabs } from './ui/ProjectTabs';
 import { NewProjectNotice, ProjectsPanel } from './ui/ProjectsPanel';
+import { SourceEditorHost } from './editor/data/DataSourceEditor';
+import { DataTip } from './editor/data/DataTip';
 import { isElectron } from './lib/bridge';
 import { useEffect } from 'react';
 import { useT } from './i18n';
@@ -102,6 +104,8 @@ export default function App() {
       </div>
       <ProjectsPanel />
       <NewProjectNotice />
+      <SourceEditorHost />
+      <DataTip />
       {toast && <div className="toast">{toast}</div>}
     </div>
   );

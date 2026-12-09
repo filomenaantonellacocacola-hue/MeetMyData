@@ -114,7 +114,7 @@ export function CanvasStage() {
     stageHolder.stage = stageRef.current;
     stageHolder.container = wrapRef.current;
     registerCanvasExporter(exportPaperImage);
-    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__mmd = { doc: useDocStore, view: useViewStore, ui: useUiStore, ws: useWorkspace };
+    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__mmd = { doc: useDocStore, view: useViewStore, ui: useUiStore, ws: useWorkspace, stageHolder, exportPaperImage };
     return () => {
       registerCanvasExporter(null);
       stageHolder.stage = null;

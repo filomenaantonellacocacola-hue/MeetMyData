@@ -14,6 +14,8 @@ import {
 import { snapEnabled, snapPoint, snapThreshold, currentSnapTargets } from './actions';
 import { PENCIL_TENSION, scaleFreehand } from './pencil';
 import { useViewStore } from './view';
+import { useT } from '../i18n';
+import { bindingIssues, describeBinding } from './dataModel';
 
 export const GUIDE_COLOR = '#e5007e';
 let accentCache: string | null = null;
@@ -155,6 +157,10 @@ export function UiLayer({ getNode, marquee, draft }: Props) {
 
   const hover = hoverId && tool === 'select' && !selectedIds.includes(hoverId) ? elements.find((e) => e.id === hoverId) : undefined;
   const notes = elements.filter((e) => !e.hidden && e.note.trim() !== '');
+  const dataEls = elements.filter((e) => !e.hidden && e.data);
+  const dataSources = useDocStore((s) => s.doc.dataSources);
+  const dataDoc = useMemo(() => ({ dataSources }), [dataSources]);
+  const t = useT();
 
   return (
     <Layer name="mmd-ui">
@@ -248,6 +254,48 @@ export function UiLayer({ getNode, marquee, draft }: Props) {
           listening={false}
         />
       ))}
+
+      {/* insignias de datos: un cilindro arriba a la izquierda; con el puntero encima, "Fuente · cálculo por dimensión".
+          Rojo si la fuente o una columna ya no existe. Esta capa no sale en la imagen exportada. */}
+      {dataEls.map((el) => {
+        const bad = bindingIssues(el.data, dataDoc).length > 0;
+        const tip = () => describeBinding(el.data!, dataDoc, t);
+        return (
+          <Group
+            key={'data-' + el.id}
+            name="mmd-data-badge"
+            x={el.x}
+            y={el.y}
+            rotation={el.rotation}
+            scaleX={px}
+            scaleY={px}
+            onMouseDown={(e) => {
+              e.cancelBubble = true;
+              if (tool !== 'select') return;
+              useDocStore.getState().select([el.id]);
+              useUiStore.getState().setRightTab('element');
+            }}
+            onMouseEnter={(e) => {
+              setCursor(e, 'pointer');
+              useUiStore.getState().setDataTip({ text: tip(), x: e.evt.clientX, y: e.evt.clientY });
+            }}
+            onMouseMove={(e) => useUiStore.getState().setDataTip({ text: tip(), x: e.evt.clientX, y: e.evt.clientY })}
+            onMouseLeave={(e) => {
+              setCursor(e, '');
+              useUiStore.getState().setDataTip(null);
+            }}
+          >
+            <Group x={14} y={-14}>
+              <Circle radius={9} fill={bad ? '#dc2626' : '#0284c7'} stroke="#ffffff" strokeWidth={1.5} shadowColor="rgba(0,0,0,0.35)" shadowBlur={4} shadowOffsetY={1} />
+              <Ellipse x={0} y={-3} radiusX={4.5} radiusY={1.9} stroke="#ffffff" strokeWidth={1.3} listening={false} />
+              <Line points={[-4.5, -3, -4.5, 3]} stroke="#ffffff" strokeWidth={1.3} listening={false} />
+              <Line points={[4.5, -3, 4.5, 3]} stroke="#ffffff" strokeWidth={1.3} listening={false} />
+              <Line points={[-4.5, 3, 0, 5.2, 4.5, 3]} tension={0.5} stroke="#ffffff" strokeWidth={1.3} listening={false} />
+              <Line points={[-4.5, 0, 0, 2.2, 4.5, 0]} tension={0.5} stroke="#ffffff" strokeWidth={1} opacity={0.8} listening={false} />
+            </Group>
+          </Group>
+        );
+      })}
 
       {/* insignias de nota (no salen en la imagen exportada porque esta capa no se exporta) */}
       {notes.map((el) => {
