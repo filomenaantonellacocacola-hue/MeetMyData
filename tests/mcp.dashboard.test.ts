@@ -281,17 +281,18 @@ describe('PRIVACIDAD: ningún valor real dentro del .mmd', () => {
     const months = [...new Set(R.map((r) => r.fecha.slice(0, 7)))].sort();
     expect(fake.rows.map((r) => r[0])).toEqual(months);
   });
-  it('tendencia: se conserva la forma general (sube) con ruido, sin repetir valores', () => {
+  it('serie en el tiempo (contrato 2026-12-09): caminata suave que NO copia la forma real (ya no "sube" porque lo real sube)', () => {
     const real = new Map<string, number>();
     for (const r of R) real.set(r.fecha.slice(0, 7), (real.get(r.fecha.slice(0, 7)) ?? 0) + r.importe);
     const fake = allEls(doc).find((x) => x.label === 'Ventas por mes')!.data!.snapshot!.rows.map((r) => r[1] as number);
-    const half = (a: number[]) => [a.slice(0, a.length >> 1), a.slice(a.length >> 1)].map((x) => x.reduce((s, v) => s + v, 0) / x.length);
-    const [r1, r2] = half([...real.values()]);
-    const [f1, f2] = half(fake);
-    expect(r2).toBeGreaterThan(r1);
-    expect(f2).toBeGreaterThan(f1);
-    const ratio = [...real.values()].map((v, i) => fake[i] / v);
+    const rv = [...real.values()];
+    for (let i = 1; i < fake.length; i++) expect(Math.abs(fake[i] / fake[i - 1] - 1)).toBeLessThanOrEqual(0.15);
+    const ratio = rv.map((v, i) => fake[i] / v);
     expect(Math.max(...ratio) / Math.min(...ratio)).toBeGreaterThan(1.15); // no es un escalado exacto
+    const fsum = fake.reduce((a, b) => a + b, 0);
+    const rsum = rv.reduce((a, b) => a + b, 0);
+    expect(fsum / rsum).toBeGreaterThanOrEqual(0.6);
+    expect(fsum / rsum).toBeLessThanOrEqual(1.6);
   });
   it('categorías falsas estables: mismo .mmd ⇒ mismos falsos; mismo valor real ⇒ mismo falso en todo el documento', () => {
     const w2 = work();
