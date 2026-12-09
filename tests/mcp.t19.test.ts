@@ -394,6 +394,60 @@ describe('T19.3 Excel con varias hojas y filas de título; CSV con título', () 
 });
 
 // ------------------------------------------------------------------------------------------------
+describe('T19 avisos del Lead: etiquetas largas, rótulo de comparación, measures opcional', () => {
+  const dir = tmp();
+  const env = makeEnv({ cwd: dir, home: null });
+  let html = '';
+  const productos = [...new Set(fs.readFileSync(path.join(FIX, 'ventas.csv'), 'utf8').split(/\r?\n/).slice(1).filter(Boolean).map((l) => l.split(',')[2]))];
+  beforeAll(() => {
+    fs.mkdirSync(path.join(dir, 'datos'));
+    fs.copyFileSync(path.join(FIX, 'ventas.csv'), path.join(dir, 'datos', 'ventas.csv'));
+    const r = createDashboard(env, {
+      name: 'Etiquetas',
+      sources: [{ id: 'v', path: 'datos/ventas.csv' }],
+      pages: [
+        {
+          name: 'Uno',
+          elements: [
+            { type: 'kpi', title: 'Ventas', width: 3, data: { sourceId: 'v', calc: 'vs. mes anterior', measures: [{ field: 'importe', agg: 'sum' }], dimensions: [] } },
+            { type: 'chart-bar', title: 'Por producto', width: 6, props: { orientation: 'horizontal' }, data: { sourceId: 'v', measures: [{ field: 'importe', agg: 'sum' }], dimensions: ['producto'] } },
+            { type: 'chart-heatmap', title: 'Producto por canal', width: 6, data: { sourceId: 'v', measures: [{ field: 'importe', agg: 'sum' }], dimensions: ['producto', 'canal'] } },
+          ],
+        },
+      ],
+    });
+    html = fs.readFileSync(r.htmlPath!, 'utf8');
+  });
+
+  it('barras horizontales y mapa de calor: el nombre largo se ve completo si cabe (no "Escritorio Ajusta…")', () => {
+    expect(productos.some((p) => p.length >= 22)).toBe(true);
+    for (const p of productos) {
+      const esc = p.replace(/&/g, '&amp;');
+      // en cada gráfica el nombre aparece completo como texto de la etiqueta, o abreviado pero con el nombre completo de tooltip
+      const completo = html.split(`>${esc}<`).length - 1;
+      const conTip = html.split(`<g data-tip="${esc}">`).length - 1;
+      expect(completo + conTip, p).toBeGreaterThanOrEqual(2);
+    }
+    expect(html).not.toContain('Escritorio Ajusta…');
+  });
+
+  it('KPI con "vs. mes anterior": junto a la variación va el rótulo corto "jun vs. may"', () => {
+    const months = [...new Set(ventasRows().map((v) => v.ym))].sort();
+    const nm = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const cur = nm[Number(months[months.length - 1].slice(5, 7)) - 1];
+    const prev = nm[Number(months[months.length - 2].slice(5, 7)) - 1];
+    expect(html).toContain(`${cur} vs. ${prev}`);
+    expect(html).not.toContain('vs. mes anterior<');
+  });
+
+  it('un filtro sin "measures" es válido en el esquema (cliente MCP real)', async () => {
+    // lo cubre mcp/e2e/demo.mjs ("filtro sin measures"); aquí se comprueba que el motor lo acepta
+    const r = createDashboard(env, { name: 'Filtro', sources: [{ id: 'v', path: 'datos/ventas.csv' }], pages: [{ name: 'Uno', elements: [{ type: 'filter-dropdown', title: 'Región', data: { sourceId: 'v', measures: [], dimensions: ['región'] } }] }] });
+    expect(fs.existsSync(r.mmdPath)).toBe(true);
+  });
+});
+
+// ------------------------------------------------------------------------------------------------
 describe('T19.4 errores: cada uno dice qué hacer', () => {
   const dir = tmp();
   const env = makeEnv({ cwd: dir, home: null });

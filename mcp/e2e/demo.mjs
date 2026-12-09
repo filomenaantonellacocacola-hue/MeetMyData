@@ -189,6 +189,11 @@ ok('rebuild_dashboard: stale → dato falso nuevo (promedio), sin stale, y refre
 ok('el HTML refleja el promedio real (273935.06 / 60 = 4565.58)', fs.readFileSync(rs.htmlPath, 'utf8').includes('$4,565.58'));
 const bad1 = await client.callTool({ name: 'profile_data', arguments: { path: 'no existe/datos año.xlsx' } });
 ok('error de archivo inexistente dice qué hacer', bad1.isError === true && /Revisa la ruta/.test(bad1.content[0].text), bad1.content[0].text.slice(0, 120));
+// avisos del Lead: "measures" opcional en filtros (create_dashboard y set_element_data)
+const cf = await call('create_dashboard', { name: 'Con filtro', sources: [{ id: 'v', path: 'datos/ventas.csv' }], pages: [{ name: 'Uno', elements: [{ type: 'filter-dropdown', title: 'Región', data: { sourceId: 'v', dimensions: ['región'] } }, { type: 'kpi', title: 'Ventas', data: { sourceId: 'v', measures: [{ field: 'importe', agg: 'sum' }] } }] }] });
+ok('create_dashboard acepta un filtro sin "measures"', fs.existsSync(cf.mmdPath), cf.mmdPath);
+const sf = await call('set_element_data', { mmdPath: cf.mmdPath, elementId: JSON.parse(fs.readFileSync(cf.mmdPath, 'utf8')).pages[0].elements[0].id, data: { sourceId: 'v', dimensions: ['canal'] } });
+ok('set_element_data acepta un filtro sin "measures" y devuelve los valores distintos', sf.realData.rows.length >= 2, `${sf.realData.rows.length} valores`);
 
 await client.close();
 const bad = steps.filter((s) => !s[1]);

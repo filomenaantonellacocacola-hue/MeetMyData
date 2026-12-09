@@ -6,6 +6,21 @@ import { labelSize, type Cx } from './cx';
 import { attr, clip, compact, esc, f2, fmtCell, niceTicks, r2, textW, tx } from './fmt';
 import type { ColFmt, ElModel } from './model';
 
+/** Recorta un texto para que quepa en `avail` px (con …), probando el ancho real y no un número de letras. */
+function fitText(s: string, avail: number, size: number): string {
+  if (textW(s, size) <= avail) return s;
+  let n = [...s].length - 1;
+  while (n > 1 && textW(clip(s, n), size) > avail) n--;
+  return clip(s, Math.max(2, n));
+}
+
+/** Etiqueta de categoría que se abrevia solo si no cabe; si se abrevia lleva el nombre completo como tooltip. */
+function labelTxt(x: number, y: number, full: string, avail: number, size: number, color: string, anchor: 'start' | 'middle' | 'end'): string {
+  const shown = fitText(full, avail, size);
+  const t = txt(x, y, shown, size, color, anchor);
+  return shown === full ? t : `<g data-tip="${attr(full)}">${t}</g>`;
+}
+
 // ---------------------------------------------------------------- datos → series
 
 export interface Series {
@@ -239,7 +254,7 @@ export function cartesian(cx: Cx, kind: 'bar' | 'stacked' | 'line' | 'area'): st
   const top = (legend ? legend.h + 4 : 6) + 4;
 
   // etiquetas de categoría
-  const catW = horizontal ? Math.min(w * 0.34, Math.max(...pv.catShort.map((s) => textW(clip(s, 18), ls))) + 10) : 0;
+  const catW = horizontal ? Math.min(w * 0.4, Math.max(...pv.catShort.map((s) => textW(clip(s, 48), ls))) + 10) : 0;
   const x0 = horizontal ? catW : yLabW;
   const x1 = w - 8 - (dual ? yLabW2 - 2 : 0);
   const y0 = top;
@@ -270,9 +285,8 @@ export function cartesian(cx: Cx, kind: 'bar' | 'stacked' | 'line' | 'area'): st
 
   // etiquetas de categoría (se aclaran si no caben)
   if (horizontal) {
-    const maxCh = Math.max(4, Math.floor((catW - 8) / (ls * 0.55)));
     const every = Math.max(1, Math.ceil((ls + 4) / band));
-    for (let i = 0; i < n; i += every) out += txt(x0 - 6, catPos(i) + ls * 0.35, clip(pv.catShort[i], maxCh), ls, c.muted, 'end');
+    for (let i = 0; i < n; i += every) out += labelTxt(x0 - 6, catPos(i) + ls * 0.35, pv.catShort[i], catW - 8, ls, c.muted, 'end');
   } else {
     const maxCh = Math.floor((band - 6) / (ls * 0.55));
     if (maxCh >= 5) {
@@ -665,7 +679,7 @@ export function heatmap(cx: Cx): string {
   const vals = [...cells.values()];
   const lo = Math.min(...vals);
   const hi = Math.max(...vals);
-  const labW = Math.min(w * 0.28, Math.max(...rows.map((k) => textW(clip(rowLab.get(k) ?? '', 14), ls))) + 10);
+  const labW = Math.min(w * 0.4, Math.max(...rows.map((k) => textW(clip(rowLab.get(k) ?? '', 48), ls))) + 10);
   const headH = nd >= 2 ? ls + 8 : 0;
   const x0 = labW;
   const y0 = headH;
@@ -674,9 +688,9 @@ export function heatmap(cx: Cx): string {
   const vf = fm[nd];
   let out = svgOpen(w, h, el.label, ` font-family="var(--font-body)"`);
   const every = Math.max(1, Math.ceil((textW('MMM 00', ls) + 4) / cw));
-  if (nd >= 2) cols.forEach((k, j) => { if (j % every === 0) out += txt(x0 + j * cw + cw / 2, ls + 2, clip(colLab.get(k) ?? '', 8), ls, c.muted, 'middle'); });
+  if (nd >= 2) cols.forEach((k, j) => { if (j % every === 0) out += labelTxt(x0 + j * cw + cw / 2, ls + 2, colLab.get(k) ?? '', cw * every - 4, ls, c.muted, 'middle'); });
   rows.forEach((rk, i) => {
-    out += txt(x0 - 6, y0 + i * chh + chh / 2 + ls * 0.35, clip(rowLab.get(rk) ?? '', 14), ls, c.muted, 'end');
+    out += labelTxt(x0 - 6, y0 + i * chh + chh / 2 + ls * 0.35, rowLab.get(rk) ?? '', labW - 8, ls, c.muted, 'end');
     cols.forEach((ck, j) => {
       const v = cells.get(rk + '\u0001' + ck);
       if (v === undefined) return;

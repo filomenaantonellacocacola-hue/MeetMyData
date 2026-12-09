@@ -28,13 +28,16 @@ export function compareGrain(calc: string | undefined): TimeGrain | null {
   return 'month';
 }
 
-const GRAIN_LABEL: Record<TimeGrain, [string, string]> = {
-  day: ['día anterior', 'previous day'],
-  week: ['semana anterior', 'previous week'],
-  month: ['mes anterior', 'previous month'],
-  quarter: ['trimestre anterior', 'previous quarter'],
-  year: ['año anterior', 'previous year'],
-};
+/** Rótulo corto de qué se compara: "jun vs. may" (para que no se lea como variación del total). */
+function compareLabel(cur: string, prev: string, g: TimeGrain, lang: Lang): string {
+  if (g === 'day' || g === 'year') return `${cur} vs. ${prev}`;
+  const sameYear = cur.slice(0, 4) === prev.slice(0, 4);
+  const short = (v: string): string => {
+    const t = periodLabel(v, g, lang, true);
+    return sameYear ? t.replace(/\s\d{2}$/, '') : t;
+  };
+  return `${short(cur)} vs. ${short(prev)}`;
+}
 
 function periodName(v: string, g: TimeGrain, lang: Lang): string {
   return g === 'day' || g === 'year' ? v : periodLabel(v, g, lang);
@@ -79,7 +82,7 @@ export function computeEl(el: ElModel, table: Table, extra: FilterSpec[], lang: 
           el.delta = {
             text: txt,
             dir,
-            label: `vs. ${GRAIN_LABEL[b.compare][lang === 'en' ? 1 : 0]}`,
+            label: compareLabel(String(kc), String(kp), b.compare, lang),
             tip: `${periodName(String(kc), b.compare, lang)}: ${show(cur)} · ${periodName(String(kp), b.compare, lang)}: ${show(prev)}`,
           };
         }

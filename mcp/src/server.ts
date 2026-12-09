@@ -39,7 +39,7 @@ const sortSpec = z.object({ by: z.string(), dir: z.enum(['asc', 'desc']).optiona
 const timeGrain = z.enum(['day', 'week', 'month', 'quarter', 'year']);
 const dataSpec = z.object({
   sourceId: z.string().describe('Id de una fuente declarada en "sources".'),
-  measures: z.array(measure),
+  measures: z.array(measure).default([]).describe('Qué se mide. Puede omitirse (o ir vacía) en filtros, búsquedas y elementos que solo agrupan por dimensiones.'),
   dimensions: z.array(z.string()).optional().describe('Columnas por las que se agrupa (eje X, categorías, filas de la tabla).'),
   timeGrain: timeGrain.optional(),
   calc: z.string().optional().describe('Cálculo en texto para quien construye el HTML, p. ej. "vs. año anterior". Sin valores reales.'),
@@ -158,7 +158,7 @@ export function buildServer(env: Env = makeEnv()): McpServer {
       inputSchema: {
         path: z.string(),
         sheet: z.string().optional(),
-        measures: z.array(measure),
+        measures: z.array(measure).default([]).describe('Qué se mide. Puede omitirse si solo quieres agrupar por dimensiones (p. ej. valores distintos).'),
         dimensions: z.array(z.string()).optional(),
         timeGrain: timeGrain.optional().describe('Agrupa las dimensiones de fecha: day, week, month, quarter, year.'),
         filters: z.array(filter).optional(),
