@@ -13,8 +13,8 @@ import { fitTextHeight, toast } from '../actions';
 import { iconFor } from '../icons';
 import { reshapeFreehand, scaleFreehand, type ReshapeMode } from '../pencil';
 import { CheckField, ColorField, IconButton, NumberField, Row, Section, SelectField, TextField, doneEdit, liveEdit } from './fields';
-import { linksAllPages } from '../pageLinks';
-import { PagesSection } from './PageFields';
+import { isPageMenu, linksAllPages } from '../pageLinks';
+import { PagesLinkToggle, PagesSection } from './PageFields';
 
 const KNOWN_PROPS = new Set([
   'title', 'value', 'unit', 'delta', 'deltaDirection', 'series', 'points', 'rows', 'columns', 'items',
@@ -144,6 +144,7 @@ export function ElementPanel({ el }: { el: DashElement }) {
 
       {el.kind === 'component' && Object.keys(el.props).length > 0 && (
         <Section title={t('editor.insp.props')}>
+          {isPageMenu(el) && <PagesLinkToggle el={el} />}
           {Object.entries(el.props).map(([key, val]) => {
             const label = KNOWN_PROPS.has(key) ? t(`editor.prop.${key}`) : key;
             if (key === 'items' && linkedItems)
@@ -197,6 +198,8 @@ export function ElementPanel({ el }: { el: DashElement }) {
           <div className="f-hint">{t('editor.pencil.help')}</div>
         </Section>
       )}
+
+      <PagesSection els={[el]} />
 
       {(hasFill || hasStroke || hasTextColor || hasAccent) && (
         <Section title={t('editor.insp.colors')}>
@@ -265,8 +268,6 @@ export function ElementPanel({ el }: { el: DashElement }) {
           )}
         </div>
       </Section>
-
-      <PagesSection els={[el]} />
 
       <Section title={t('editor.insp.order')}>
         <div className="f-btnrow">

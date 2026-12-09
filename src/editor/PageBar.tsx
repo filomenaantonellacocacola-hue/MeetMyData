@@ -219,6 +219,19 @@ export function PageBar() {
     listRef.current?.querySelector<HTMLElement>('.page-tab.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }, [activeId, pages.length]);
 
+  // La barra no muestra scrollbar: la rueda del ratón la desplaza en horizontal.
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaX || e.deltaY;
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
+
   const startDrag = (e: React.MouseEvent, id: string, from: number) => {
     if (e.button !== 0 || pages.length < 2) return;
     const x0 = e.clientX;
