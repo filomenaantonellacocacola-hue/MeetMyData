@@ -5,6 +5,9 @@ import { useDocStore, type Tool, selectElements } from '../store/doc';
 import { expandToGroups } from './geometry';
 import { handlePasteEvent, mergeSelection, pasteAny, pickAndInsertImage, startEditing } from './actions';
 import { useViewStore } from './view';
+import { useUiStore } from '../store/ui';
+import { pageShortcutFor, panelShortcutFor } from './keys';
+import { neighborPageId } from './pages';
 
 /** Letra de la tecla, tolerante a otras distribuciones de teclado. */
 function letterOf(e: KeyboardEvent): string {
@@ -48,6 +51,23 @@ export function handleKeyDown(e: KeyboardEvent): void {
   const doc = useDocStore.getState();
   const ctrl = e.ctrlKey || e.metaKey;
   const k = letterOf(e);
+
+  // Paneles (Ctrl+B / Ctrl+Alt+B) y páginas (Ctrl+RePág / Ctrl+AvPág; Alt+ en el navegador).
+  const panel = panelShortcutFor(e);
+  if (panel) {
+    e.preventDefault();
+    const ui = useUiStore.getState();
+    if (panel === 'left') ui.toggleLeft();
+    else ui.toggleRight();
+    return;
+  }
+  const pageDir = pageShortcutFor(e);
+  if (pageDir) {
+    e.preventDefault();
+    const target = neighborPageId(doc.doc.pages, doc.activePageId, pageDir);
+    if (target) doc.setActivePage(target);
+    return;
+  }
 
   if (ctrl) {
     if (e.altKey) return;

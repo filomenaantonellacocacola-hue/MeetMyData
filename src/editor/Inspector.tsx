@@ -13,6 +13,7 @@ import { mergeBlockReason } from './merge';
 import { ElementPanel } from './inspector/ElementPanel';
 import { IconButton, Section } from './inspector/fields';
 import { Layers } from './inspector/Layers';
+import { PagesSection } from './inspector/PageFields';
 import './editor.css';
 
 const ALIGN: { mode: AlignMode; icon: typeof AlignEndHorizontal }[] = [
@@ -56,6 +57,7 @@ function MultiPanel({ ids }: { ids: string[] }) {
         </div>
         {ids.length < 3 && <div className="f-hint">{t('editor.dist.need3')}</div>}
       </Section>
+      <PagesSection els={elements.filter((e) => ids.includes(e.id))} />
       <Section title={t('editor.multi.actions')}>
         <div className="f-btnrow wide">
           <button className="f-btn" onClick={() => store.groupElements(ids)}>

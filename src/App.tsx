@@ -4,6 +4,8 @@ import { Toolbar } from './editor/Toolbar';
 import { ComponentLibrary } from './editor/ComponentLibrary';
 import { Inspector } from './editor/Inspector';
 import { DocumentPanel } from './editor/DocumentPanel';
+import { PageBar } from './editor/PageBar';
+import { PanelEdge, PanelHideButton } from './editor/PanelToggle';
 import { StyleGallery } from './styles/StyleGallery';
 import { TopBar } from './ui/TopBar';
 import { useUiStore, type RightTab } from './store/ui';
@@ -35,29 +37,39 @@ export default function App() {
   const tab = useUiStore((s) => s.rightTab);
   const setTab = useUiStore((s) => s.setRightTab);
   const toast = useUiStore((s) => s.toast);
+  const leftHidden = useUiStore((s) => s.leftHidden);
+  const rightHidden = useUiStore((s) => s.rightHidden);
   return (
     <div className="app">
       <TopBar />
       <div className="workspace">
         <Toolbar />
-        <ComponentLibrary />
-        <main className="canvas-area">
-          <CanvasStage />
-        </main>
-        <aside className="right-panel">
-          <div className="tabs">
-            {TABS.map((k) => (
-              <button key={k} className={k === tab ? 'tab active' : 'tab'} onClick={() => setTab(k)}>
-                {t(`tab.${k}`)}
-              </button>
-            ))}
-          </div>
-          <div className="right-panel-body">
-            {tab === 'element' && <Inspector />}
-            {tab === 'styles' && <StyleGallery />}
-            {tab === 'document' && <DocumentPanel />}
-          </div>
-        </aside>
+        {!leftHidden && <ComponentLibrary />}
+        <div className="canvas-column">
+          <main className="canvas-area">
+            <CanvasStage />
+            {leftHidden && <PanelEdge side="left" />}
+            {rightHidden && <PanelEdge side="right" />}
+          </main>
+          <PageBar />
+        </div>
+        {!rightHidden && (
+          <aside className="right-panel">
+            <div className="tabs">
+              {TABS.map((k) => (
+                <button key={k} className={k === tab ? 'tab active' : 'tab'} onClick={() => setTab(k)}>
+                  {t(`tab.${k}`)}
+                </button>
+              ))}
+              <PanelHideButton side="right" />
+            </div>
+            <div className="right-panel-body">
+              {tab === 'element' && <Inspector />}
+              {tab === 'styles' && <StyleGallery />}
+              {tab === 'document' && <DocumentPanel />}
+            </div>
+          </aside>
+        )}
       </div>
       {toast && <div className="toast">{toast}</div>}
     </div>
