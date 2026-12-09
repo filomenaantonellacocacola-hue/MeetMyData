@@ -7,7 +7,8 @@ import { asciiMap } from './ascii';
 import { boxOf, canvasOverflow, clipToCanvas, containment, gridColumns, pct, readingRows, visibleElements } from './layout';
 import { safeFileName, slugify, uniqueName } from './slug';
 import { styleSectionMarkdown } from './styleGuide';
-import { dataLine, hasDataSources, sampleLines, sourcesSection } from './planData';
+import { componentStyleLines } from './planStyle';
+import { contentOverrides, dataLine, hasDataSources, sampleLines, sourcesSection, type ContentOverrides } from './planData';
 import { hasMix, mixSummary, resolveTokens } from '../styles/catalog';
 
 export interface PlanOptions {
@@ -178,7 +179,7 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
     return res;
   };
   /** Cómo se navega entre páginas: pestañas, menú lateral y/o enlaces al hacer clic (con los ids de los elementos). */
-  const navSummary = (): string => {
+  const navLists = () => {
     const tabs: string[] = [];
     const side: string[] = [];
     const links: string[] = [];
@@ -188,6 +189,21 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
       }
       if (e.linkPageId && pageById.has(e.linkPageId)) links.push(`${refOf.get(e.id)} → ${t('export.md.page.short', { n: pageById.get(e.linkPageId)!.n })}`);
     }
+    return { tabs, side, links };
+  };
+  /** Solo la navegación que EXISTE en el plano: «pestañas», «menú lateral», «enlaces al hacer clic» (o un selector sencillo). */
+  const navKindsText = (): string => {
+    const { tabs, side, links } = navLists();
+    const kinds = [tabs.length ? t('export.md.nav.tabs') : '', side.length ? t('export.md.nav.sidebar') : '', links.length ? t('export.md.nav.links') : ''].filter(Boolean);
+    if (kinds.length === 0) return t('export.md.nav.selector');
+    return kinds.length === 1 ? kinds[0] : `${kinds.slice(0, -1).join(', ')} ${t('export.md.data.and')} ${kinds[kinds.length - 1]}`;
+  };
+  const hasMenus = (): boolean => {
+    const { tabs, side } = navLists();
+    return tabs.length + side.length > 0;
+  };
+  const navSummary = (): string => {
+    const { tabs, side, links } = navLists();
     const bits: string[] = [];
     if (tabs.length) bits.push(`${t('export.md.nav.tabs')}: ${tabs.join(', ')}`);
     if (side.length) bits.push(`${t('export.md.nav.sidebar')}: ${side.join(', ')}`);
@@ -216,7 +232,8 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
   out.push(`- ${t('export.md.s0.b5')}`);
   out.push(`- ${t('export.md.s0.b6')}`);
   out.push(`- ${t('export.md.s0.b7')}`);
-  if (multi) out.push(`- ${t('export.md.s0.b8', { n: doc.pages.length })}`);
+  if (multi) out.push(`- ${t('export.md.s0.b8', { n: doc.pages.length, nav: navKindsText() })}`);
+  if (multi && hasMenus()) out.push(`- ${t('export.md.s0.b8a')}`);
   if (withData) out.push(`- ${t('export.md.s0.b9')}`);
   out.push('');
 
@@ -245,6 +262,14 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
 
   // ---- 2. estilo visual ----
   out.push(styleSectionMarkdown(tokens, lang));
+  {
+    const cs = componentStyleLines(tokens, lang, {
+      tabs: ordered.some((e) => e.kind === 'component' && e.componentType === 'tabs'),
+      sidebar: ordered.some((e) => e.kind === 'component' && e.componentType === 'sidebar'),
+      header: ordered.some((e) => e.kind === 'component' && e.componentType === 'header'),
+    });
+    if (cs.length) out.push('', ...cs);
+  }
   out.push('');
 
   // ---- mapa del layout (de una página) ----
@@ -317,7 +342,7 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
       }
     }
     if (e.kind === 'component') {
-      const content = componentContent(e, t, yes, no);
+      const content = componentContent(e, t, yes, no, contentOverrides(e, doc, lang, t));
       if (content) out.push(`- ${t('export.md.f.content')}: ${content}`);
       const dl = dataLine(e, doc, t);
       if (dl) {
@@ -419,7 +444,7 @@ export function planMarkdown(doc: MMDDocument, givenTokens: StyleTokens, opts: P
       out.push(`- [ ] ${refOf.get(e.id)}: ${flat.length > 80 ? flat.slice(0, 80) : flat}`);
     }
   }
-  if (multi) out.push(`- [ ] ${t('export.md.s5.pages', { n: doc.pages.length })}`);
+  if (multi) out.push(`- [ ] ${t('export.md.s5.pages', { n: doc.pages.length, nav: navKindsText() })}`);
   if (withData) out.push(`- [ ] ${t('export.md.s5.connect')}`);
   out.push(`- [ ] ${t('export.md.s5.data')}`);
   out.push(`- [ ] ${t('export.md.s5.responsive')}`);
@@ -449,8 +474,9 @@ function ownStyle(e: DashElement, t: (k: string, v?: Record<string, string | num
   return parts.join(', ');
 }
 
-function componentContent(e: ComponentElement, t: (k: string, v?: Record<string, string | number>) => string, yes: string, no: string): string {
-  const props = e.props ?? {};
+function componentContent(e: ComponentElement, t: (k: string, v?: Record<string, string | number>) => string, yes: string, no: string, over: ContentOverrides | null = null): string {
+  const props = { ...(e.props ?? {}) };
+  for (const k of over?.seed ?? []) if (!(k in props)) props[k] = '';
   const keys = Object.keys(props);
   const parts: string[] = [];
   const done = new Set<string>();
@@ -460,6 +486,12 @@ function componentContent(e: ComponentElement, t: (k: string, v?: Record<string,
     if (!(k in props) || done.has(k)) continue;
     const v = props[k];
     done.add(k);
+    if (over?.drop.has(k)) continue;
+    const rep = over?.replace.get(k);
+    if (rep !== undefined) {
+      parts.push(rep);
+      continue;
+    }
     if (k === 'delta') {
       const dir = props.deltaDirection;
       done.add('deltaDirection');
@@ -512,7 +544,7 @@ function componentContent(e: ComponentElement, t: (k: string, v?: Record<string,
     else if (typeof v === 'number') parts.push(`${t(`export.md.p.${k}`)} ${v}`);
     else parts.push(`${t(`export.md.p.${k}`)} ${q(v)}`);
   }
-  for (const k of keys.filter((x) => !done.has(x)).sort()) {
+  for (const k of keys.filter((x) => !done.has(x) && !over?.drop.has(x)).sort()) {
     const v = props[k];
     if (typeof v === 'boolean') parts.push(`${k}: ${v ? yes : no}`);
     else if (typeof v === 'number') parts.push(`${k} ${v}`);
