@@ -20,7 +20,7 @@ interface Row { fecha: string; region: string; producto: string; canal: string; 
 const R: Row[] = fs
   .readFileSync(path.join(FIX, 'ventas.csv'), 'utf8')
   .replace(/^\uFEFF/, '')
-  .split(/\r\n/)
+  .split(/\r?\n/)
   .filter(Boolean)
   .slice(1)
   .map((l) => {

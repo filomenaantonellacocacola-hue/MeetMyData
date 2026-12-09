@@ -20,7 +20,7 @@ interface Raw {
 }
 function rawRows(): Raw[] {
   const text = fs.readFileSync(csvPath, 'utf8').replace(/^\uFEFF/, '');
-  const lines = text.split(/\r\n/).filter(Boolean).slice(1);
+  const lines = text.split(/\r?\n/).filter(Boolean).slice(1);
   return lines.map((l) => {
     const m = /^([^,]*),([^,]*),([^,]*),([^,]*),(\d+),"\$([\d,.]+)",(\d+)%,(.*)$/.exec(l)!;
     const [d, mo, y] = m[1].split('/');
