@@ -126,13 +126,15 @@ export function TabsBar({ ctx }: { ctx: Ctx }) {
   const mono = /mono/i.test(ctx.fam.body);
   const pill = ctx.t.shape.radius >= 12;
   const gap = pill ? 4 : 16;
-  const padX = pill ? 12 : 2;
+  const padX = pill ? 12 : 4;
   const nodes: ReactNode[] = [];
   const upper = ctx.t.typography.uppercaseLabels;
   let x = ctx.pad;
   const ph = clamp(h - 12, 18, 34);
   items.forEach((it, i) => {
-    const tw = textW(upper ? it.toUpperCase() : it, size, mono) * (upper ? 1.22 : 1.08) + (upper ? it.length * ctx.t.typography.letterSpacing * 0.6 : 0);
+    const isActive = i === activeOf(ctx, items.length);
+    // la opción activa va en negritas: ocupa más que las demás (si no, «Resumen» se cortaba como «Resum…»)
+    const tw = textW(upper ? it.toUpperCase() : it, size, mono) * ((upper ? 1.22 : 1.08) + (isActive ? 0.1 : 0)) + (upper ? it.length * ctx.t.typography.letterSpacing * 0.6 : 0);
     const iw = tw + padX * 2;
     if (x + Math.min(iw, 40) > w - ctx.pad) return;
     const room = Math.min(iw, w - ctx.pad - x);
