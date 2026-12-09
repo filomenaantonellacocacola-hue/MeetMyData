@@ -8,7 +8,8 @@ export type DiscardChoice = 'save' | 'discard' | 'cancel';
 type DialogState =
   | null
   | { kind: 'discard'; name: string; resolve: (c: DiscardChoice) => void }
-  | { kind: 'error'; title: string; message: string; resolve: () => void };
+  | { kind: 'error'; title: string; message: string; resolve: () => void }
+  | { kind: 'confirm'; title: string; message: string; confirmLabel: string; cancelLabel: string; danger: boolean; resolve: (ok: boolean) => void };
 
 interface DialogStore {
   dialog: DialogState;
@@ -32,6 +33,11 @@ export function showErrorDialog(title: string, message: string): Promise<void> {
   return new Promise((resolve) => useDialogStore.getState().open({ kind: 'error', title, message, resolve }));
 }
 
+/** Pregunta sí/no con textos propios en los botones (Escape o clic fuera = no). */
+export function askConfirm(opts: { title: string; message: string; confirmLabel: string; cancelLabel: string; danger?: boolean }): Promise<boolean> {
+  return new Promise((resolve) => useDialogStore.getState().open({ kind: 'confirm', ...opts, danger: !!opts.danger, resolve }));
+}
+
 export function DialogHost() {
   const t = useT();
   const dialog = useDialogStore((s) => s.dialog);
@@ -42,6 +48,7 @@ export function DialogHost() {
     if (!dialog) return;
     close();
     if (dialog.kind === 'discard') dialog.resolve(choice);
+    else if (dialog.kind === 'confirm') dialog.resolve(choice === 'save');
     else dialog.resolve();
   };
 
@@ -71,6 +78,15 @@ export function DialogHost() {
               <button ref={firstBtn} className="mmd-btn primary" onClick={() => finish('save')}>{t('file.discard.save')}</button>
               <button className="mmd-btn danger" onClick={() => finish('discard')}>{t('file.discard.discard')}</button>
               <button className="mmd-btn" onClick={() => finish('cancel')}>{t('file.discard.cancel')}</button>
+            </div>
+          </>
+        ) : dialog.kind === 'confirm' ? (
+          <>
+            <h2 id="mmd-modal-title">{dialog.title}</h2>
+            <p>{dialog.message}</p>
+            <div className="mmd-modal-actions">
+              <button ref={firstBtn} className={dialog.danger ? 'mmd-btn danger' : 'mmd-btn primary'} onClick={() => finish('save')}>{dialog.confirmLabel}</button>
+              <button className="mmd-btn" onClick={() => finish('cancel')}>{dialog.cancelLabel}</button>
             </div>
           </>
         ) : (

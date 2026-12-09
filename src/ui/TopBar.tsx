@@ -1,12 +1,12 @@
 // Barra superior: logo, menús Archivo y Exportar, nombre editable, indicador de cambios e idioma.
 import { isElectron } from '../lib/bridge';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown, FileDown, FilePlus2, FolderOpen, FolderKanban, Image as ImageIcon, Palette, Save, SaveAll } from 'lucide-react';
+import { ChevronDown, FileDown, FilePlus2, FolderOpen, FolderKanban, Image as ImageIcon, LayoutGrid, Palette, Save, SaveAll } from 'lucide-react';
 import { useUiStore } from '../store/ui';
 import { useDocStore } from '../store/doc';
 import { useT } from '../i18n';
 import { DialogHost } from './dialogs';
-import { exportPlan, exportPng, exportStyleGuide } from './fileActions';
+import { exportPlan, exportPng, exportStyleCatalog, exportStyleGuide } from './fileActions';
 import { openProjectFile, saveActiveAs } from '../editor/projectFiles';
 import { useFileShortcuts } from './shortcuts';
 import { useWorkspace } from '../store/workspace';
@@ -143,6 +143,7 @@ export function TopBar() {
     { label: t('export.png2'), icon: <ImageIcon size={16} />, run: () => void exportPng(2) },
     'sep',
     { label: t('export.guide'), icon: <Palette size={16} />, run: () => void exportStyleGuide() },
+    { label: t('export.catalog'), hint: t('export.catalogHint'), icon: <LayoutGrid size={16} />, run: () => void exportStyleCatalog() },
   ];
 
   return (

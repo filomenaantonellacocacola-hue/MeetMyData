@@ -2,12 +2,12 @@
 // tarjetas, Gráficas, Espaciado) y la franja de estado "Combinado". DUEÑO: Mez.
 // La vista previa al pasar el mouse por una opción usa useUiStore.previewStyleId con el id de la combinación
 // (getStyle entiende ids como "base+palette:otro"), así no hace falta un campo nuevo en el estado.
-import { memo, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { ChevronDown, ChevronRight, Download, Blend, TriangleAlert, RotateCcw, Check } from 'lucide-react';
 import { useDocStore } from '../store/doc';
 import { useUiStore } from '../store/ui';
 import { useT } from '../i18n';
-import { hasMix, listStyles, MIX_PARTS, mixParts, resolveTokens, getStyle, selectionId, withMixPart } from './catalog';
+import { hasMix, isCatalogStyle, listAllStyles, MIX_PARTS, mixParts, registryVersion, resolveTokens, getStyle, selectionId, subscribeRegistry, withMixPart } from './catalog';
 import { readabilityIssues } from './contrast';
 import { fontStack } from './fontStack';
 import { exportStyleGuide } from '../ui/fileActions';
@@ -104,7 +104,9 @@ function MixRow({ part, open, onToggle }: RowProps) {
   const setPreview = useUiStore((s) => s.setPreviewStyle);
   const sel = useDocStore((s) => s.doc.style);
   const setStyle = useDocStore((s) => s.setStyle);
-  const all = useMemo(() => listStyles(), []);
+  const ver = useSyncExternalStore(subscribeRegistry, registryVersion, registryVersion);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const all = useMemo(() => listAllStyles(), [ver]);
   const base = all.find((s) => s.id === sel.baseStyleId) ?? all[0];
   const current = mixParts(sel).find((x) => x.part === part)?.style ?? null;
   const shown = current ?? base;
@@ -163,6 +165,7 @@ function MixRow({ part, open, onToggle }: RowProps) {
               >
                 <PartSample part={part} st={s} />
                 <span className="mix-opt-name">{isBase ? `${t('styles.mix.sameAsBase')} · ${s.name[lang]}` : s.name[lang]}</span>
+                {!isCatalogStyle(s.id) && <span className="mix-own">{t('styles.mine.badge')}</span>}
                 {selected && <Check size={14} className="mix-opt-check" />}
               </button>
             );
