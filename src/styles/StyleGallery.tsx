@@ -15,6 +15,7 @@ import { rngFor } from '../render/seed';
 import { exportStyleFile, exportStyleGuide, importStyleFiles, importStyleFromDialog } from '../ui/fileActions';
 import { askConfirm } from '../ui/dialogs';
 import { describeIssue } from '../export/styleFile';
+import { plainSummary } from './importSummary';
 import { addEmbeddedToUserStyles, removeUserStyle, useUserStyles } from './userStyles';
 import type { StyleFamily, StylePart, StyleTokens, StyleUse } from '../types/style';
 
@@ -293,15 +294,25 @@ function ImportReports() {
               <X size={13} />
             </button>
           </div>
-          <ul>
-            {r.failure && <li>{r.failure}</li>}
-            {r.errors.map((e, i) => (
-              <li key={`e${i}`}>{describeIssue(e, lang)}</li>
-            ))}
-            {r.warnings.map((w, i) => (
-              <li key={`w${i}`}>{describeIssue(w, lang)}</li>
-            ))}
-          </ul>
+          {r.ok && <p className="sg-report-plain">{plainSummary(r.warnings, lang)}</p>}
+          {(r.failure || r.errors.length > 0) && (
+            <ul>
+              {r.failure && <li>{r.failure}</li>}
+              {r.errors.map((e, i) => (
+                <li key={`e${i}`}>{describeIssue(e, lang)}</li>
+              ))}
+            </ul>
+          )}
+          {r.warnings.length > 0 && (
+            <details className="sg-report-detail">
+              <summary>{t('styles.report.detail.show')}</summary>
+              <ul>
+                {r.warnings.map((w, i) => (
+                  <li key={`w${i}`}>{describeIssue(w, lang)}</li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       ))}
     </div>
