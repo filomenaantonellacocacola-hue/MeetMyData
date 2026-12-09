@@ -99,7 +99,7 @@ export function sampleLines(e: ComponentElement, doc: MMDDocument, lang: Lang, t
     return out;
   }
   out.push('');
-  out.push(`  | ${cols.map(cell).join(' | ')} |`);
+  out.push(`  | ${cols.map((c) => cell(c === '*' ? (lang === 'en' ? 'Rows' : 'Filas') : c)).join(' | ')} |`);
   out.push(`  |${cols.map((_, i) => (i < view.nDim ? '---' : '---:')).join('|')}|`);
   const shown = view.rows.slice(0, maxRows);
   for (const r of shown) out.push(`  | ${r.map((v, i) => cell(view.fmt(i, v))).join(' | ')} |`);

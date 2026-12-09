@@ -28,7 +28,7 @@ export function NoData({ ctx, box }: { ctx: Ctx; box: Box }) {
 const lgW = (ctx: Ctx, names: string[]) => Math.max(...names.map((n) => n.length), 1) * labelSize(ctx) * 0.58 + 30;
 
 /** Marcas del eje Y (rejilla + etiquetas compactas con el formato de la medida). */
-function YGrid({ ctx, plot, scale, label, left }: { ctx: Ctx; plot: Box; scale: Scale; label: (v: number) => string; left: number }) {
+function YGrid({ ctx, plot, scale, label, left, liftFirst = false }: { ctx: Ctx; plot: Box; scale: Scale; label: (v: number) => string; left: number; liftFirst?: boolean }) {
   const mode = ctx.props.showGrid === false ? 'none' : ctx.t.charts.gridLines;
   const size = labelSize(ctx);
   const nodes: ReactNode[] = [];
@@ -38,7 +38,7 @@ function YGrid({ ctx, plot, scale, label, left }: { ctx: Ctx; plot: Box; scale: 
     if (i % every !== 0 && i !== scale.ticks.length - 1) return;
     const y = plot.y + plot.h * (1 - (t - scale.min) / span);
     if (mode !== 'none') nodes.push(<HLine key={`h${i}`} x1={plot.x} x2={plot.x + plot.w} y={y} color={ctx.c.grid} w={1} dash={t !== 0 && ctx.t.family === 'terminal' ? [2, 3] : undefined} />);
-    if (plot.h >= size * 2 + 6 && left > 8) nodes.push(<Txt key={`l${i}`} x={plot.x - left} y={y - size / 2 - 1} w={left - 5} text={label(t)} size={size} color={ctx.c.muted} family={ctx.fam.number} align="right" />);
+    if (plot.h >= size * 2 + 6 && left > 8) nodes.push(<Txt key={`l${i}`} x={plot.x - left} y={(liftFirst && i === 0 ? y - size - 2 : y - size / 2 - 1)} w={left - 5} text={label(t)} size={size} color={ctx.c.muted} family={ctx.fam.number} align="right" />);
   });
   return <Group listening={false}>{nodes}</Group>;
 }
@@ -180,7 +180,7 @@ export function LineData({ ctx, box, view, area = false }: P & { area?: boolean 
   }
   return (
     <Group listening={false}>
-      <YGrid ctx={ctx} plot={plot} scale={scale} label={lab} left={L.plot.x - box.x} />
+      <YGrid ctx={ctx} plot={plot} scale={scale} label={lab} left={L.plot.x - box.x} liftFirst />
       {area && [...order].reverse().map((s) => <PathArea key={`a${s}`} pts={pts(sd.values[s])} curve={curve} color={ctx.c.series[s % ctx.c.series.length]} base={yAt(Math.max(0, scale.min))} top={plot.y} opacity={ctx.t.charts.areaOpacity * (k > 1 ? 1.1 : 1.6)} clampY={clampY} />)}
       {order.map((s) => <PathLine key={`l${s}`} pts={pts(sd.values[s])} curve={curve} color={ctx.c.series[s % ctx.c.series.length]} width={lw} clampY={clampY} />)}
       {(dots || n === 1) && order.map((s) => pts(sd.values[s]).map((p, i) => <Dot key={`d${s}-${i}`} x={p[0]} y={p[1]} r={Math.max(2.2, lw * 1.1)} fill={ctx.c.surface} stroke={ctx.c.series[s % ctx.c.series.length]} sw={Math.max(1.2, lw * 0.7)} />))}
@@ -315,14 +315,30 @@ export function HeatData({ ctx, box, view }: P) {
   const two = view.nDim >= 2;
   const rowKeys: string[] = [];
   const colKeys: string[] = [];
+  const rowRaw = new Map<string, unknown>();
+  const colRaw = new Map<string, unknown>();
   const cell = new Map<string, number>();
   for (const r of view.rows) {
     const rk = two ? view.fmt(0, r[0]) : view.nDim === 1 ? view.fmt(0, r[0]) : r.length ? view.cols[0].name : '';
     const ck = two ? view.fmt(1, r[1]) : '';
-    if (!rowKeys.includes(rk)) rowKeys.push(rk);
-    if (!colKeys.includes(ck)) colKeys.push(ck);
+    if (!rowKeys.includes(rk)) {
+      rowKeys.push(rk);
+      rowRaw.set(rk, r[0]);
+    }
+    if (!colKeys.includes(ck)) {
+      colKeys.push(ck);
+      colRaw.set(ck, r[1]);
+    }
     const v = r[m0];
     if (typeof v === 'number') cell.set(rk + '\u0001' + ck, (cell.get(rk + '\u0001' + ck) ?? 0) + v);
+  }
+  // periodos (2025-01, 2025-Q3, 2025-W07, fechas ISO): en orden cronológico, no en el orden en que aparecen
+  const chrono = (keys: string[], raw: Map<string, unknown>) => {
+    if (keys.length > 1 && keys.every((k) => typeof raw.get(k) === 'string' && /^\d{4}(-|$)/.test(raw.get(k) as string))) keys.sort((a, b) => ((raw.get(a) as string) < (raw.get(b) as string) ? -1 : 1));
+  };
+  if (two) {
+    chrono(colKeys, colRaw);
+    chrono(rowKeys, rowRaw);
   }
   const size = labelSize(ctx);
   const showTop = two && box.h >= 90;

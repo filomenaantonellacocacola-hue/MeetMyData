@@ -62,20 +62,19 @@ const letters = (i: number): string => {
 
 interface NumStats {
   meanAbs: number;
+  /** Suma de valores absolutos de la columna real (para fijar el total falso respecto al real). */
+  sumAbs: number;
   min: number;
   max: number;
   negShare: number;
-  /** pendiente relativa de la media mensual (−0.6…0.6) */
-  slope: number;
 }
 
-function numStats(table: Table, ci: number, dateIdx: number): NumStats {
+function numStats(table: Table, ci: number): NumStats {
   let sumAbs = 0;
   let n = 0;
   let min = Infinity;
   let max = -Infinity;
   let neg = 0;
-  const months = new Map<string, [number, number]>();
   for (const r of table.rows) {
     const v = r[ci];
     if (typeof v !== 'number') continue;
@@ -84,27 +83,31 @@ function numStats(table: Table, ci: number, dateIdx: number): NumStats {
     if (v < min) min = v;
     if (v > max) max = v;
     if (v < 0) neg++;
-    if (dateIdx >= 0 && typeof r[dateIdx] === 'string') {
-      const k = (r[dateIdx] as string).slice(0, 7);
-      const m = months.get(k) ?? [0, 0];
-      m[0] += v;
-      m[1]++;
-      months.set(k, m);
-    }
   }
-  let slope = 0;
-  if (months.size >= 4) {
-    const keys = [...months.keys()].sort();
-    const ys = keys.map((k) => months.get(k)![0] / months.get(k)![1]);
-    const mean = ys.reduce((a, b) => a + b, 0) / ys.length;
-    if (mean !== 0) {
-      const xs = ys.map((_, i) => i / (ys.length - 1) - 0.5);
-      const num = xs.reduce((a, x, i) => a + x * (ys[i] - mean), 0);
-      const den = xs.reduce((a, x) => a + x * x, 0);
-      slope = Math.max(-0.6, Math.min(0.6, den ? num / den / Math.abs(mean) : 0));
+  return { meanAbs: n ? sumAbs / n : 0, sumAbs, min: n ? min : 0, max: n ? max : 0, negShare: n ? neg / n : 0 };
+}
+
+/** Caminata aleatoria suave por periodo (mes a mes entre −12 % y +12 %; entre 50 % y 160 % del promedio, que vale 1).
+ *  No depende de la forma real: solo de la semilla. */
+export function smoothWalk(len: number, seed: string): number[] {
+  if (len <= 1) return new Array(Math.max(0, len)).fill(1);
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const rnd = mulberry32(hashStr(`${seed}|walk|${attempt}`));
+    const raw: number[] = [0.85 + rnd() * 0.3];
+    let prev = 0;
+    for (let k = 1; k < len; k++) {
+      // con algo de inercia, siempre dentro de ±12 %
+      let step = Math.max(-0.12, Math.min(0.12, prev * 0.4 + (rnd() * 2 - 1) * 0.11));
+      const next = raw[k - 1] * (1 + step);
+      if (next < 0.66 || next > 1.4) step = -step; // rebote: se queda en una banda razonable
+      prev = step;
+      raw.push(raw[k - 1] * (1 + step));
     }
+    const mean = raw.reduce((a, b) => a + b, 0) / len;
+    const out = raw.map((v) => v / mean);
+    if (Math.min(...out) >= 0.52 && Math.max(...out) <= 1.58) return out;
   }
-  return { meanAbs: n ? sumAbs / n : 0, min: n ? min : 0, max: n ? max : 0, negShare: n ? neg / n : 0, slope };
+  return new Array(len).fill(1);
 }
 
 export function makeFake(real: Table, sourceId: string): FakeData {
@@ -117,11 +120,44 @@ export function makeFake(real: Table, sourceId: string): FakeData {
   const scale = n > 0 ? wanted / n : 1;
 
   // filas reales de las que se copian fechas y categorías (muestreo estratificado → conserva el orden)
-  const rndRows = mulberry32(hashStr(seedBase + 'sample'));
-  const picks: number[] = [];
-  for (let i = 0; i < n; i++) picks.push(Math.min(realN - 1, Math.floor(((i + rndRows()) * realN) / n)));
-
   const dateIdx = real.columns.findIndex((c) => isDateType(c.type));
+  const picks: number[] = [];
+  // con una columna de fecha, las filas falsas se reparten por igual entre los meses: así ni el número de filas de cada
+  // mes (que también cuenta la tendencia del negocio) se copia. Dentro de cada mes se toman filas reales al azar
+  // (días y categorías), y la serie de valores la fija la caminata de cada columna.
+  let monthOf: string[] | null = null;
+  if (dateIdx >= 0) {
+    const byMonth = new Map<string, number[]>();
+    let dated = 0;
+    real.rows.forEach((r, i) => {
+      const d = r[dateIdx];
+      if (typeof d !== 'string') return;
+      dated++;
+      const k = d.slice(0, 7);
+      const arr = byMonth.get(k);
+      if (arr) arr.push(i);
+      else byMonth.set(k, [i]);
+    });
+    const keys = [...byMonth.keys()].sort();
+    if (keys.length >= 2 && dated >= 0.8 * realN && n >= keys.length) {
+      monthOf = [];
+      keys.forEach((k, j) => {
+        const cnt = Math.floor(n / keys.length) + (j < n % keys.length ? 1 : 0);
+        const idxs = byMonth.get(k)!;
+        const rr = mulberry32(hashStr(seedBase + 'm|' + k));
+        const chosen = Array.from({ length: cnt }, () => idxs[Math.floor(rr() * idxs.length)]).sort((a, b) => a - b);
+        for (const p of chosen) {
+          picks.push(p);
+          monthOf!.push(k);
+        }
+      });
+    }
+  }
+  if (!monthOf) {
+    const rndRows = mulberry32(hashStr(seedBase + 'sample'));
+    for (let i = 0; i < n; i++) picks.push(Math.min(realN - 1, Math.floor(((i + rndRows()) * realN) / n)));
+  }
+
   const maps = new Map<string, Map<string, string>>();
   const mapCats = (c: ColumnMeta, ci: number): Map<string, string> => {
     const distinct = new Set<string>();
@@ -164,38 +200,55 @@ export function makeFake(real: Table, sourceId: string): FakeData {
       return out;
     }
     if (isNumericType(c.type)) {
-      const st = numStats(real, ci, dateIdx);
-      const u = rnd() < 0.5 ? 0.65 + rnd() * 0.2 : 1.15 + rnd() * 0.25;
-      const mu = st.meanAbs * u;
+      const st = numStats(real, ci);
       const allNeg = st.max <= 0 && st.min < 0;
       const mixed = st.min < 0 && st.max > 0;
-      const slope = st.slope * 0.8;
-      const months = dateIdx >= 0 ? picks.map((p) => real.rows[p]?.[dateIdx]) : [];
-      const firstM = typeof months[0] === 'string' ? (months[0] as string).slice(0, 7) : '';
-      const lastM = typeof months[n - 1] === 'string' ? (months[n - 1] as string).slice(0, 7) : '';
-      const monthPos = (k: string) => {
-        if (!firstM || firstM === lastM) return 0;
-        const y = (s: string) => Number(s.slice(0, 4)) * 12 + Number(s.slice(5, 7));
-        return (y(k) - y(firstM)) / (y(lastM) - y(firstM)) - 0.5;
-      };
+      if (c.type === 'percent') {
+        // porcentajes: al azar por fila (el promedio mensual casi no se mueve); nunca la tendencia real
+        const u = rnd() < 0.5 ? 0.65 + rnd() * 0.2 : 1.15 + rnd() * 0.25;
+        for (let i = 0; i < n; i++) {
+          if (real.rows[picks[i]]?.[ci] === null) {
+            out[i] = null;
+            continue;
+          }
+          const v = Math.min(0.99, Math.max(0.005, Math.abs(st.meanAbs * u * Math.exp(0.45 * gauss(rnd) - 0.1))));
+          out[i] = Number(v.toFixed(c.decimals + 2));
+        }
+        return out;
+      }
+      // total falso entre 0.6× y 1.6× el real (nunca igual): 0.65–0.8× o 1.2–1.5×
+      const R = rnd() < 0.5 ? 0.65 + rnd() * 0.15 : 1.2 + rnd() * 0.3;
+      const total = (st.sumAbs * R) / scale; // sobre las filas de la tabla falsa (scale compensa si se recortó)
+      const mag: (number | null)[] = new Array(n);
+      for (let i = 0; i < n; i++) mag[i] = real.rows[picks[i]]?.[ci] === null ? null : Math.exp(0.45 * gauss(rnd));
+      // fija la suma de cada mes (o la de toda la tabla si no hay fechas) en el objetivo de la caminata suave
+      const groups = new Map<string, number[]>();
       for (let i = 0; i < n; i++) {
-        if (real.rows[picks[i]]?.[ci] === null) {
+        if (mag[i] === null) continue;
+        const k = monthOf ? monthOf[i] : '';
+        const g = groups.get(k);
+        if (g) g.push(i);
+        else groups.set(k, [i]);
+      }
+      const keys = [...groups.keys()].sort();
+      const walk = monthOf ? smoothWalk(keys.length, seedBase + c.name) : [1];
+      const wsum = walk.reduce((x, y) => x + y, 0);
+      keys.forEach((k, j) => {
+        const idxs = groups.get(k)!;
+        const have = idxs.reduce((x, i) => x + (mag[i] as number), 0);
+        const target = total * (walk[j] / wsum);
+        const f = have > 0 ? target / have : 0;
+        for (const i of idxs) mag[i] = (mag[i] as number) * f;
+      });
+      for (let i = 0; i < n; i++) {
+        const m = mag[i];
+        if (m === null) {
           out[i] = null;
           continue;
         }
-        let v = mu * Math.exp(0.45 * gauss(rnd) - 0.1);
-        const dk = months[i];
-        if (typeof dk === 'string') {
-          const k = dk.slice(0, 7);
-          const fm = 1 + 0.3 * (2 * hash01(`${seedBase}${c.name}|${k}`) - 1);
-          const ft = Math.max(0.25, 1 + slope * monthPos(k) * 2);
-          v *= fm * ft;
-        }
+        let v = m;
         if (allNeg || (mixed && rnd() < st.negShare)) v = -v;
-        if (c.type === 'percent') {
-          v = Math.min(0.99, Math.max(0.005, Math.abs(v)));
-          out[i] = Number(v.toFixed(c.decimals + 2));
-        } else if (c.type === 'integer') {
+        if (c.type === 'integer') {
           const r = Math.round(v);
           out[i] = st.min >= 1 && r < 1 ? 1 : r;
         } else {

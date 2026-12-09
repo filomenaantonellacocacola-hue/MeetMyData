@@ -173,14 +173,7 @@ export function buildHtml(env: Env, a: { mmdPath: string; outPath?: string; lang
           ...(dateCol ? { dateCol } : {}),
           ...(type === 'kpi' && compareGrain(b.calc) ? { compare: compareGrain(b.calc)! } : {}),
         };
-        const mm = measureMetas(table, measures).map((meta, i) => {
-          // un conteo no tiene formato propio: se muestra con la misma convención de miles/decimales que los datos
-          if (measures[i].agg === 'count' || measures[i].agg === 'count-distinct') {
-            const ref = table.columns.find((c) => isNumericType(c.type));
-            if (ref) return { ...meta, decimalSep: ref.decimalSep, thousandsSep: ref.thousandsSep || (ref.decimalSep === ',' ? '.' : ',') };
-          }
-          return meta;
-        });
+        const mm = measureMetas(table, measures);
         const fmts: ColFmt[] = [
           ...dims.map((d): ColFmt => {
             const col = table.columns[findColumn(table, d)];
