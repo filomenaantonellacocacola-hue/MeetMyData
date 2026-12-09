@@ -112,6 +112,7 @@ const nData = Object.keys(created.realData).length;
 ok('devuelve datos REALES por elemento (todos los de datos)', nData >= 14 && Object.values(created.realData).every((s) => s.synthetic === false), `${nData} elementos`);
 console.log('   avisos:', created.warnings.length ? created.warnings.join(' | ') : '(ninguno)');
 const mmdText = fs.readFileSync(created.mmdPath, 'utf8');
+fs.copyFileSync(created.mmdPath, path.join(outRoot, 'ventas-2026.mmd')); // copia limpia (antes de la "edición" de abajo) para abrirla en la app
 const doc = JSON.parse(mmdText);
 ok('el .mmd es v2 con 3 páginas y snapshots falsos', doc.version === 2 && doc.pages.length === 3 && doc.pages.flatMap((p) => p.elements).filter((e) => e.data).every((e) => e.data.snapshot.synthetic === true));
 
