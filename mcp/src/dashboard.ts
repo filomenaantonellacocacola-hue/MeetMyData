@@ -17,7 +17,7 @@ import { bindData, checkBindingShape, dataSourceFor, expectedColumns, openSource
 import { registerUserStyles, suggestStyleIds } from './styles';
 import { findColumn } from './data/query';
 import { isDateType } from './data/types';
-import { allElements, loadMmd, newSidecar, readSidecar, sidecarPath, sourceFromDoc, specFromBinding, type Sidecar } from './project';
+import { allElements, bindingFingerprint, loadMmd, newSidecar, readSidecar, sidecarPath, sourceFromDoc, specFromBinding, type Sidecar } from './project';
 import { buildHtml } from './html/build';
 
 export const GENERATOR = 'meet-my-data-mcp 1.0';
@@ -209,7 +209,7 @@ function buildElement(spec: ElementSpec, ctx: { env: Env; lang: Lang; canvasW: n
     bound = out;
     el.data = out.binding;
     el.props = { ...propsFromData(ctype, props, out, data.dimensions ?? [], id), ...cleanProps(spec.props, [], where) };
-    if (out.realFilters.length) ctx.sidecar.elements[id] = { filters: out.realFilters };
+    ctx.sidecar.elements[id] = { ...(out.realFilters.length ? { filters: out.realFilters } : {}), spec: bindingFingerprint(out.binding) };
     // si la dimensión es fecha y no hay timeGrain en un gráfico de tiempo, se avisa
     const d0 = data.dimensions?.[0];
     if (d0 && !data.timeGrain && ['chart-line', 'chart-area', 'sparkline'].includes(type)) {
@@ -237,7 +237,7 @@ export function createDashboard(env: Env, spec: DashboardSpec): CreateResult {
   const sidecar = newSidecar();
   for (const s of spec.sources ?? []) {
     if (sources.has(s.id)) throw new UserError(`La fuente «${s.id}» está repetida.`, `Source "${s.id}" is repeated.`, 'badSpec');
-    sources.set(s.id, openSource(s, env.cwd));
+    sources.set(s.id, openSource(s, env.cwd, lang));
     if (s.sheet) sidecar.sources[s.id] = { sheet: s.sheet };
   }
 
@@ -410,6 +410,8 @@ export interface RebuildResult {
   realData: Record<string, DataSnapshot>;
   missingData: { elementId: string; page: string; type: string; title: string }[];
   changed: boolean;
+  /** Elementos cuyo snapshot FALSO se regeneró (stale, cambió el enlace, faltaba o cambiaron las columnas). */
+  refreshed: { elementId: string; page: string; reason: 'sinSnapshot' | 'stale' | 'columnas' | 'enlaceCambio' }[];
   warnings: string[];
   htmlPath?: string;
 }
@@ -419,6 +421,9 @@ export function rebuildDashboard(env: Env, a: { mmdPath: string; outDir?: string
   const { doc, abs } = loadMmd(env, a.mmdPath, lang);
   if (a.outDir) assertWritable(env, a.outDir);
   const side = readSidecar(abs);
+  const sideNew: Sidecar = side ? { ...side, elements: { ...side.elements } } : newSidecar();
+  let sideChanged = false;
+  const refreshed: RebuildResult['refreshed'] = [];
   const cache = new Map<string, Source>();
   const warnings: string[] = [];
   const realData: Record<string, DataSnapshot> = {};
@@ -438,16 +443,30 @@ export function rebuildDashboard(env: Env, a: { mmdPath: string; outDir?: string
       continue;
     }
     try {
-      const src = sourceFromDoc(env, ds, side, path.dirname(abs), cache);
+      const src = sourceFromDoc(env, ds, side, path.dirname(abs), cache, doc.lang);
       const filters = side?.elements?.[el.id]?.filters;
       if (!filters && b.filters) warnings.push(pick(lang, `${page.name} · ${el.label || el.id}: tiene filtros en texto («${b.filters}») que no se pueden recalcular; vuelve a definirlos con set_element_data.`, `${page.name} · ${el.label || el.id}: has text filters ("${b.filters}") that cannot be recomputed; set them again with set_element_data.`));
       const bound = bindData(src, specFromBinding(b), { realFilters: filters ?? [] });
       realData[el.id] = bound.real;
-      const stale = !b.snapshot || b.snapshot.columns.join('\u0001') !== bound.real.columns.join('\u0001');
-      if (stale) {
-        el.data = { ...b, snapshot: bound.binding.snapshot };
+      // ¿El snapshot falso ya no corresponde al enlace? (la app lo marca con stale; además se compara con la huella con que se generó)
+      const fp = bindingFingerprint(b);
+      const known = side?.elements?.[el.id]?.spec;
+      const why = !b.snapshot ? 'sinSnapshot' : b.snapshot.stale ? 'stale' : b.snapshot.columns.join('\u0001') !== bound.real.columns.join('\u0001') ? 'columnas' : known !== undefined && known !== fp ? 'enlaceCambio' : '';
+      if (why) {
+        const fresh = { ...bound.binding.snapshot! };
+        delete fresh.stale;
+        el.data = { ...b, snapshot: fresh };
         if (isComp) (el as ComponentElement).props = propsFromData((el as ComponentElement).componentType, (el as ComponentElement).props, bound, b.dimensions, el.id);
+        refreshed.push({ elementId: el.id, page: page.name, reason: why });
         changed = true;
+      }
+      if (sideNew) {
+        const prev = sideNew.elements[el.id];
+        const fpNow = bindingFingerprint(el.data!);
+        if (!prev || prev.spec !== fpNow) {
+          sideNew.elements[el.id] = { ...(prev?.filters ? { filters: prev.filters } : {}), spec: fpNow };
+          sideChanged = true;
+        }
       }
     } catch (e) {
       if (e instanceof UserError) warnings.push(`${page.name} · ${el.label || el.id}: ${e.text(lang)}`);
@@ -458,8 +477,12 @@ export function rebuildDashboard(env: Env, a: { mmdPath: string; outDir?: string
     doc.updatedAt = iso();
     writeFileSafe(env, abs, serializeProject(doc));
   }
+  // los elementos que ya no existen salen de la huella
+  const ids = new Set(allElements(doc).map((x) => x.el.id));
+  for (const k of Object.keys(sideNew.elements)) if (!ids.has(k)) (delete sideNew.elements[k], (sideChanged = true));
+  if (sideChanged) writeFileSafe(env, sidecarPath(abs), JSON.stringify(sideNew, null, 2));
   const html = tryBuildHtml(env, abs, lang, a.outDir ? path.join(a.outDir, path.basename(abs).replace(/\.mmd$/i, '.html')) : undefined, warnings);
-  return { realData, missingData, changed, warnings, htmlPath: html?.htmlPath };
+  return { realData, missingData, changed, refreshed, warnings, htmlPath: html?.htmlPath };
 }
 
 export function setElementData(env: Env, a: { mmdPath: string; elementId: string; data: DataSpec; lang?: Lang }) {
@@ -473,7 +496,7 @@ export function setElementData(env: Env, a: { mmdPath: string; elementId: string
   const ds = doc.dataSources.find((d) => d.id === a.data.sourceId);
   if (!ds) throw new UserError(`La fuente «${a.data.sourceId}» no está en el proyecto (fuentes: ${doc.dataSources.map((d) => d.id).join(', ') || 'ninguna'}). Agrégala primero con create_dashboard.`, `Source "${a.data.sourceId}" is not in the project (sources: ${doc.dataSources.map((d) => d.id).join(', ') || 'none'}). Add it first with create_dashboard.`, 'noSource');
   const side = readSidecar(abs) ?? newSidecar();
-  const src = sourceFromDoc(env, ds, side, path.dirname(abs), new Map());
+  const src = sourceFromDoc(env, ds, side, path.dirname(abs), new Map(), doc.lang);
   const el = found.el;
   const warnings: string[] = [];
   if (el.kind === 'component') warnings.push(...checkBindingShape((el as ComponentElement).componentType, a.data, lang));
@@ -481,11 +504,10 @@ export function setElementData(env: Env, a: { mmdPath: string; elementId: string
   if (bound.warn.includes('filtersText')) warnings.push(pick(lang, '"filters" en texto no se aplica; usa filtros estructurados [{field, op, value}].', 'text "filters" is not applied; use structured filters [{field, op, value}].'));
   el.data = bound.binding;
   if (el.kind === 'component') (el as ComponentElement).props = propsFromData((el as ComponentElement).componentType, (el as ComponentElement).props, bound, a.data.dimensions ?? [], el.id);
-  if (bound.realFilters.length) side.elements[el.id] = { filters: bound.realFilters };
-  else delete side.elements[el.id];
+  side.elements[el.id] = { ...(bound.realFilters.length ? { filters: bound.realFilters } : {}), spec: bindingFingerprint(bound.binding) };
   doc.updatedAt = iso();
   writeFileSafe(env, abs, serializeProject(doc));
-  if (Object.keys(side.elements).length || Object.keys(side.sources).length || fs.existsSync(sidecarPath(abs))) writeFileSafe(env, sidecarPath(abs), JSON.stringify(side, null, 2));
+  writeFileSafe(env, sidecarPath(abs), JSON.stringify(side, null, 2));
   warnings.push(...leakWarnings(doc, [src], lang));
   return { elementId: el.id, realData: bound.real, warnings };
 }

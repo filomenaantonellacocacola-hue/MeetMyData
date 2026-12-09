@@ -8,6 +8,8 @@ export interface XlsxSheetData {
   rows: (string | number | boolean | null)[][];
   /** Código de formato de número más usado por columna (p. ej. '"$"#,##0.00', '0.0%'), si lo hay. */
   colFormats: (string | undefined)[];
+  /** Filas vacías que había antes de la primera fila con datos (para dar el número de fila real de la hoja). */
+  rowOffset?: number;
 }
 
 export interface XlsxWorkbook {
@@ -200,7 +202,7 @@ export function openXlsx(bytes: Uint8Array): XlsxWorkbook {
         for (const [f, n] of fmtCount[c] ?? []) if (n > bestN && f !== 'General') [best, bestN] = [f, n];
         colFormats.push(best);
       }
-      return { name: def.name, rows: rows.slice(first), colFormats };
+      return { name: def.name, rows: rows.slice(first), colFormats, rowOffset: first };
     },
   };
 }

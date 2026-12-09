@@ -140,7 +140,7 @@ export function buildServer(env: Env = makeEnv()): McpServer {
     },
     guarded((a: { path: string; sheet?: string; maxRows?: number; lang?: 'es' | 'en' }) => {
       const table = loadTable(a.path, { sheet: a.sheet, maxRows: a.maxRows, cwd: env.cwd });
-      return profileTable(table, path.resolve(env.cwd, a.path));
+      return profileTable(table, path.resolve(env.cwd, a.path), a.lang ?? 'es');
     }),
   );
 
@@ -185,7 +185,7 @@ export function buildServer(env: Env = makeEnv()): McpServer {
     {
       title: 'Recalcular datos reales de un .mmd editado',
       description:
-        'Lee un .mmd que el usuario editó en la app y vuelve a calcular los datos REALES de cada elemento con su fuente (DataSource.location) y su enlace de datos. Úsala cuando el usuario mueva, agregue o cambie elementos y te devuelva el .mmd. Devuelve realData (por id de elemento), missingData (elementos de datos SIN "data": pregunta al usuario o usa set_element_data), changed y warnings. Actualiza en el .mmd los datos falsos de los elementos nuevos y vuelve a escribir el dashboard final <slug>.html con los datos reales (htmlPath). Ejemplo: { "mmdPath": "meet-my-data/ventas-2026/ventas-2026.mmd" }.',
+        'Lee un .mmd que el usuario editó en la app y vuelve a calcular los datos REALES de cada elemento con su fuente (DataSource.location) y su enlace de datos. Úsala cuando el usuario mueva, agregue o cambie elementos y te devuelva el .mmd. Devuelve realData (por id de elemento), missingData (elementos de datos SIN "data": pregunta al usuario o usa set_element_data), changed, refreshed (elementos cuyo dato falso se regeneró) y warnings. Regenera en el .mmd el dato falso de los elementos nuevos, de los marcados stale por la app y de los que cambiaron de medida, dimensión, agrupación, filtro, orden o tope (el .mmd nunca queda con un dato falso que no corresponda al enlace) y vuelve a escribir el dashboard final <slug>.html con los datos reales (htmlPath). Ejemplo: { "mmdPath": "meet-my-data/ventas-2026/ventas-2026.mmd" }.',
       inputSchema: { mmdPath: z.string(), outDir: z.string().optional(), lang },
     },
     guarded((a: { mmdPath: string; outDir?: string; lang?: 'es' | 'en' }) => rebuildDashboard(env, a)),

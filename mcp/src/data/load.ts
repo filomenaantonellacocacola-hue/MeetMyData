@@ -4,7 +4,8 @@ import path from 'node:path';
 import { UserError } from '../errors';
 import { decodeText, parseCsv } from './csv';
 import { inferColumn, cleanName } from './infer';
-import type { Cell, Table } from './types';
+import { detectHeaderRow, tableLike } from './header';
+import type { Cell, Table, TableNote } from './types';
 import { XlsxError, openXlsx } from './xlsx';
 
 export const MAX_FILE_BYTES = 200 * 1024 * 1024;
@@ -32,7 +33,7 @@ function sniffKind(file: string, head: Buffer): DataKind {
   return 'csv';
 }
 
-type Raw = { headers: string[]; rows: Cell[][]; colFormats?: (string | undefined)[]; delimiter?: string; encoding?: string; sheets?: string[]; sheet?: string; truncated?: boolean };
+type Raw = { headers: string[]; rows: Cell[][]; colFormats?: (string | undefined)[]; delimiter?: string; encoding?: string; sheets?: string[]; sheet?: string; truncated?: boolean; headerIdx?: number; rowOffset?: number; sheetsInfo?: Table['sheetsInfo']; notes?: TableNote[] };
 
 function dedupeHeaders(h: string[]): string[] {
   const seen = new Map<string, number>();
@@ -46,11 +47,14 @@ function dedupeHeaders(h: string[]): string[] {
   });
 }
 
-function fromGrid(grid: Cell[][], colFormats?: (string | undefined)[]): Pick<Raw, 'headers' | 'rows' | 'colFormats'> {
+function fromGrid(grid: Cell[][], colFormats?: (string | undefined)[]): Pick<Raw, 'headers' | 'rows' | 'colFormats' | 'headerIdx'> {
   if (!grid.length) return { headers: [], rows: [] };
-  const width = Math.max(...grid.slice(0, 50).map((r) => r.length), grid[0].length);
-  const headers = dedupeHeaders(Array.from({ length: width }, (_, i) => String(grid[0][i] ?? '')));
-  return { headers, rows: grid.slice(1), colFormats };
+  // títulos arriba de los encabezados ("Reporte de ventas", "Generado por…"): se salta hasta la fila de encabezados
+  const hi = detectHeaderRow(grid);
+  const g = hi ? grid.slice(hi) : grid;
+  const width = Math.max(...g.slice(0, 50).map((r) => r.length), g[0].length);
+  const headers = dedupeHeaders(Array.from({ length: width }, (_, i) => String(g[0][i] ?? '')));
+  return { headers, rows: g.slice(1), colFormats, headerIdx: hi };
 }
 
 function readJson(text: string): Raw {
@@ -87,8 +91,35 @@ export function tableFromBuffer(buf: Buffer, file: string, opts: { sheet?: strin
   if (kind === 'excel') {
     try {
       const wb = openXlsx(new Uint8Array(buf));
-      const sd = wb.read(opts.sheet);
-      raw = { ...fromGrid(sd.rows, sd.colFormats), sheets: wb.sheets, sheet: sd.name };
+      const auto = opts.sheet === undefined || opts.sheet === '';
+      let sd = wb.read(opts.sheet);
+      const notes: TableNote[] = [];
+      let sheetsInfo: Table['sheetsInfo'];
+      if (wb.sheets.length > 1 && buf.length < 40 * 1024 * 1024) {
+        sheetsInfo = wb.sheets.slice(0, 15).map((name) => {
+          try {
+            const s = name === sd.name ? sd : wb.read(name);
+            return { name, rows: s.rows.length, columns: Math.max(0, ...s.rows.slice(0, 50).map((r) => r.length)) };
+          } catch {
+            return { name, rows: 0, columns: 0 };
+          }
+        });
+      }
+      if (auto && wb.sheets.length > 1 && !tableLike(sd.rows)) {
+        // la primera hoja es una portada o notas: se usa la primera que sí parece una tabla
+        for (const name of wb.sheets.slice(1)) {
+          const cand = wb.read(name);
+          if (tableLike(cand.rows)) {
+            notes.push({ code: 'sheetAuto', es: `La primera hoja («${sd.name}») no tiene una tabla; se leyó «${cand.name}». Si querías otra hoja, pásala en "sheet". Hojas: ${wb.sheets.join(', ')}.`, en: `The first sheet ("${sd.name}") has no table; "${cand.name}" was read. Pass "sheet" for another one. Sheets: ${wb.sheets.join(', ')}.` });
+            sd = cand;
+            break;
+          }
+        }
+      }
+      if (auto && wb.sheets.length > 1 && !notes.length) {
+        notes.push({ code: 'sheets', es: `El libro tiene ${wb.sheets.length} hojas (${wb.sheets.join(', ')}); se leyó «${sd.name}». Si necesitas otra, pásala en "sheet".`, en: `The workbook has ${wb.sheets.length} sheets (${wb.sheets.join(', ')}); "${sd.name}" was read. Pass "sheet" for another one.` });
+      }
+      raw = { ...fromGrid(sd.rows, sd.colFormats), sheets: wb.sheets, sheet: sd.name, rowOffset: sd.rowOffset ?? 0, sheetsInfo, notes };
     } catch (e) {
       if (e instanceof XlsxError) {
         if (e.code === 'noSheet') {
@@ -109,8 +140,16 @@ export function tableFromBuffer(buf: Buffer, file: string, opts: { sheet?: strin
     if (parsed.truncated || parsed.rows.length > MAX_ROWS + 1) throw new UserError(`El archivo tiene más de ${MAX_ROWS.toLocaleString('es-MX')} filas; divídelo o filtra antes de analizarlo.`, `The file has more than ${MAX_ROWS.toLocaleString('en-US')} rows; split or filter it first.`, 'tooBig');
     raw = { ...fromGrid(parsed.rows), delimiter: parsed.delimiter, encoding };
   }
-  if (!raw.headers.length) throw new UserError('El archivo está vacío.', 'The file is empty.', 'empty');
-  if (raw.rows.length > MAX_ROWS) throw new UserError(`El archivo tiene más de ${MAX_ROWS.toLocaleString('es-MX')} filas.`, `The file has more than ${MAX_ROWS.toLocaleString('en-US')} rows.`, 'tooBig');
+  if (!raw.headers.length) throw new UserError('El archivo está vacío: no tiene filas con datos. Revisa que sea el archivo correcto (o la hoja correcta con "sheet").', 'The file is empty: it has no rows with data. Check it is the right file (or the right sheet with "sheet").', 'empty');
+  if (raw.rows.length > MAX_ROWS) throw new UserError(`El archivo tiene más de ${MAX_ROWS.toLocaleString('es-MX')} filas; divídelo o filtra antes de analizarlo.`, `The file has more than ${MAX_ROWS.toLocaleString('en-US')} rows; split or filter it first.`, 'tooBig');
+  const notes: TableNote[] = [...(raw.notes ?? [])];
+  let headerRow: number | undefined;
+  if (raw.headerIdx) {
+    headerRow = (raw.rowOffset ?? 0) + raw.headerIdx + 1;
+    const where = kind === 'excel' ? ` de la hoja «${raw.sheet}»` : '';
+    const whereEn = kind === 'excel' ? ` of sheet "${raw.sheet}"` : '';
+    notes.unshift({ code: 'headerRow', es: `Los encabezados están en la fila ${headerRow}${where}: se ignoraron las ${raw.headerIdx} filas de título de arriba. Revisa que los nombres de columna sean los correctos.`, en: `The headers are in row ${headerRow}${whereEn}: the ${raw.headerIdx} title rows above were ignored. Check that the column names are right.` });
+  }
 
   const totalRows = raw.rows.length;
   const used = opts.maxRows && opts.maxRows > 0 && raw.rows.length > opts.maxRows ? raw.rows.slice(0, opts.maxRows) : raw.rows;
@@ -139,6 +178,9 @@ export function tableFromBuffer(buf: Buffer, file: string, opts: { sheet?: strin
     kind,
     sheets: raw.sheets,
     sheet: raw.sheet,
+    ...(raw.sheetsInfo ? { sheetsInfo: raw.sheetsInfo } : {}),
+    ...(headerRow ? { headerRow } : {}),
+    ...(notes.length ? { notes } : {}),
     columns: cols2,
     rows: rows2,
     totalRows,

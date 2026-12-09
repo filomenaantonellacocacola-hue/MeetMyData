@@ -7,6 +7,7 @@ import { findColumn, normText, runQuery } from './data/query';
 import type { Cell, ColumnMeta, Table } from './data/types';
 import { formatValue, isCategoricalType, isDateType, isNumericType } from './data/types';
 import { loadTable } from './data/load';
+import { applyCurrencySuggestions, undoCurrencySuggestion } from './data/suggest';
 import { DATA_NEEDS } from './components';
 
 export const SNAPSHOT_MAX_ROWS = 200;
@@ -34,8 +35,8 @@ export interface Source {
   fake: FakeData;
 }
 
-export function openSource(spec: { id: string; path: string; sheet?: string; name?: string; note?: string }, cwd: string): Source {
-  const table = loadTable(spec.path, { sheet: spec.sheet, cwd });
+export function openSource(spec: { id: string; path: string; sheet?: string; name?: string; note?: string }, cwd: string, lang: Lang = 'es'): Source {
+  const table = applyCurrencySuggestions(loadTable(spec.path, { sheet: spec.sheet, cwd }), lang);
   return { id: spec.id, name: spec.name ?? spec.id, path: spec.path, sheet: spec.sheet, note: spec.note, table, fake: fakeFor(table, spec.id) };
 }
 
@@ -68,7 +69,7 @@ export function measureMetas(table: Table, measures: MeasureSpec[]): ColumnMeta[
     const base: ColumnMeta = { name: m.label ?? m.field, type: 'integer', decimals: 0, decimalSep: '.', thousandsSep: ',' };
     if (m.agg === 'count' || m.agg === 'count-distinct') return base;
     if (!col) return base;
-    const meta: ColumnMeta = { ...col, name: m.label ?? col.name };
+    const meta: ColumnMeta = { ...(m.format && m.format !== col.format ? undoCurrencySuggestion(col) : col), name: m.label ?? col.name };
     if (m.agg === 'avg' && col.type === 'integer') {
       meta.type = 'number';
       meta.decimals = 2;
@@ -181,7 +182,11 @@ export function bindData(src: Source, spec: DataSpec, opts: { realFilters?: Filt
   const fts = filters.length ? filtersToText(fakeFilters(src, filters)) : typeof spec.filters === 'string' ? spec.filters : undefined;
   const binding: DataBinding = {
     sourceId: src.id,
-    measures: spec.measures.map((m) => ({ field: m.field, agg: m.agg, ...(m.label ? { label: m.label } : {}), ...(m.format ? { format: m.format } : {}) })),
+    measures: spec.measures.map((m, j) => {
+      // medida sin formato propio sobre una columna que parece dinero: el .mmd lleva el formato de moneda
+      const fmt = m.format ?? (metas[j].suggestedCurrency && m.agg !== 'count' && m.agg !== 'count-distinct' ? metas[j].format : undefined);
+      return { field: m.field, agg: m.agg, ...(m.label ? { label: m.label } : {}), ...(fmt ? { format: fmt } : {}) };
+    }),
     dimensions: dims,
     ...(spec.timeGrain ? { timeGrain: spec.timeGrain } : {}),
     ...(spec.calc ? { calc: spec.calc } : {}),
