@@ -22,7 +22,7 @@ const check = (n, c, x = '') => out.push((c ? 'OK  ' : 'MAL ') + n + (x !== '' ?
 const near = (a, b) => Math.abs(a - b) < 0.011;
 
 const tools = (await client.listTools()).tools.map((t) => t.name);
-check('11 herramientas', tools.length === 11, tools.join(','));
+check('12 herramientas', tools.length === 12, tools.join(','));
 
 const prof = await call('profile_data', { path: 'datos/gastos.csv' });
 if (prof.__error) { console.log('profile error', prof.__error); process.exit(1); }
