@@ -9,7 +9,12 @@ import { PanelEdge, PanelHideButton } from './editor/PanelToggle';
 import { StyleGallery } from './styles/StyleGallery';
 import { TopBar } from './ui/TopBar';
 import { useUiStore, type RightTab } from './store/ui';
-import { useDocStore } from './store/doc';
+import { anyUnsaved, startTitleSync } from './store/workspace';
+import { startSessionPersistence } from './store/session';
+import { startRecentsTracking } from './store/projects';
+import { startWorkspaceWatch } from './editor/openProject';
+import { ProjectTabs } from './ui/ProjectTabs';
+import { NewProjectNotice, ProjectsPanel } from './ui/ProjectsPanel';
 import { isElectron } from './lib/bridge';
 import { useEffect } from 'react';
 import { useT } from './i18n';
@@ -22,7 +27,7 @@ function useUnsavedGuard() {
   useEffect(() => {
     if (isElectron()) return;
     const onBefore = (e: BeforeUnloadEvent) => {
-      if (!useDocStore.getState().dirty) return;
+      if (!anyUnsaved()) return; // TODAS las pestañas, no solo la activa
       e.preventDefault();
       e.returnValue = '';
     };
@@ -31,8 +36,31 @@ function useUnsavedGuard() {
   }, []);
 }
 
+/** Sesión de proyectos: restaura las pestañas de la vez pasada, autoguarda, anota recientes y vigila la carpeta compartida. */
+function useProjectSession() {
+  useEffect(() => {
+    let stopSession: (() => void) | null = null;
+    let cancelled = false;
+    const stopTitle = startTitleSync();
+    const stopRecents = startRecentsTracking();
+    const stopWatch = startWorkspaceWatch();
+    startSessionPersistence({ onError: (e) => console.warn('[sesión]', e) }).then((stop) => {
+      if (cancelled) stop();
+      else stopSession = stop;
+    });
+    return () => {
+      cancelled = true;
+      stopSession?.();
+      stopTitle();
+      stopRecents();
+      stopWatch();
+    };
+  }, []);
+}
+
 export default function App() {
   useUnsavedGuard();
+  useProjectSession();
   const t = useT();
   const tab = useUiStore((s) => s.rightTab);
   const setTab = useUiStore((s) => s.setRightTab);
@@ -42,6 +70,7 @@ export default function App() {
   return (
     <div className="app">
       <TopBar />
+      <ProjectTabs />
       <div className="workspace">
         <Toolbar />
         {!leftHidden && <ComponentLibrary />}
@@ -71,6 +100,8 @@ export default function App() {
           </aside>
         )}
       </div>
+      <ProjectsPanel />
+      <NewProjectNotice />
       {toast && <div className="toast">{toast}</div>}
     </div>
   );

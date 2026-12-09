@@ -55,6 +55,7 @@ let DOC: typeof import('../src/store/doc');
 let UI: typeof import('../src/store/ui');
 let SF: typeof import('../src/export/styleFile');
 let FA: typeof import('../src/ui/fileActions');
+let PF: typeof import('../src/editor/projectFiles');
 let GUIDE: typeof import('../src/export/styleGuide');
 
 const mk = (id: string, over: Record<string, unknown> = {}): StyleTokens => {
@@ -77,6 +78,7 @@ beforeAll(async () => {
   UI = await import('../src/store/ui');
   SF = await import('../src/export/styleFile');
   FA = await import('../src/ui/fileActions');
+  PF = await import('../src/editor/projectFiles');
   GUIDE = await import('../src/export/styleGuide');
 });
 
@@ -339,7 +341,7 @@ describe('incrustar en el proyecto (.mmd)', () => {
     DOC.useDocStore.getState().markSaved();
     const before = DOC.useDocStore.getState();
     const past = before.past.length;
-    expect(await FA.saveProject(true)).toBe(true);
+    expect(await PF.saveToFile(true)).toBe(true);
     const after = DOC.useDocStore.getState();
     expect(after.past.length).toBe(past);
     expect(after.doc.embeddedStyles).toEqual([]); // el store no se toca
@@ -349,7 +351,7 @@ describe('incrustar en el proyecto (.mmd)', () => {
     expect(file.style).toEqual({ baseStyleId: 'marca' });
     // con un estilo de fábrica no se incrusta nada
     DOC.useDocStore.getState().setStyle({ baseStyleId: 'neon-ciano-electrico' });
-    await FA.saveProject(true);
+    await PF.saveToFile(true);
     expect(JSON.parse(saved.at(-1)!.text).embeddedStyles).toEqual([]);
   });
 
@@ -380,7 +382,7 @@ describe('incrustar en el proyecto (.mmd)', () => {
     await US.importStyleText(mmstyle(own), 'ciclo.mmstyle');
     DOC.useDocStore.getState().setStyle({ baseStyleId: 'ciclo' });
     const seenBefore = CAT.resolveTokens(DOC.useDocStore.getState().doc.style);
-    await FA.saveProject(true);
+    await PF.saveToFile(true);
     const text = saved.at(-1)!.text;
 
     // se borra de Mis estilos (el documento abierto lo usa → se queda "clavado" y se ve igual)

@@ -15,7 +15,7 @@ import {
   alignPatches, cloneElements, distributePatches, expandToGroups, groupsIn,
   type AlignMode, type DistributeAxis,
 } from '../editor/geometry';
-import { isPageMenu, setLinked, syncPageLinks } from '../editor/pageLinks';
+import { isPageMenu, setLinked, syncActiveOptions, syncPageLinks } from '../editor/pageLinks';
 
 export const DEFAULT_STYLE_ID = 'saas-limpio';
 const HISTORY_LIMIT = 100;
@@ -164,7 +164,7 @@ function commit(state: DocState, next: MMDDocument): Partial<DocState> {
   const base = state.transientBase ?? state.doc;
   clearLiveTimer();
   return {
-    doc: { ...next, updatedAt: new Date().toISOString() },
+    doc: { ...syncActiveOptions(next), updatedAt: new Date().toISOString() },
     past: [...state.past, base].slice(-HISTORY_LIMIT),
     future: [],
     dirty: true,
@@ -514,3 +514,22 @@ export const useDocStore = create<DocState>((set, get) => ({
     });
   },
 }));
+// ---- sesiones de proyecto (T11: pestañas de proyectos) ----
+/** Sesión de un proyecto recién abierto: página inicial, sin selección ni historial. */
+export function createSession(doc: MMDDocument, extra: Partial<DocSession> = {}): DocSession {
+  return { doc, activePageId: doc.pages[0].id, selectedIds: [], past: [], future: [], dirty: false, transientBase: null, ...extra };
+}
+
+/** Foto del proyecto activo. Con `settle`, primero confirma la edición en vivo pendiente (un campo a medio escribir
+ *  pasa a ser un paso del historial) para que la foto no pierda nada. */
+export function captureSession(settle = true): DocSession {
+  if (settle && useDocStore.getState().transientBase) useDocStore.getState().commitTransient();
+  const s = useDocStore.getState();
+  return { doc: s.doc, activePageId: s.activePageId, selectedIds: s.selectedIds, past: s.past, future: s.future, dirty: s.dirty, transientBase: s.transientBase };
+}
+
+/** Hace activo un proyecto: reemplaza doc, página, selección e historial del store. */
+export function applySession(session: DocSession): void {
+  clearLiveTimer();
+  useDocStore.setState({ ...session, transientBase: null, pasteCount: 0 });
+}

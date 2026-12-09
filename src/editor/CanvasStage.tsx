@@ -27,6 +27,7 @@ import { ElementNode, type NodeHandlers } from './shapes/ElementNode';
 import { TextEditor } from './TextEditor';
 import { UiLayer, type Draft, type ShapeDraft } from './UiLayer';
 import { ZoomControls } from './ZoomControls';
+import { useWorkspace } from '../store/workspace';
 import { stageHolder, useViewStore } from './view';
 import './editor.css';
 
@@ -113,7 +114,7 @@ export function CanvasStage() {
     stageHolder.stage = stageRef.current;
     stageHolder.container = wrapRef.current;
     registerCanvasExporter(exportPaperImage);
-    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__mmd = { doc: useDocStore, view: useViewStore, ui: useUiStore };
+    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__mmd = { doc: useDocStore, view: useViewStore, ui: useUiStore, ws: useWorkspace };
     return () => {
       registerCanvasExporter(null);
       stageHolder.stage = null;

@@ -146,6 +146,7 @@ export function ElementPanel({ el }: { el: DashElement }) {
         <Section title={t('editor.insp.props')}>
           {isPageMenu(el) && <PagesLinkToggle el={el} />}
           {Object.entries(el.props).map(([key, val]) => {
+            if (key === 'active' && linkedItems) return null; // lo mantiene la app (índice de la página donde está el molde)
             const label = KNOWN_PROPS.has(key) ? t(`editor.prop.${key}`) : key;
             if (key === 'items' && linkedItems)
               return (

@@ -296,3 +296,71 @@ describe('textos de la T10', () => {
     for (const k of Object.keys(editor.en).filter((k) => /^editor\.(page|panel)\./.test(k))) expect(editor.es[k], `es ${k}`).toBeTruthy();
   });
 });
+
+describe('props.active: opción activa = página donde vive el molde (contrato T11)', () => {
+  const activeOf = (id: string) => menuEl(id).props.active;
+
+  it('un molde enlazado marca la opción de su propia página y la sigue al mover páginas', () => {
+    const p1 = ids()[0];
+    const m = st().addElement({ ...menu(), id: 'm1' }); // vive en la página 1
+    const p2 = st().addPage('B');
+    st().setActivePage(p1);
+    st().setPagesLinked(m, true);
+    expect(activeOf(m)).toBe(0);
+    st().movePage(p2, 0); // B, Página 1
+    expect(menuEl(m).itemPageIds).toEqual([p2, p1]);
+    expect(activeOf(m)).toBe(1);
+    st().addPage('C'); // se inserta después de la activa (Página 1)
+    expect(activeOf(m)).toBe(1);
+    st().movePage(ids()[2], 0);
+    expect(activeOf(m)).toBe(2);
+    st().undo();
+    expect(activeOf(m)).toBe(1);
+  });
+
+  it('al mover el molde a otra página (o pegarlo en otra) la opción activa cambia, y deshacer la regresa', () => {
+    const p1 = ids()[0];
+    const m = st().addElement({ ...menu('sidebar'), id: 'm1' });
+    const p2 = st().addPage('B');
+    st().setActivePage(p1);
+    st().setPagesLinked(m, true);
+    expect(activeOf(m)).toBe(0);
+    st().moveElementsToPage([m], p2);
+    expect(activeOf(m)).toBe(1);
+    st().undo();
+    expect(activeOf(m)).toBe(0);
+    // copiar y pegar en la otra página
+    st().select([m]);
+    st().copySelection();
+    st().setActivePage(p2);
+    const [copyId] = st().pasteClipboard();
+    expect(activeOf(copyId)).toBe(1);
+    expect(activeOf(m)).toBe(0);
+  });
+
+  it('un molde sin enlace no se toca; al soltar el enlace se quita `active`', () => {
+    st().addPage('B');
+    st().setActivePage(ids()[0]);
+    const m = st().addElement({ ...menu(), id: 'm1' });
+    expect('active' in menuEl(m).props).toBe(false);
+    st().renamePage(ids()[1], 'Z');
+    expect('active' in menuEl(m).props).toBe(false);
+    st().setPagesLinked(m, true);
+    expect(activeOf(m)).toBe(0);
+    st().setPagesLinked(m, false);
+    expect('active' in menuEl(m).props).toBe(false);
+    const k = st().addElement({ kind: 'component', componentType: 'kpi', x: 0, y: 0, width: 100, height: 80, ...base, props: { active: 7 } } as Omit<ComponentElement, 'id'>);
+    st().addPage('C');
+    expect(menuEl(k).props.active).toBe(7); // otros moldes, intactos
+  });
+
+  it('un molde con solo algunas páginas enlazadas no recibe `active`', () => {
+    const p1 = ids()[0];
+    st().addPage('B');
+    st().addPage('C');
+    st().setActivePage(p1);
+    const m = st().addElement({ ...menu(), id: 'm1', itemPageIds: [p1, ids()[1]], props: { items: 'X, Y' } } as Omit<ComponentElement, 'id'>);
+    st().renamePage(ids()[2], 'Q');
+    expect('active' in menuEl(m).props).toBe(false);
+  });
+});

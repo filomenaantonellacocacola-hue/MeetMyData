@@ -1,0 +1,59 @@
+/* Barra de pestañas de proyectos y panel "Mis proyectos" (T11). DUEÑA: Astra. Usa las variables --ui-*. */
+
+/* ---------------------------------------------------------------- pestañas de proyectos */
+.pj-bar { flex: none; height: 34px; display: flex; align-items: stretch; gap: 4px; padding: 0 8px 0 6px; background: var(--ui-bg); border-bottom: 1px solid var(--ui-border); position: relative; z-index: 20; }
+.pj-tabs { flex: 0 1 auto; min-width: 0; display: flex; align-items: flex-end; gap: 2px; padding-top: 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.pj-tabs::-webkit-scrollbar { display: none; }
+.pj-tab {
+  position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; max-width: 220px; min-width: 90px;
+  padding: 0 6px 0 12px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; color: var(--ui-muted);
+  cursor: pointer; user-select: none; white-space: nowrap;
+}
+.pj-tab:hover { background: rgba(255, 255, 255, 0.6); color: var(--ui-text); }
+.pj-tab.active { background: var(--ui-panel); border-color: var(--ui-border); color: var(--ui-text); font-weight: 600; margin-bottom: -1px; height: 31px; }
+.pj-tab.dragging { opacity: 0.45; }
+.pj-tab.drop-before::before, .pj-drop-end { content: ''; position: absolute; left: -2px; top: 4px; bottom: 4px; width: 3px; border-radius: 2px; background: var(--ui-accent); }
+.pj-drop-end { position: relative; flex: none; left: auto; top: auto; align-self: stretch; margin: 6px 0; }
+.pj-tab-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.pj-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #d97706; }
+.pj-tab-x {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0;
+  border: none; border-radius: 4px; background: transparent; color: inherit; cursor: pointer; opacity: 0;
+}
+.pj-tab:hover .pj-tab-x, .pj-tab.active .pj-tab-x { opacity: 0.7; }
+.pj-tab-x:hover { opacity: 1; background: rgba(0, 0, 0, 0.1); }
+.pj-add { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 26px; border: none; border-radius: 6px; background: transparent; color: var(--ui-muted); cursor: pointer; }
+.pj-add:hover { background: rgba(255, 255, 255, 0.7); color: var(--ui-accent); }
+.pj-menu { position: fixed; z-index: 2000; min-width: 230px; padding: 4px; display: flex; flex-direction: column; background: var(--ui-panel); border: 1px solid var(--ui-border); border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); }
+.pj-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: none; border-radius: 6px; background: transparent; color: var(--ui-text); text-align: left; cursor: pointer; }
+.pj-menu-item:hover:not(:disabled), .pj-menu-item:focus-visible { background: var(--ui-bg); outline: none; }
+.pj-menu-item:disabled { opacity: 0.4; cursor: default; }
+.pj-menu-sep { height: 1px; margin: 4px 2px; background: var(--ui-border); }
+
+/* ---------------------------------------------------------------- Mis proyectos */
+.pj-modal { width: min(760px, 100%); max-height: min(640px, 88vh); display: flex; flex-direction: column; background: var(--ui-panel); border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); overflow: hidden; }
+.pj-modal-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 10px; }
+.pj-modal-head h2 { margin: 0; font-size: 17px; }
+.pj-close { display: inline-flex; border: none; background: transparent; color: var(--ui-muted); cursor: pointer; padding: 4px; border-radius: 6px; }
+.pj-close:hover { background: var(--ui-bg); color: var(--ui-text); }
+.pj-modal-hint { flex: none; margin: 0; padding: 0 20px 10px; color: var(--ui-muted); font-size: 12.5px; line-height: 1.45; }
+.pj-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 12px 16px; }
+.pj-sec { margin: 10px 8px 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ui-muted); }
+.pj-empty { margin: 18px 8px; padding: 22px 16px; text-align: center; color: var(--ui-muted); border: 1px dashed var(--ui-border); border-radius: 10px; line-height: 1.5; }
+.pj-row { display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid transparent; border-radius: 10px; }
+.pj-row:hover { background: var(--ui-bg); }
+.pj-row.focus { border-color: var(--ui-accent); background: var(--ui-accent-soft); }
+.pj-thumb { flex: none; width: 72px; height: 46px; border-radius: 6px; border: 1px solid var(--ui-border); background: #f4f4f5 center/cover no-repeat; display: inline-flex; align-items: center; justify-content: center; color: var(--ui-muted); }
+.pj-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; border: none; background: transparent; padding: 0; cursor: pointer; color: inherit; }
+.pj-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pj-meta { font-size: 12px; color: var(--ui-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pj-open-badge { margin-left: 8px; font-size: 11px; font-weight: 600; color: var(--ui-accent); background: var(--ui-accent-soft); padding: 1px 7px; border-radius: 999px; }
+.pj-acts { flex: none; display: flex; gap: 2px; }
+.pj-act { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: none; border-radius: 6px; background: transparent; color: var(--ui-muted); cursor: pointer; }
+.pj-act:hover { background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 0 0 1px var(--ui-border); }
+.pj-act.danger:hover { color: #b91c1c; }
+.pj-rename { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid var(--ui-accent); border-radius: 6px; outline: none; box-shadow: 0 0 0 3px var(--ui-accent-soft); }
+.pj-confirm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.pj-banner { position: fixed; left: 50%; top: 92px; transform: translateX(-50%); z-index: 1500; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--ui-text); color: #fff; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
+.pj-banner button { border: none; border-radius: 6px; padding: 5px 12px; font-weight: 600; cursor: pointer; background: #fff; color: var(--ui-text); }
+.pj-banner button.ghost { background: transparent; color: #d4d4d8; font-weight: 400; }

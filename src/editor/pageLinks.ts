@@ -33,7 +33,8 @@ export function pageMenuFields(pages: Pick<DashPage, 'id' | 'name'>[], lang: Lan
 export function setLinked(el: ComponentElement, linked: boolean, pages: Pick<DashPage, 'id' | 'name'>[], lang: Lang): ComponentElement {
   if (!linked) {
     const { itemPageIds: _drop, ...rest } = el;
-    return rest;
+    const { active: _a, ...props } = rest.props; // `active` lo mantiene la app solo mientras está enlazado
+    return { ...rest, props };
   }
   const f = pageMenuFields(pages, lang);
   return { ...el, itemPageIds: f.itemPageIds, props: { ...el.props, items: f.items } };
@@ -42,6 +43,31 @@ export function setLinked(el: ComponentElement, linked: boolean, pages: Pick<Das
 /** Ajusta los moldes enlazados de `after` a las páginas de `after`, usando `before` para saber cuáles lo
  *  estaban y qué textos eran automáticos (los que el usuario escribió a mano se conservan). */
 export function syncPageLinks(before: MMDDocument, after: MMDDocument): MMDDocument {
+  return syncActiveOptions(syncLinkedItems(before, after));
+}
+
+/** Contrato `props.active` (T11): en un molde Pestañas / Menú lateral enlazado a TODAS las páginas, índice
+ *  (desde 0) de la opción de la página donde vive el molde. render lo lee para marcar la opción activa.
+ *  Un molde sin enlace no se toca. Devuelve el mismo objeto si nada cambia. */
+export function syncActiveOptions(doc: MMDDocument): MMDDocument {
+  let touched = false;
+  const pages = doc.pages.map((page) => {
+    let pageTouched = false;
+    const elements = page.elements.map((e) => {
+      if (!isPageMenu(e) || !linksAllPages(e, doc.pages)) return e;
+      const idx = (e.itemPageIds as string[]).indexOf(page.id);
+      if (e.props.active === idx) return e;
+      pageTouched = true;
+      return { ...e, props: { ...e.props, active: idx } };
+    });
+    if (!pageTouched) return page;
+    touched = true;
+    return { ...page, elements };
+  });
+  return touched ? { ...doc, pages } : doc;
+}
+
+function syncLinkedItems(before: MMDDocument, after: MMDDocument): MMDDocument {
   const same =
     before.pages.length === after.pages.length && before.pages.every((p, i) => p.id === after.pages[i].id && p.name === after.pages[i].name);
   if (same) return after;
