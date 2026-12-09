@@ -71,12 +71,37 @@ export function listStylesTool(env: Env, a: { lang?: Lang; family?: string; mode
     }));
 }
 
+/** Distancia de edición (para sugerir el id correcto cuando hay un error de dedo). */
+function editDistance(a: string, b: string): number {
+  const prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0];
+    prev[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = prev[j];
+      prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = tmp;
+    }
+  }
+  return prev[b.length];
+}
+
+/** Ids parecidos a `id` (contiene / es contenido / a pocas letras de distancia). */
+export function suggestStyleIds(id: string, ids: string[] = listAllStyles().map((s) => s.id)): string[] {
+  const limit = Math.max(2, Math.round(id.length * 0.25));
+  return ids
+    .map((i) => ({ i, d: i.includes(id) || id.includes(i) ? 0 : editDistance(id, i) }))
+    .filter((x) => x.d <= limit)
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 5)
+    .map((x) => x.i);
+}
+
 export function getStyleTool(env: Env, a: { id: string; lang?: Lang }): StyleTokens {
   registerUserStyles(env);
   const s = lookupStyle(a.id);
   if (!s) {
-    const ids = listAllStyles().map((x) => x.id);
-    const near = ids.filter((i) => i.includes(a.id) || a.id.includes(i)).slice(0, 5);
+    const near = suggestStyleIds(a.id);
     throw new UserError(
       `No existe el estilo «${a.id}».${near.length ? ` ¿Quisiste decir: ${near.join(', ')}?` : ''} Usa list_styles para ver los disponibles.`,
       `Style "${a.id}" does not exist.${near.length ? ` Did you mean: ${near.join(', ')}?` : ''} Use list_styles to see the available ones.`,

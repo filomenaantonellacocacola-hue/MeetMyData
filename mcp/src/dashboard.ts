@@ -8,13 +8,13 @@ import { parseProject, serializeProject } from '../../src/export/project';
 import { parseStyleFile } from '../../src/export/styleFile';
 import { slugify } from '../../src/export/slug';
 import { defaultComponent } from '../../src/render/defaults';
-import { embeddedStylesFor, lookupStyle, listAllStyles, setExtraStyles } from '../../src/styles/catalog';
+import { embeddedStylesFor, lookupStyle, setExtraStyles } from '../../src/styles/catalog';
 import { UserError, pick } from './errors';
 import { assertWritable, homeProjectsDir, mmdRoot, readText, writeFileSafe, type Env } from './env';
 import { DATA_TYPES } from './components';
 import { colWidth, defaultCols, flowLayout, resolveHeight, spanWidth, type FlowItem, type GridSpec, type HeightSpec, type Placed } from './layout';
 import { bindData, checkBindingShape, dataSourceFor, expectedColumns, openSource, propsFromData, realTextValues, type BoundData, type DataSpec, type Source } from './binding';
-import { registerUserStyles } from './styles';
+import { registerUserStyles, suggestStyleIds } from './styles';
 import { findColumn, type FilterSpec } from './data/query';
 import { isDateType } from './data/types';
 
@@ -112,7 +112,7 @@ function resolveStyle(env: Env, spec: DashboardSpec, lang: Lang): { selection: S
   const ids = [selection.baseStyleId, ...Object.values(selection.mix ?? {})].filter((x): x is string => typeof x === 'string');
   for (const id of ids) {
     if (!lookupStyle(id)) {
-      const near = listAllStyles().map((s) => s.id).filter((i) => i.includes(id) || id.includes(i)).slice(0, 5);
+      const near = suggestStyleIds(id);
       throw new UserError(
         `No existe el estilo «${id}».${near.length ? ` ¿Quisiste decir: ${near.join(', ')}?` : ''} Usa list_styles para ver los disponibles.`,
         `Style "${id}" does not exist.${near.length ? ` Did you mean: ${near.join(', ')}?` : ''} Use list_styles to see the available ones.`,

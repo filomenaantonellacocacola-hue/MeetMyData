@@ -21,7 +21,10 @@ fs.mkdirSync(path.join(work, 'datos'), { recursive: true });
 fs.mkdirSync(home, { recursive: true });
 for (const f of ['ventas.csv', 'ventas.xlsx', 'ventas.json']) fs.copyFileSync(path.join(mcpDir, 'fixtures', f), path.join(work, 'datos', f));
 
-const transport = new StdioClientTransport({ command: process.execPath, args: [serverFile], cwd: work, env: { ...process.env, MEETMYDATA_HOME: home }, stderr: 'pipe' });
+// el servidor no arranca solo dentro de vitest (VITEST=true): se quita de lo que hereda
+const childEnv = { ...process.env, MEETMYDATA_HOME: home };
+delete childEnv.VITEST;
+const transport = new StdioClientTransport({ command: process.execPath, args: [serverFile], cwd: work, env: childEnv, stderr: 'pipe' });
 const client = new Client({ name: 'mmd-e2e', version: '1.0.0' });
 await client.connect(transport);
 

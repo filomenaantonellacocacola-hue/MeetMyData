@@ -95,6 +95,28 @@ function scaleFake(res: QueryResult, nDims: number, measures: MeasureSpec[], sca
   return { ...res, rows };
 }
 
+/** Garantía de privacidad: ningún número (≥ 10) del resultado falso coincide con uno real de la misma columna. */
+function avoidRealValues(fake: QueryResult, real: QueryResult, nDims: number, metas: ColumnMeta[]): QueryResult {
+  const sets = metas.map((_, j) => new Set(real.rows.map((r) => r[nDims + j]).filter((v): v is number => typeof v === 'number' && Math.abs(v) >= 10)));
+  const rows = fake.rows.map((r) =>
+    r.map((v, i) => {
+      if (i < nDims || typeof v !== 'number' || Math.abs(v) < 10) return v;
+      const j = i - nDims;
+      const set = sets[j];
+      if (!set?.has(v)) return v;
+      const m = metas[j];
+      const dec = m.type === 'integer' ? 0 : m.type === 'percent' ? m.decimals + 2 : m.decimals;
+      let x = v;
+      for (let k = 0; k < 8 && set.has(x); k++) {
+        x = Number((x * (1.037 + k * 0.013)).toFixed(dec));
+        if (set.has(x) || x === v) x = Number((x + 10 ** -dec * (k + 1)).toFixed(dec));
+      }
+      return x;
+    }),
+  );
+  return { ...fake, rows };
+}
+
 /** Los filtros de la consulta FALSA: los valores reales de categorías se traducen a sus falsos. */
 export function fakeFilters(src: Source, filters: FilterSpec[]): FilterSpec[] {
   return filters.map((f) => {
@@ -145,6 +167,8 @@ export function bindData(src: Source, spec: DataSpec, opts: { realFilters?: Filt
   const fq: QuerySpec = { ...q, filters: fakeFilters(src, filters) };
   let fakeRes = runQuery(src.fake.table, fq);
   fakeRes = scaleFake(fakeRes, dims.length, spec.measures, src.fake.scale);
+  const metas = measureMetas(src.table, spec.measures);
+  fakeRes = avoidRealValues(fakeRes, realRes, dims.length, metas);
   const real: DataSnapshot = {
     columns: realRes.columns,
     rows: snapRows(realRes.rows.slice(0, SNAPSHOT_MAX_ROWS)),
@@ -167,7 +191,7 @@ export function bindData(src: Source, spec: DataSpec, opts: { realFilters?: Filt
     ...(spec.note ? { note: spec.note } : {}),
     snapshot: fakeSnap,
   };
-  return { binding, real, fakeResult: { ...fakeRes, rows: fakeRows }, metas: measureMetas(src.table, spec.measures), realFilters: filters, warn };
+  return { binding, real, fakeResult: { ...fakeRes, rows: fakeRows }, metas, realFilters: filters, warn };
 }
 
 /** Columnas que debe tener el snapshot de un enlace (dimensiones y luego medidas). */
