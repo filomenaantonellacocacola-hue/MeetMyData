@@ -176,7 +176,14 @@ export function cartesian(cx: Cx, kind: 'bar' | 'stacked' | 'line' | 'area'): st
   const lang = cx.lang;
   let out = svgOpen(w, h, `${cx.el.label}: ${S.map((s) => s.name).join(', ')}`, ` font-family="var(--font-body)"`);
 
-  // dominio
+  // dominio (con dos series de magnitudes muy distintas, la segunda va en un eje propio a la derecha)
+  let dual = false;
+  if ((kind === 'line' || kind === 'area') && S.length === 2) {
+    const m0 = Math.max(0, ...S[0].values.map((v) => Math.abs(v ?? 0)));
+    const m1 = Math.max(0, ...S[1].values.map((v) => Math.abs(v ?? 0)));
+    dual = m0 > 0 && m1 > 0 && (m1 / m0 > 12 || m0 / m1 > 12);
+  }
+  const dom = dual ? [S[0]] : S;
   let lo = 0;
   let hi = 0;
   let allMin = Infinity;
@@ -184,7 +191,7 @@ export function cartesian(cx: Cx, kind: 'bar' | 'stacked' | 'line' | 'area'): st
   for (let i = 0; i < n; i++) {
     let pos = 0;
     let neg = 0;
-    for (const s of S) {
+    for (const s of dom) {
       const v = s.values[i];
       if (v === null) continue;
       allMin = Math.min(allMin, v);
@@ -211,6 +218,22 @@ export function cartesian(cx: Cx, kind: 'bar' | 'stacked' | 'line' | 'area'): st
   const dHi = Math.max(hi, ticks[ticks.length - 1]);
   const tickTxt = ticks.map((v) => compact(v, pv.vf, true));
   const yLabW = Math.min(76, Math.max(...tickTxt.map((s) => textW(s, ls))) + 10);
+  // eje derecho (solo si hay dos escalas)
+  let ticks2: number[] = [];
+  let tickTxt2: string[] = [];
+  let dLo2 = 0;
+  let dHi2 = 1;
+  let yLabW2 = 0;
+  if (dual) {
+    let l2 = 0;
+    let h2 = 0;
+    for (const v of S[1].values) if (v !== null) (l2 = Math.min(l2, v)), (h2 = Math.max(h2, v));
+    ticks2 = niceTicks(l2, h2, h < 190 ? 3 : 5);
+    dLo2 = Math.min(l2, ticks2[0]);
+    dHi2 = Math.max(h2, ticks2[ticks2.length - 1]);
+    tickTxt2 = ticks2.map((v) => compact(v, S[1].fmt, true));
+    yLabW2 = Math.min(76, Math.max(...tickTxt2.map((s) => textW(s, ls))) + 10);
+  }
 
   const legend = legendOn(cx, S.length) ? legendRow(cx, S, 0, ls + 2, w) : null;
   const top = (legend ? legend.h + 4 : 6) + 4;
@@ -218,7 +241,7 @@ export function cartesian(cx: Cx, kind: 'bar' | 'stacked' | 'line' | 'area'): st
   // etiquetas de categoría
   const catW = horizontal ? Math.min(w * 0.34, Math.max(...pv.catShort.map((s) => textW(clip(s, 18), ls))) + 10) : 0;
   const x0 = horizontal ? catW : yLabW;
-  const x1 = w - 8;
+  const x1 = w - 8 - (dual ? yLabW2 - 2 : 0);
   const y0 = top;
   const y1 = horizontal ? h - ls - 10 : h - ls - 12;
   const pw = x1 - x0;
@@ -228,6 +251,8 @@ export function cartesian(cx: Cx, kind: 'bar' | 'stacked' | 'line' | 'area'): st
 
   const bandN = n;
   const val = (v: number): number => (horizontal ? x0 + ((v - dLo) / (dHi - dLo)) * pw : y1 - ((v - dLo) / (dHi - dLo)) * ph);
+  const val2 = (v: number): number => y1 - ((v - dLo2) / (dHi2 - dLo2)) * ph;
+  const valOf = (j: number): ((v: number) => number) => (dual && j === 1 ? val2 : val);
   const catPos = (i: number): number => (horizontal ? y0 + ((i + 0.5) * ph) / bandN : x0 + ((i + 0.5) * pw) / bandN);
   const band = (horizontal ? ph : pw) / bandN;
   const zero = val(0);
@@ -237,8 +262,9 @@ export function cartesian(cx: Cx, kind: 'bar' | 'stacked' | 'line' | 'area'): st
   ticks.forEach((tv, k) => {
     const p = val(tv);
     if (showGrid) out += horizontal ? `<line x1="${f2(p)}" y1="${f2(y0)}" x2="${f2(p)}" y2="${f2(y1)}" stroke="${c.grid}" stroke-width="1"/>` : `<line x1="${f2(x0)}" y1="${f2(p)}" x2="${f2(x1)}" y2="${f2(p)}" stroke="${c.grid}" stroke-width="1"/>`;
-    out += horizontal ? txt(p, y1 + ls + 4, tickTxt[k], ls, c.muted, 'middle') : txt(x0 - 6, p + ls * 0.35, tickTxt[k], ls, c.muted, 'end');
+    out += horizontal ? txt(p, y1 + ls + 4, tickTxt[k], ls, c.muted, 'middle') : txt(x0 - 6, p + ls * 0.35, tickTxt[k], ls, dual ? S[0].color : c.muted, 'end');
   });
+  if (dual) ticks2.forEach((tv, k) => (out += txt(x1 + 6, val2(tv) + ls * 0.35, tickTxt2[k], ls, S[1].color, 'start')));
   out += horizontal ? `<line x1="${f2(zero)}" y1="${f2(y0)}" x2="${f2(zero)}" y2="${f2(y1)}" stroke="${c.border}" stroke-width="1"/>` : `<line x1="${f2(x0)}" y1="${f2(zero)}" x2="${f2(x1)}" y2="${f2(zero)}" stroke="${c.border}" stroke-width="1"/>`;
   if (t.charts.gridLines === 'both' && showGrid && !horizontal) for (let i = 0; i <= bandN; i++) out += `<line x1="${f2(x0 + (i * pw) / bandN)}" y1="${f2(y0)}" x2="${f2(x0 + (i * pw) / bandN)}" y2="${f2(y1)}" stroke="${c.grid}" stroke-width="1" stroke-dasharray="2 3"/>`;
 
@@ -325,7 +351,7 @@ export function cartesian(cx: Cx, kind: 'bar' | 'stacked' | 'line' | 'area'): st
         if (v === null) {
           if (cur.length) segs.push(cur);
           cur = [];
-        } else cur.push([catPos(i), val(v)]);
+        } else cur.push([catPos(i), valOf(j)(v)]);
       });
       if (cur.length) segs.push(cur);
       for (const seg of segs) {
@@ -335,10 +361,10 @@ export function cartesian(cx: Cx, kind: 'bar' | 'stacked' | 'line' | 'area'): st
         if (seg.length === 1) out += `<circle cx="${f2(seg[0][0])}" cy="${f2(seg[0][1])}" r="${f2(lw * 1.8)}" fill="${s.color}"/>`;
       }
       if (n <= 24) s.values.forEach((v, i) => {
-        if (v !== null) out += `<circle cx="${f2(catPos(i))}" cy="${f2(val(v))}" r="${f2(lw * 1.5)}" fill="${c.surface}" stroke="${s.color}" stroke-width="${f2(Math.max(1.2, lw * 0.8))}"/>`;
+        if (v !== null) out += `<circle cx="${f2(catPos(i))}" cy="${f2(valOf(j)(v))}" r="${f2(lw * 1.5)}" fill="${c.surface}" stroke="${s.color}" stroke-width="${f2(Math.max(1.2, lw * 0.8))}"/>`;
       });
     });
-    for (let i = 0; i < n; i++) out += hit(i, false, x0, y0, pw, ph, band, tipFor(i), 'line', S, i, catPos(i), val, c.text);
+    for (let i = 0; i < n; i++) out += hit(i, false, x0, y0, pw, ph, band, tipFor(i), 'line', S, i, catPos(i), valOf, c.text);
   }
   return out + '</svg>';
 }
@@ -353,15 +379,17 @@ const lastIdx = (S: Series[], i: number, pos: boolean): number => {
 };
 
 /** Zona sensible de una categoría: muestra la guía y el tooltip. */
-function hit(i: number, horizontal: boolean, x0: number, y0: number, pw: number, ph: number, band: number, tip: string, mode: 'bar' | 'line', S?: Series[], idx?: number, cxp?: number, val?: (v: number) => number, guide?: string): string {
+function hit(i: number, horizontal: boolean, x0: number, y0: number, pw: number, ph: number, band: number, tip: string, mode: 'bar' | 'line', S?: Series[], idx?: number, cxp?: number, valOf?: (j: number) => (v: number) => number, guide?: string): string {
   const bx = horizontal ? x0 : x0 + i * band;
   const by = horizontal ? y0 + i * band : y0;
   const bw = horizontal ? pw : band;
   const bh = horizontal ? band : ph;
   let g = `<g class="hg"><rect class="hit" x="${f2(bx)}" y="${f2(by)}" width="${f2(bw)}" height="${f2(bh)}" fill="transparent" data-tip="${attr(tip)}" tabindex="-1"/>`;
-  if (mode === 'line' && S && cxp !== undefined && val && idx !== undefined) {
+  if (mode === 'line' && S && cxp !== undefined && valOf && idx !== undefined) {
     g += `<line class="hl" x1="${f2(cxp)}" y1="${f2(y0)}" x2="${f2(cxp)}" y2="${f2(y0 + ph)}" stroke="${alpha(guide ?? '#888888', 0.35)}" stroke-width="1" pointer-events="none"/>`;
-    for (const s of S) if (s.values[idx] !== null) g += `<circle class="hp" cx="${f2(cxp)}" cy="${f2(val(s.values[idx]!))}" r="5" fill="${s.color}" pointer-events="none"/>`;
+    S.forEach((s, j) => {
+      if (s.values[idx] !== null) g += `<circle class="hp" cx="${f2(cxp)}" cy="${f2(valOf(j)(s.values[idx]!))}" r="5" fill="${s.color}" pointer-events="none"/>`;
+    });
   } else g += `<rect class="hl" x="${f2(bx)}" y="${f2(by)}" width="${f2(bw)}" height="${f2(bh)}" fill="${alpha('#888888', 0.12)}" pointer-events="none"/>`;
   return g + '</g>';
 }

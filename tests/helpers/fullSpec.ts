@@ -38,7 +38,7 @@ export function fullSpec(styleId: string, name: string): DashboardSpec {
           { type: 'chart-pie', title: 'Peso por canal', width: 4, data: sum('unidades', { dimensions: ['canal'] }) },
           { type: 'chart-map', title: 'Regiones', width: 4, data: sum('importe', { dimensions: ['región'] }) },
           { type: 'chart-gauge', title: 'Descuento medio', width: 4, data: { sourceId: 'v', measures: [{ field: 'descuento', agg: 'avg' }] } },
-          { type: 'chart-progress', title: 'Avance de unidades', width: 4, data: { sourceId: 'v', measures: [{ field: 'unidades', agg: 'sum' }, { field: 'unidades', agg: 'max' }] } },
+          { type: 'chart-progress', title: 'Avance de unidades', width: 4, data: { sourceId: 'v', measures: [{ field: 'descuento', agg: 'avg' }] } },
           { type: 'chart-scatter', title: 'Unidades vs importe por producto', width: 4, data: { sourceId: 'v', measures: [{ field: 'unidades', agg: 'sum' }, { field: 'importe', agg: 'sum' }], dimensions: ['producto'] } },
           { type: 'sparkline', title: 'Tendencia', width: 3, data: sum('importe', { dimensions: ['fecha'], timeGrain: 'month' }) },
           { type: 'chart-bar', title: 'Horizontal por producto', width: 5, props: { orientation: 'horizontal' }, data: sum('importe', { dimensions: ['producto'], limit: 8 }) },
