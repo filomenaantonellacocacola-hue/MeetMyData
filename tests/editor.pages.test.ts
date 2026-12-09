@@ -251,6 +251,7 @@ describe('atajos de paneles y páginas', () => {
     expect(panelShortcutFor(ev({ key: '∫', code: 'KeyB', ctrlKey: true, altKey: true }))).toBe('right');
     expect(panelShortcutFor(ev({ key: 'b', code: 'KeyB', ctrlKey: true, shiftKey: true }))).toBeNull(); // Chrome
     expect(panelShortcutFor(ev({ key: 'b', code: 'KeyB' }))).toBeNull();
+    expect(panelShortcutFor(ev({ key: 'b', code: 'KeyB', metaKey: true, altKey: true }))).toBeNull(); // Cmd+Opción+B: marcadores de Chrome en Mac
     expect(panelShortcutFor(ev({ key: 'n', code: 'KeyN', ctrlKey: true }))).toBeNull();
   });
   it('Ctrl+RePág / Ctrl+AvPág (y Alt+ para el navegador)', () => {

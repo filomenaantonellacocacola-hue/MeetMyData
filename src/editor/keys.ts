@@ -9,7 +9,9 @@ export function panelShortcutFor(e: KeyLike): 'left' | 'right' | null {
   // e.code porque con Ctrl+Alt algunas distribuciones (AltGr) cambian e.key.
   const isB = e.code === 'KeyB' || (e.key ?? '').toLowerCase() === 'b';
   if (!isB) return null;
-  return e.altKey ? 'right' : 'left';
+  // Cmd+Alt+B en Chrome de Mac abre el administrador de marcadores: el panel derecho solo con Ctrl+Alt+B.
+  if (e.altKey) return e.ctrlKey ? 'right' : null;
+  return 'left';
 }
 
 /** Ctrl+RePág / Ctrl+AvPág = página anterior / siguiente. En el navegador Chrome se queda con esas dos
