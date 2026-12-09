@@ -1,6 +1,6 @@
 // Proceso principal de Electron para "Meet my data".
 // Solo abre la ventana y expone diálogos de archivos (guardar / abrir) al renderer vía preload.
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const fsSync = require('node:fs');
@@ -166,6 +166,10 @@ function wsWatch(win) {
 }
 
 app.whenReady().then(() => {
+  // Sin menú nativo: así Ctrl+W / Ctrl+Tab / Alt+… llegan a la app (pestañas de proyectos) y Alt no
+  // hace parpadear una barra de menú oculta. En Windows copiar/pegar/deshacer en campos de texto
+  // siguen funcionando sin menú (los maneja Chromium).
+  Menu.setApplicationMenu(null);
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
