@@ -127,17 +127,19 @@ export function makeFake(real: Table, sourceId: string): FakeData {
     const distinct = new Set<string>();
     for (const r of real.rows) if (r[ci] !== null) distinct.add(String(r[ci]));
     const arr = [...distinct].sort((a, b) => hashStr(seedBase + c.name + '|' + a) - hashStr(seedBase + c.name + '|' + b) || (a < b ? -1 : 1));
+    // con muchas categorías se reparten en MENOS etiquetas falsas: así ni siquiera el número de distintos es el real
+    const K = arr.length >= 10 ? Math.max(3, Math.min(arr.length - 1, Math.round(arr.length * (0.6 + 0.25 * hash01(seedBase + c.name + '|k'))))) : arr.length;
     const prefix = humanize(c.name);
-    const useLetters = arr.length <= 26 && (c.type === 'category' || c.type === 'geo');
-    const width = Math.max(3, String(arr.length).length);
+    const useLetters = K <= 26 && (c.type === 'category' || c.type === 'geo');
+    const width = Math.max(3, String(K).length);
     const label = (i: number, mode: 'l' | 'n') => (mode === 'l' ? `${prefix} ${letters(i)}` : `${prefix} ${String(i + 1).padStart(width, '0')}`);
     let mode: 'l' | 'n' = useLetters ? 'l' : 'n';
-    const collides = () => arr.some((_, i) => distinct.has(label(i, mode)));
+    const collides = () => Array.from({ length: K }, (_, i) => i).some((i) => distinct.has(label(i, mode)));
     if (collides() && mode === 'l') mode = 'n';
     let tag = '';
     if (collides()) tag = ' (muestra)';
     const m = new Map<string, string>();
-    arr.forEach((v, i) => m.set(v, label(i, mode) + tag));
+    arr.forEach((v, i) => m.set(v, label(i % K, mode) + tag));
     return m;
   };
 

@@ -123,6 +123,25 @@ function numShape(s: string): NumShape | null {
   let t = s.trim();
   if (!t) return null;
   let neg = false;
+  let sym: string | undefined;
+  let unit: string | undefined;
+  // 1) símbolos y monedas (en cualquier parte del texto)
+  const tok = /(US\$|U\.S\.\$|USD|MXN|M\.N\.|EUR|\$|€|£)/gi;
+  const found = t.match(tok);
+  if (found) {
+    for (const f of found) {
+      const u = f.toUpperCase();
+      if (u === '$' || u === 'US$') sym = sym ?? '$';
+      else if (u === '€' || u === 'EUR') {
+        sym = '€';
+        unit = 'EUR';
+      } else if (u === '£') sym = '£';
+      if (u === 'USD' || u === 'US$' || u === 'U.S.$') unit = 'USD';
+      if (u === 'MXN' || u === 'M.N.') unit = 'MXN';
+    }
+    t = t.replace(tok, '').trim();
+  }
+  // 2) negativos: (1,234.50) o -1,234.50 o 1,234.50-
   if (/^\(.*\)$/.test(t)) {
     neg = true;
     t = t.slice(1, -1).trim();
@@ -136,27 +155,6 @@ function numShape(s: string): NumShape | null {
   if (t.endsWith('%')) {
     pct = true;
     t = t.slice(0, -1).trim();
-  }
-  let sym: string | undefined;
-  let unit: string | undefined;
-  const tok = /(US\$|U\.S\.\$|USD|MXN|M\.?N\.?|EUR|\$|€|£)/gi;
-  const found = t.match(tok);
-  if (found) {
-    for (const f of found) {
-      const u = f.toUpperCase();
-      if (u === '$' || u === 'US$') sym = sym ?? '$';
-      else if (u === '€' || u === 'EUR') {
-        sym = '€';
-        unit = 'EUR';
-      } else if (u === '£') sym = '£';
-      if (u === 'USD' || u === 'US$' || u === 'U.S.$') unit = 'USD';
-      if (u === 'MXN' || u === 'MN' || u === 'M.N.') unit = 'MXN';
-    }
-    t = t.replace(tok, '').trim();
-    if (t.startsWith('-')) {
-      neg = !neg;
-      t = t.slice(1).trim();
-    }
   }
   t = t.replace(/(?<=\d)[\s\u00a0\u202f'](?=\d{3}\b)/g, '');
   if (!/^\d[\d.,]*$|^[.,]\d+$/.test(t)) return null;
@@ -337,7 +335,7 @@ export function inferColumn(rawName: string, rawCells: Cell[], excelFmt?: string
     // un código con ceros a la izquierda ("00123") es texto, no número
     if (strs.some((s) => s !== null && /^0\d+$/.test(s))) return categorical(name, strs, total);
     const isPct = nums.pctShare >= 0.5;
-    const isCur = !isPct && (nums.symShare >= 0.5 || (!!nums.unit && !!nums.sym));
+    const isCur = !isPct && (nums.symShare >= 0.5 || !!nums.unit);
     const type: ColumnMeta['type'] = isPct ? 'percent' : isCur ? 'currency' : ints && nums.decimals === 0 ? 'integer' : 'number';
     const meta: ColumnMeta = {
       ...baseMeta(name, type),

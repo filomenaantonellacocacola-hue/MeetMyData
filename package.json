@@ -8,6 +8,7 @@
     "dev:app": "concurrently -k \"vite --port 5173 --strictPort\" \"wait-on tcp:5173 && cross-env MMD_DEV_URL=http://localhost:5173 electron .\"",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
+    "mcp:build": "node mcp/build.mjs",
     "lint": "oxlint",
     "test": "vitest run",
     "preview": "vite preview",
