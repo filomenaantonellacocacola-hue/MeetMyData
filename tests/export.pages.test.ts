@@ -220,7 +220,8 @@ describe('con los archivos reales de la skill', () => {
     expect(out.markdown).toContain('## Página 2 — Proveedores');
     expect(out.markdown).toContain('## Fuentes de datos');
     expect(out.markdown).toContain('| `Monto` |');
-    expect(out.markdown).toContain('$267.909.488,31');
+    // el valor falso cambia cada vez que se regenera el archivo (lead-review.mjs lo reescribe): se comprueba el formato, no la cifra
+    expect(out.markdown).toMatch(/\$\d{1,3}(?:\.\d{3})+,\d{2}/);
     expect(out.markdown).toContain('FALSOS');
     expect(out.pageImages).toHaveLength(2);
   });
