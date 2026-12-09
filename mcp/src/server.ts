@@ -1,4 +1,4 @@
-// Servidor MCP de Meet my data (stdio). Las 11 herramientas del contrato (notas/contrato-mcp.md).
+// Servidor MCP de Meet my data (stdio). Las 12 herramientas del contrato (notas/contrato-mcp.md).
 // Corre con Node >= 18 y sin la app instalada. Todo el código de la app que reusa se empaqueta (mcp/build.mjs).
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -13,6 +13,7 @@ import { runQuery, type QuerySpec } from './data/query';
 import path from 'node:path';
 import { createDashboard, rebuildDashboard, setElementData, validateProject, type DashboardSpec } from './dashboard';
 import type { DataSpec } from './binding';
+import { buildHtml } from './html/build';
 import { createStyleTool, getStyleTool, installStyleTool, listStylesTool } from './styles';
 
 export const SERVER_NAME = 'meet-my-data';
@@ -173,7 +174,7 @@ export function buildServer(env: Env = makeEnv()): McpServer {
     {
       title: 'Crear dashboard',
       description:
-        'Crea el plano del dashboard como archivo .mmd (se abre en Meet my data para editarlo). Acomoda los elementos solo en la cuadrícula (KPIs arriba), agrega encabezado y navegación si se piden, y enlaza cada elemento con sus datos. REGLA DE PRIVACIDAD: el .mmd lleva SOLO datos FALSOS (mismo formato y escala, nunca los valores reales; categorías genéricas como "Región A"); los datos REALES vuelven en la respuesta (realData, por id de elemento) para que los uses en el HTML final. Por eso los títulos, notas y props que escribas deben ser genéricos (sin nombres ni cifras reales; los hallazgos van solo en tu respuesta al usuario). Ejemplo mínimo: { "name": "Ventas 2026", "sources": [{"id":"v","path":"ventas.csv"}], "nav": "tabs", "pages": [{"name":"Resumen","elements":[{"type":"kpi","title":"Ventas del año","width":3,"data":{"sourceId":"v","measures":[{"field":"importe","agg":"sum"}]}},{"type":"chart-line","title":"Ventas por mes","width":9,"data":{"sourceId":"v","measures":[{"field":"importe","agg":"sum"}],"dimensions":["fecha"],"timeGrain":"month"}}]}] }. Escribe solo el .mmd (y una copia en la carpeta compartida si existe).',
+        'Crea el plano del dashboard como archivo .mmd (se abre en Meet my data para editarlo). Acomoda los elementos solo en la cuadrícula (KPIs arriba), agrega encabezado y navegación si se piden, y enlaza cada elemento con sus datos. REGLA DE PRIVACIDAD: el .mmd lleva SOLO datos FALSOS (mismo formato y escala, nunca los valores reales; categorías genéricas como "Región A"); los datos REALES vuelven en la respuesta (realData, por id de elemento) y TAMBIÉN se escribe el dashboard final <slug>.html con los datos reales (htmlPath): es el entregable para el usuario (un solo archivo, abre con doble clic, sin internet, con filtros, páginas y tooltips). Por eso los títulos, notas y props que escribas deben ser genéricos (sin nombres ni cifras reales; los hallazgos van solo en tu respuesta al usuario). Ejemplo mínimo: { "name": "Ventas 2026", "sources": [{"id":"v","path":"ventas.csv"}], "nav": "tabs", "pages": [{"name":"Resumen","elements":[{"type":"kpi","title":"Ventas del año","width":3,"data":{"sourceId":"v","measures":[{"field":"importe","agg":"sum"}]}},{"type":"chart-line","title":"Ventas por mes","width":9,"data":{"sourceId":"v","measures":[{"field":"importe","agg":"sum"}],"dimensions":["fecha"],"timeGrain":"month"}}]}] }. Escribe solo el .mmd (y una copia en la carpeta compartida si existe).',
       inputSchema: dashboardSpec.shape,
     },
     guarded((a: DashboardSpec) => createDashboard(env, a)),
@@ -184,10 +185,21 @@ export function buildServer(env: Env = makeEnv()): McpServer {
     {
       title: 'Recalcular datos reales de un .mmd editado',
       description:
-        'Lee un .mmd que el usuario editó en la app y vuelve a calcular los datos REALES de cada elemento con su fuente (DataSource.location) y su enlace de datos. Úsala cuando el usuario mueva, agregue o cambie elementos y te devuelva el .mmd. Devuelve realData (por id de elemento), missingData (elementos de datos SIN "data": pregunta al usuario o usa set_element_data), changed y warnings. Actualiza en el .mmd los datos falsos de los elementos nuevos. Ejemplo: { "mmdPath": "meet-my-data/ventas-2026/ventas-2026.mmd" }.',
+        'Lee un .mmd que el usuario editó en la app y vuelve a calcular los datos REALES de cada elemento con su fuente (DataSource.location) y su enlace de datos. Úsala cuando el usuario mueva, agregue o cambie elementos y te devuelva el .mmd. Devuelve realData (por id de elemento), missingData (elementos de datos SIN "data": pregunta al usuario o usa set_element_data), changed y warnings. Actualiza en el .mmd los datos falsos de los elementos nuevos y vuelve a escribir el dashboard final <slug>.html con los datos reales (htmlPath). Ejemplo: { "mmdPath": "meet-my-data/ventas-2026/ventas-2026.mmd" }.',
       inputSchema: { mmdPath: z.string(), outDir: z.string().optional(), lang },
     },
     guarded((a: { mmdPath: string; outDir?: string; lang?: 'es' | 'en' }) => rebuildDashboard(env, a)),
+  );
+
+  server.registerTool(
+    'build_html',
+    {
+      title: 'Generar el dashboard final (HTML con datos reales)',
+      description:
+        'Escribe el dashboard TERMINADO como un solo archivo <slug>.html junto al .mmd: recalcula los datos REALES (mismo motor que rebuild_dashboard) y dibuja todo fiel al plano y al estilo: páginas con menú funcional (#hash), KPIs con formato, gráficas (barras, líneas, áreas, dona, mapa de calor, embudo…), tablas que se ordenan, filtros de lista y de fecha que recalculan en el navegador, tooltips y pie discreto. Abre con doble clic en cualquier navegador SIN internet; se adapta al celular. Contiene datos reales: queda SOLO en la carpeta de trabajo, nunca en la compartida. create_dashboard y rebuild_dashboard ya lo llaman al terminar: usa esta herramienta para volver a generarlo (p. ej. si cambió el archivo de datos) o para elegir otra ruta de salida. Devuelve { htmlPath, pages, elements, missingData, warnings, bytes, filtersLive, fonts }. Ejemplo: { "mmdPath": "meet-my-data/ventas-2026/ventas-2026.mmd" }.',
+      inputSchema: { mmdPath: z.string(), outPath: z.string().optional().describe('Ruta del .html (por omisión, junto al .mmd). Debe estar dentro de la carpeta de trabajo.'), lang },
+    },
+    guarded((a: { mmdPath: string; outPath?: string; lang?: 'es' | 'en' }) => buildHtml(env, a)),
   );
 
   server.registerTool(

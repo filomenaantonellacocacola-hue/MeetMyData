@@ -1,7 +1,7 @@
 // create_dashboard, rebuild_dashboard, set_element_data y validate_project.
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ComponentElement, ComponentProps, ComponentType, DashElement, DashPage, DataSnapshot, DataSource, Lang, MMDDocument, StyleSelection } from '../../src/types/document';
+import type { ComponentElement, ComponentProps, ComponentType, DashElement, DashPage, DataSnapshot, Lang, MMDDocument, StyleSelection } from '../../src/types/document';
 import { CANVAS_PRESETS, COMPONENT_TYPES, DOC_VERSION } from '../../src/types/document';
 import type { StyleTokens } from '../../src/types/style';
 import { parseProject, serializeProject } from '../../src/export/project';
@@ -15,8 +15,10 @@ import { DATA_TYPES } from './components';
 import { colWidth, defaultCols, flowLayout, resolveHeight, spanWidth, type FlowItem, type GridSpec, type HeightSpec, type Placed } from './layout';
 import { bindData, checkBindingShape, dataSourceFor, expectedColumns, openSource, propsFromData, realTextValues, type BoundData, type DataSpec, type Source } from './binding';
 import { registerUserStyles, suggestStyleIds } from './styles';
-import { findColumn, type FilterSpec } from './data/query';
+import { findColumn } from './data/query';
 import { isDateType } from './data/types';
+import { allElements, loadMmd, newSidecar, readSidecar, sidecarPath, sourceFromDoc, specFromBinding, type Sidecar } from './project';
+import { buildHtml } from './html/build';
 
 export const GENERATOR = 'meet-my-data-mcp 1.0';
 export const DEFAULT_GRID: GridSpec = { columns: 12, gutter: 16, margin: 24 };
@@ -62,38 +64,13 @@ export interface CreateResult {
   pages: { id: string; name: string; elements: { id: string; type: string; title: string; cols: number; rows: number; x: number; y: number; w: number; h: number }[] }[];
   realData: Record<string, DataSnapshot>;
   warnings: string[];
+  /** Dashboard final con datos REALES (<slug>.html, junto al .mmd). Va solo a la carpeta de trabajo. */
+  htmlPath?: string;
 }
 
 const iso = () => new Date().toISOString();
 
-// ---- archivo local de datos (junto al .mmd) --------------------------------------------------
-
-interface Sidecar {
-  app: 'meet-my-data-datos';
-  version: 1;
-  note: string;
-  sources: Record<string, { sheet?: string }>;
-  elements: Record<string, { filters?: FilterSpec[] }>;
-}
-
-export const sidecarPath = (mmdAbs: string): string => mmdAbs.replace(/\.mmd$/i, '') + '.datos.json';
-
-function readSidecar(mmdAbs: string): Sidecar | null {
-  try {
-    const raw = JSON.parse(fs.readFileSync(sidecarPath(mmdAbs), 'utf8')) as Sidecar;
-    return raw && raw.app === 'meet-my-data-datos' ? raw : null;
-  } catch {
-    return null;
-  }
-}
-
-const newSidecar = (): Sidecar => ({
-  app: 'meet-my-data-datos',
-  version: 1,
-  note: 'Datos locales de Meet my data (filtros y hojas reales para recalcular). No lo compartas: puede contener valores reales. / Local data: may contain real values, do not share.',
-  sources: {},
-  elements: {},
-});
+export { sidecarPath };
 
 // ---- estilo ------------------------------------------------------------------------------------
 
@@ -360,6 +337,7 @@ export function createDashboard(env: Env, spec: DashboardSpec): CreateResult {
   let sharedCopy: string | undefined;
   const hp = homeProjectsDir(env);
   if (hp) sharedCopy = writeFileSafe(env, path.join(hp, `${slug}.mmd`), text);
+  const html = tryBuildHtml(env, mmdPath, lang, undefined, warnings);
 
   const rowIdx = (p: PageBuild, y: number) => [...new Set([...p.placed.map((q) => q.y)])].sort((a, b) => a - b).indexOf(y) + 1;
   return {
@@ -384,9 +362,22 @@ export function createDashboard(env: Env, spec: DashboardSpec): CreateResult {
     })),
     realData,
     warnings,
+    htmlPath: html?.htmlPath,
   };
 }
 
+/** El HTML final se genera al terminar create/rebuild; si falla, el resto del trabajo se entrega igual y se avisa. */
+function tryBuildHtml(env: Env, mmdPath: string, lang: Lang, outPath: string | undefined, warnings: string[]): { htmlPath: string } | undefined {
+  try {
+    const r = buildHtml(env, { mmdPath, outPath, lang });
+    warnings.push(...r.warnings);
+    return { htmlPath: r.htmlPath };
+  } catch (e) {
+    if (e instanceof UserError) warnings.push(pick(lang, `No se pudo generar el HTML: ${e.es}`, `The HTML could not be generated: ${e.en}`));
+    else throw e;
+    return undefined;
+  }
+}
 /** Busca valores reales (de columnas de texto) que hayan quedado escritos dentro del .mmd. */
 export function findLeaks(doc: MMDDocument, sources: Source[]): { path: string; value: string }[] {
   const reals = new Set<string>();
@@ -414,48 +405,13 @@ function leakWarnings(doc: MMDDocument, sources: Source[], lang: Lang): string[]
 
 // ---- abrir un .mmd existente -------------------------------------------------------------------
 
-function loadMmd(env: Env, file: string, lang: Lang): { doc: MMDDocument; abs: string } {
-  const { text, abs } = readText(file, env);
-  const res = parseProject(text);
-  if (!res.ok) throw new UserError(`El archivo «${abs}» no es un .mmd válido (${res.error.code}${res.error.detail ? `: ${res.error.detail}` : ''}).`, `File "${abs}" is not a valid .mmd (${res.error.code}${res.error.detail ? `: ${res.error.detail}` : ''}).`, 'badProject');
-  void lang;
-  return { doc: res.doc, abs };
-}
-
-function allElements(doc: MMDDocument): { page: DashPage; el: DashElement }[] {
-  return doc.pages.flatMap((page) => page.elements.map((el) => ({ page, el })));
-}
-
-function sourceFromDoc(env: Env, ds: DataSource, side: Sidecar | null, mmdDir: string, cache: Map<string, Source>): Source {
-  const hit = cache.get(ds.id);
-  if (hit) return hit;
-  if (!ds.location) throw new UserError(`La fuente «${ds.id}» no tiene "location" (ruta del archivo de datos): no se puede recalcular.`, `Source "${ds.id}" has no "location" (data file path): cannot recompute.`, 'noLocation');
-  const cands = [path.resolve(env.cwd, ds.location), path.resolve(mmdDir, ds.location)];
-  const found = cands.find((c) => fs.existsSync(c)) ?? cands[0];
-  const sheet = side?.sources?.[ds.id]?.sheet ?? /(?:hoja «|sheet ")([^»"]+)/.exec(ds.connection)?.[1];
-  const src = openSource({ id: ds.id, path: found, sheet, name: ds.name, note: ds.note }, env.cwd);
-  src.path = ds.location;
-  cache.set(ds.id, src);
-  return src;
-}
-
-const specFromBinding = (b: NonNullable<DashElement['data']>): DataSpec => ({
-  sourceId: b.sourceId,
-  measures: b.measures,
-  dimensions: b.dimensions,
-  timeGrain: b.timeGrain,
-  calc: b.calc,
-  filters: undefined,
-  sort: b.sort,
-  limit: b.limit,
-  note: b.note,
-});
 
 export interface RebuildResult {
   realData: Record<string, DataSnapshot>;
   missingData: { elementId: string; page: string; type: string; title: string }[];
   changed: boolean;
   warnings: string[];
+  htmlPath?: string;
 }
 
 export function rebuildDashboard(env: Env, a: { mmdPath: string; outDir?: string; lang?: Lang }): RebuildResult {
@@ -502,7 +458,8 @@ export function rebuildDashboard(env: Env, a: { mmdPath: string; outDir?: string
     doc.updatedAt = iso();
     writeFileSafe(env, abs, serializeProject(doc));
   }
-  return { realData, missingData, changed, warnings };
+  const html = tryBuildHtml(env, abs, lang, a.outDir ? path.join(a.outDir, path.basename(abs).replace(/\.mmd$/i, '.html')) : undefined, warnings);
+  return { realData, missingData, changed, warnings, htmlPath: html?.htmlPath };
 }
 
 export function setElementData(env: Env, a: { mmdPath: string; elementId: string; data: DataSpec; lang?: Lang }) {

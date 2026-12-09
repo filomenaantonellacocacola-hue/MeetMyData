@@ -43,8 +43,8 @@ const ok = (name, cond, extra = '') => {
 
 const tools = (await client.listTools()).tools;
 const names = tools.map((t) => t.name).sort();
-const expected = ['create_dashboard', 'create_style', 'get_style', 'install_style', 'list_components', 'list_styles', 'profile_data', 'query_data', 'rebuild_dashboard', 'set_element_data', 'validate_project'];
-ok('lista las 11 herramientas del contrato', JSON.stringify(names) === JSON.stringify(expected), names.join(','));
+const expected = ['build_html', 'create_dashboard', 'create_style', 'get_style', 'install_style', 'list_components', 'list_styles', 'profile_data', 'query_data', 'rebuild_dashboard', 'set_element_data', 'validate_project'];
+ok('lista las 12 herramientas del contrato', JSON.stringify(names) === JSON.stringify(expected), names.join(','));
 ok('todas traen descripción útil (con ejemplo)', tools.every((t) => (t.description ?? '').length > 120 && /Ejemplo|ejemplo/.test(t.description ?? '')));
 
 const styles = await call('list_styles', { mode: 'light', family: 'corporativo' });
@@ -119,6 +119,28 @@ ok('el .mmd es v2 con 3 páginas y snapshots falsos', doc.version === 2 && doc.p
 const val = await call('validate_project', { path: created.mmdPath });
 ok('validate_project: ok y sin errores', val.ok && val.errors.length === 0, `avisos: ${val.warnings.map((w) => w.code).join(',') || 'ninguno'}`);
 
+// ---- T18: el HTML final con datos reales
+const xOf = (html, id) => new RegExp(`id="e-${id}"[^>]*style="--x:([\\d.]+)%`).exec(html)?.[1];
+ok('create_dashboard devuelve htmlPath y el archivo existe', created.htmlPath && created.htmlPath.endsWith('ventas-2026.html') && fs.existsSync(created.htmlPath), created.htmlPath);
+const html0 = fs.readFileSync(created.htmlPath, 'utf8');
+ok('el HTML es autocontenido (sin red) y trae los 3 nombres de página', !/(src|href)="https?:/.test(html0) && ['Resumen', 'Productos', 'Clientes'].every((n) => html0.includes(`>${n}<`)), `${(html0.length / 1024).toFixed(0)} KB`);
+ok('el HTML NO se copia a la carpeta compartida (lleva datos reales)', !fs.existsSync(path.join(home, 'proyectos', 'ventas-2026.html')) && fs.readdirSync(path.join(home, 'proyectos')).every((f) => !f.endsWith('.html')));
+const home0 = xOf(html0, 'kpi-1');
+
+// el usuario mueve un KPI y agrega un elemento nuevo: el HTML refleja el cambio
+const moved = JSON.parse(fs.readFileSync(created.mmdPath, 'utf8'));
+moved.pages[0].elements.find((e) => e.id === 'kpi-1').x = 100;
+fs.writeFileSync(created.mmdPath, JSON.stringify(moved, null, 2));
+const rbMoved = await call('rebuild_dashboard', { mmdPath: created.mmdPath });
+const html1 = fs.readFileSync(created.htmlPath, 'utf8');
+ok('rebuild_dashboard re-genera el HTML y refleja el elemento movido', rbMoved.htmlPath === created.htmlPath && xOf(html1, 'kpi-1') === String(Math.round((100 / 1440) * 10000) / 100) && home0 !== xOf(html1, 'kpi-1'), `antes ${home0}% → ahora ${xOf(html1, 'kpi-1')}%`);
+const bh = await call('build_html', { mmdPath: created.mmdPath, outPath: 'salida/ventas-copia.html', lang: 'es' });
+ok('build_html escribe en la ruta pedida y reporta páginas/elementos', fs.existsSync(bh.htmlPath) && bh.pages === 3 && bh.elements > 20 && bh.filtersLive === true && bh.fonts.length >= 1, `${bh.pages} páginas, ${bh.elements} elementos, fuentes: ${bh.fonts.join(',')}, ${(bh.bytes / 1024).toFixed(0)} KB`);
+const refuse = await client.callTool({ name: 'build_html', arguments: { mmdPath: created.mmdPath, outPath: path.join(home, 'proyectos', 'x.html') } });
+ok('build_html rechaza guardar el HTML (datos reales) en la carpeta compartida', refuse.isError === true && /carpeta compartida/.test(refuse.content?.[0]?.text ?? ''), (refuse.content?.[0]?.text ?? '').slice(0, 90));
+const refuse2 = await client.callTool({ name: 'build_html', arguments: { mmdPath: created.mmdPath, outPath: '../fuera.html' } });
+ok('build_html rechaza rutas fuera de la carpeta de trabajo', refuse2.isError === true, (refuse2.content?.[0]?.text ?? '').slice(0, 80));
+
 // el usuario "edita" el .mmd: agrega un elemento de datos nuevo sin datos y la IA reconstruye
 const edited = JSON.parse(mmdText);
 edited.pages[0].elements.push({ id: 'nuevo-1', kind: 'component', componentType: 'chart-pie', x: 24, y: 1200, width: 336, height: 300, rotation: 0, label: 'Ventas por producto', note: '', style: {}, props: {} });
@@ -133,6 +155,8 @@ ok('rebuild_dashboard ya no tiene elementos sin datos', rb.missingData.length ==
 const after = JSON.parse(fs.readFileSync(created.mmdPath, 'utf8'));
 const nuevo = after.pages[0].elements.find((e) => e.id === 'nuevo-1');
 ok('el elemento nuevo quedó con dato falso y props', nuevo.data.snapshot.synthetic === true && nuevo.props.items.split(',').length >= 3, nuevo.props.items);
+const html2 = fs.readFileSync(created.htmlPath, 'utf8');
+ok('el HTML incluye el elemento agregado (con sus datos reales)', html2.includes('id="e-nuevo-1"') && html2.length > html1.length, '');
 
 // estilo propio por MCP
 const st = await call('create_style', { tokens: { id: 'marca-demo', name: { es: 'Marca demo', en: 'Demo brand' }, mode: 'light', palette: { background: 'rgb(250,250,252)', surface: '#fff', text: '#111', primary: 'teal' } }, source: 'prueba e2e' });

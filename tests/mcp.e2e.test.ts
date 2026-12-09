@@ -25,12 +25,12 @@ describe('servidor empaquetado', () => {
     expect(pkgs).not.toContain('konva');
   });
 
-  it('cliente MCP real: lista las 11 herramientas y hace profile → query → create_dashboard → validate → rebuild → set_element_data → create_style', () => {
+  it('cliente MCP real: lista las 12 herramientas y hace profile → query → create_dashboard → html → rebuild → set_element_data → create_style', () => {
     const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mmd-e2e-')), 'salida');
     const log = execFileSync(process.execPath, [path.join(root, 'mcp', 'e2e', 'demo.mjs'), out], { cwd: root, encoding: 'utf8', timeout: 100_000 });
     expect(log).not.toMatch(/FALLA/);
     expect(log).toMatch(/Resumen: (\d+)\/\1 OK/);
-    expect(log).toContain('lista las 11 herramientas del contrato');
+    expect(log).toContain('lista las 12 herramientas del contrato');
     expect(fs.existsSync(path.join(out, 'trabajo', 'meet-my-data', 'ventas-2026', 'ventas-2026.mmd'))).toBe(true);
     expect(fs.existsSync(path.join(out, 'compartida', 'proyectos', 'ventas-2026.mmd'))).toBe(true);
   }, 120_000);
