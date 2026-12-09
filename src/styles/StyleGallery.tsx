@@ -1,18 +1,21 @@
 // Muestrario de estilos ("tarjetas de pintura"). DUEÑO: Mez.
 // Al pasar el mouse: useUiStore.setPreviewStyle(id) (el lienzo se pinta con ese estilo).
 // Al hacer clic: useDocStore.setStyle({ baseStyleId: id }).
-import { memo, useCallback, useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { Blend, Check, Download } from 'lucide-react';
-import { hasMix, listFamilies, listStyles, listUses, MIX_PARTS, mixParts, selectionId, withMixPart } from './catalog';
+import { memo, useCallback, useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type DragEvent, type KeyboardEvent } from 'react';
+import { AlertTriangle, Blend, Check, Download, FileOutput, Plus, Trash2, Upload, X } from 'lucide-react';
+import { hasMix, listDocStyles, listFamilies, listStyles, listUses, MIX_PARTS, mixParts, registryVersion, selectionId, subscribeRegistry, withMixPart } from './catalog';
 import { MixPanel, MixStatus } from './StyleMix';
 import { fontStack } from './fontStack';
 import { ensureStyleFonts } from './fonts';
 import { useDocStore } from '../store/doc';
 import { useUiStore } from '../store/ui';
-import { useT } from '../i18n';
+import { translate, useT } from '../i18n';
 import { cardPaintFor, shadowCss } from '../render/paint';
 import { rngFor } from '../render/seed';
-import { exportStyleGuide } from '../ui/fileActions';
+import { exportStyleFile, exportStyleGuide, importStyleFiles, importStyleFromDialog } from '../ui/fileActions';
+import { askConfirm } from '../ui/dialogs';
+import { describeIssue } from '../export/styleFile';
+import { addEmbeddedToUserStyles, removeUserStyle, useUserStyles } from './userStyles';
 import type { StyleFamily, StylePart, StyleTokens, StyleUse } from '../types/style';
 
 type ModeFilter = 'all' | 'light' | 'dark';
@@ -83,7 +86,7 @@ export function StyleMini({ tokens, kpiLabel }: { tokens: StyleTokens; kpiLabel:
   );
 }
 
-function StyleCardImpl({ st, active, isBase, roles, onPick }: { st: StyleTokens; active: boolean; isBase: boolean; roles: string; onPick: (id: string) => void }) {
+function StyleCardImpl({ st, active, isBase, roles, onPick, own }: { st: StyleTokens; active: boolean; isBase: boolean; roles: string; onPick: (id: string) => void; own?: 'mine' | 'project' }) {
   const t = useT();
   const lang = useUiStore((s) => s.lang);
   const setPreview = useUiStore((s) => s.setPreviewStyle);
@@ -110,6 +113,8 @@ function StyleCardImpl({ st, active, isBase, roles, onPick }: { st: StyleTokens;
   return (
     <div
       className={active ? 'sg-card active' : roles || isBase ? 'sg-card involved' : 'sg-card'}
+      data-style-id={st.id}
+      data-own={own ?? undefined}
       role="button"
       tabIndex={0}
       aria-pressed={active}
@@ -121,6 +126,7 @@ function StyleCardImpl({ st, active, isBase, roles, onPick }: { st: StyleTokens;
       onClick={() => onPick(st.id)}
       onKeyDown={onKey}
     >
+      {own && <span className={own === 'mine' ? 'sg-own' : 'sg-own project'}>{own === 'mine' ? t('styles.mine.badge') : t('styles.mine.badgeProject')}</span>}
       {active && (
         <span className="sg-badge">
           <Check size={12} strokeWidth={3} />
@@ -169,20 +175,36 @@ function StyleCardImpl({ st, active, isBase, roles, onPick }: { st: StyleTokens;
           </div>
         )}
         <div className="sg-actions">
-          <button
-            type="button"
-            className={only ? 'sg-dl on' : 'sg-dl'}
-            title={t('styles.useOnlyTip')}
-            aria-expanded={only}
-            onClick={(e) => {
-              e.stopPropagation();
-              setOnly(!only);
-            }}
-            onKeyDown={(e) => e.stopPropagation()}
-          >
-            <Blend size={13} />
-            {t('styles.useOnly')}
-          </button>
+          {own === 'project' ? (
+            <button
+              type="button"
+              className="sg-dl primary"
+              title={t('styles.mine.addTip')}
+              onClick={(e) => {
+                e.stopPropagation();
+                void addEmbeddedToUserStyles(st);
+              }}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              <Plus size={13} />
+              {t('styles.mine.add')}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={only ? 'sg-dl on' : 'sg-dl'}
+              title={t('styles.useOnlyTip')}
+              aria-expanded={only}
+              onClick={(e) => {
+                e.stopPropagation();
+                setOnly(!only);
+              }}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              <Blend size={13} />
+              {t('styles.useOnly')}
+            </button>
+          )}
           <button
             type="button"
             className="sg-dl"
@@ -196,6 +218,38 @@ function StyleCardImpl({ st, active, isBase, roles, onPick }: { st: StyleTokens;
             <Download size={13} />
             {t('styles.download')}
           </button>
+          {own === 'mine' && (
+            <>
+              <button
+                type="button"
+                className="sg-dl"
+                data-action="export-style"
+                title={t('styles.mine.exportTip')}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void exportStyleFile(st.id);
+                }}
+                onKeyDown={(e) => e.stopPropagation()}
+              >
+                <FileOutput size={13} />
+                {t('styles.mine.export')}
+              </button>
+              <button
+                type="button"
+                className="sg-dl danger"
+                data-action="delete-style"
+                title={t('styles.mine.deleteTip')}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void confirmDeleteStyle(st);
+                }}
+                onKeyDown={(e) => e.stopPropagation()}
+              >
+                <Trash2 size={13} />
+                {t('styles.mine.delete')}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -203,6 +257,114 @@ function StyleCardImpl({ st, active, isBase, roles, onPick }: { st: StyleTokens;
 }
 
 const StyleCard = memo(StyleCardImpl);
+
+/** Pide confirmación y borra un estilo de Mis estilos. */
+async function confirmDeleteStyle(st: StyleTokens): Promise<void> {
+  const ui = useUiStore.getState();
+  const tt = (k: string, v?: Record<string, string | number>) => translate(ui.lang, k, v);
+  const usedNow = useDocStore.getState().doc.style;
+  const inUse = usedNow.baseStyleId === st.id || Object.values(usedNow.mix ?? {}).includes(st.id);
+  const ok = await askConfirm({
+    title: tt('styles.mine.deleteTitle', { name: st.name[ui.lang] }),
+    message: tt(inUse ? 'styles.mine.deleteBodyInUse' : 'styles.mine.deleteBody'),
+    confirmLabel: tt('styles.mine.delete'),
+    cancelLabel: tt('file.discard.cancel'),
+    danger: true,
+  });
+  if (ok) await removeUserStyle(st.id);
+}
+
+/** Resultado de cada importación: qué se corrigió o por qué no se pudo leer. */
+function ImportReports() {
+  const t = useT();
+  const lang = useUiStore((s) => s.lang);
+  const reports = useUserStyles((s) => s.reports);
+  const dismiss = useUserStyles((s) => s.dismissReport);
+  const visible = reports.filter((r) => !r.ok || r.warnings.length > 0 || r.failure);
+  if (visible.length === 0) return null;
+  return (
+    <div className="sg-reports" role="status">
+      {visible.map((r) => (
+        <div key={r.key} className={r.ok ? 'sg-report' : 'sg-report bad'}>
+          <div className="sg-report-head">
+            {r.ok ? <Check size={14} /> : <AlertTriangle size={14} />}
+            <strong>{r.ok ? t('styles.mine.fixed', { name: r.styleName?.[lang] ?? r.fileName }) : t('styles.mine.cantRead', { file: r.fileName })}</strong>
+            <button type="button" className="sg-x" aria-label={t('styles.mine.dismiss')} title={t('styles.mine.dismiss')} onClick={() => dismiss(r.key)}>
+              <X size={13} />
+            </button>
+          </div>
+          <ul>
+            {r.failure && <li>{r.failure}</li>}
+            {r.errors.map((e, i) => (
+              <li key={`e${i}`}>{describeIssue(e, lang)}</li>
+            ))}
+            {r.warnings.map((w, i) => (
+              <li key={`w${i}`}>{describeIssue(w, lang)}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Sección "Mis estilos": importar, tarjetas propias y los estilos incrustados del proyecto que aún no están guardados. */
+function MyStyles({ current, mixed, onPick }: { current: string; mixed: boolean; onPick: (id: string) => void }) {
+  const t = useT();
+  const items = useUserStyles((s) => s.items);
+  const root = useUserStyles((s) => s.root);
+  const ver = useSyncExternalStore(subscribeRegistry, registryVersion, registryVersion);
+  const mine = useMemo(() => items.map((i) => i.tokens), [items]);
+  const fromProject = useMemo(() => {
+    const have = new Set(mine.map((s) => s.id));
+    return listDocStyles().filter((s) => !have.has(s.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mine, ver]);
+  useEffect(() => {
+    for (const s of [...mine, ...fromProject]) void ensureStyleFonts(s);
+  }, [mine, fromProject]);
+
+  return (
+    <section className="sg-mine" aria-label={t('styles.mine.title')} data-section="mine">
+      <h3 className="sg-group-title">
+        {t('styles.mine.title')}
+        {mine.length > 0 && <span className="sg-mine-count">{mine.length}</span>}
+      </h3>
+      <div className="sg-mine-bar">
+        <button type="button" className="mmd-btn primary sg-import" data-action="import-style" onClick={() => void importStyleFromDialog()}>
+          <Upload size={14} />
+          {t('styles.mine.import')}
+        </button>
+      </div>
+      <ImportReports />
+      {mine.length === 0 && (
+        <p className="sg-mine-empty">
+          {t(root ? 'styles.mine.emptyDesktop' : 'styles.mine.empty')}
+          {root && <code>{`${root.replace(/[\\/]+$/, '')}/estilos`}</code>}
+        </p>
+      )}
+      {mine.length > 0 && (
+        <div className="sg-grid">
+          {mine.map((st) => (
+            <StyleCard key={st.id} st={st} own="mine" active={!mixed && st.id === current} isBase={mixed && st.id === current} roles="" onPick={onPick} />
+          ))}
+        </div>
+      )}
+      {fromProject.length > 0 && (
+        <div className="sg-project" data-section="project">
+          <p className="sg-project-hint">{t('styles.mine.fromProjectHint')}</p>
+          <div className="sg-grid">
+            {fromProject.map((st) => (
+              <StyleCard key={st.id} st={st} own="project" active={!mixed && st.id === current} isBase={mixed && st.id === current} roles="" onPick={onPick} />
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+const isStyleFile = (f: File) => /\.mmstyle$/i.test(f.name);
 
 export function StyleGallery() {
   const t = useT();
@@ -238,11 +400,38 @@ export function StyleGallery() {
   const groups = families.map((f) => ({ f, items: filtered.filter((s) => s.family === f) })).filter((g) => g.items.length > 0);
   const filtering = family !== 'all' || use !== 'all' || mode !== 'all';
 
+  // Soltar un .mmstyle sobre el muestrario lo importa
+  const [dragging, setDragging] = useState(false);
+  const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
+  const onDragOver = (e: DragEvent) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    setDragging(true);
+  };
+  const onDrop = (e: DragEvent) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    setDragging(false);
+    const files = Array.from(e.dataTransfer.files).filter(isStyleFile);
+    if (files.length) void importStyleFiles(files);
+    else useUiStore.getState().showToast(t('styles.mine.dropWrong'));
+  };
+
   return (
-    <div className="sg">
+    <div
+      className={dragging ? 'sg dragging' : 'sg'}
+      onDragOver={onDragOver}
+      onDragLeave={(e) => {
+        if (e.currentTarget === e.target || !e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+      }}
+      onDrop={onDrop}
+    >
       <p className="sg-hint">{t('styles.hint')}</p>
       <MixStatus />
       <MixPanel />
+      <MyStyles current={current} mixed={mixed} onPick={onPick} />
+      {dragging && <div className="sg-drop">{t('styles.mine.drop')}</div>}
       <div className="sg-filters">
         <div className="sg-chips" role="group" aria-label={t('styles.filter.family')}>
           <button className={family === 'all' ? 'sg-chip on' : 'sg-chip'} aria-pressed={family === 'all'} onClick={() => setFamily('all')}>
