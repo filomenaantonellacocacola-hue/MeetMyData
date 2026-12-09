@@ -1,2 +1,4 @@
 # Los datos de prueba del MCP se guardan byte a byte (sin conversión de saltos de línea)
 mcp/fixtures/** -text
+# Generado por mcp/build.mjs: sin conversión de saltos de línea
+mcp/src/html/runtime.generated.ts -text
