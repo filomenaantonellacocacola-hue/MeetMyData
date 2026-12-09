@@ -210,6 +210,10 @@
 .sg-report.bad { background: #fef2f2; border-color: #fecaca; color: #7f1d1d; }
 .sg-report-head { display: flex; align-items: center; gap: 6px; }
 .sg-report-head strong { flex: 1; min-width: 0; font-size: 12px; }
+.sg-report-plain { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; }
+.sg-report-detail { margin-top: 6px; }
+.sg-report-detail summary { cursor: pointer; font-size: 11.5px; font-weight: 600; text-decoration: underline; width: fit-content; }
+.sg-report-detail[open] summary { margin-bottom: 4px; }
 .sg-report ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; line-height: 1.4; max-height: 190px; overflow-y: auto; }
 .sg-x { flex: none; display: inline-flex; padding: 3px; border: none; background: transparent; border-radius: 6px; cursor: pointer; color: inherit; }
 .sg-x:hover { background: rgba(0, 0, 0, 0.08); }

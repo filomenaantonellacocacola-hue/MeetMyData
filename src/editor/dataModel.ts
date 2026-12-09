@@ -2,7 +2,7 @@
 // "valores de ejemplo desactualizados", propagar el cambio de nombre de una columna, describir un enlace
 // en una frase y partir una fila de encabezados pegada de Excel/CSV. Sin React ni store (lo usa doc.ts). DUEÑA: Astra.
 import type {
-  Aggregation, ComponentType, DashElement, DataBinding, DataField, DataFieldType, DataSnapshot, DataSource, MMDDocument, TimeGrain,
+  Aggregation, ComponentType, DashElement, DataBinding, DataField, DataFieldType, DataSource, MMDDocument, TimeGrain,
 } from '../types/document';
 
 // ---- qué moldes llevan datos ------------------------------------------------------------------------
@@ -80,9 +80,6 @@ export function emptySource(id: string, name: string): DataSource {
 /** Los campos del enlace que, al cambiar, hacen que el resultado calculado (snapshot) ya no corresponda. */
 const STRUCTURAL: (keyof DataBinding)[] = ['sourceId', 'measures', 'dimensions', 'timeGrain', 'calc', 'filters', 'sort', 'limit'];
 
-/** `snapshot` con la marca de desactualizado. `stale` NO está en el contrato (src/types): es un agregado
- *  tolerado (el lector del .mmd conserva las claves extra) hasta que el Lead decida si pasa a DataSnapshot. */
-export type MaybeStale = DataSnapshot & { stale?: boolean };
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
@@ -92,7 +89,7 @@ export function nextBinding(prev: DataBinding, patch: Partial<DataBinding>): Dat
   const next: DataBinding = { ...prev, ...patch };
   for (const k of Object.keys(next) as (keyof DataBinding)[]) if (next[k] === undefined) delete next[k];
   if (prev.snapshot && !('snapshot' in patch) && STRUCTURAL.some((k) => !same(prev[k], next[k]))) {
-    next.snapshot = { ...prev.snapshot, stale: true } as MaybeStale;
+    next.snapshot = { ...prev.snapshot, stale: true };
   }
   return next;
 }
@@ -104,7 +101,7 @@ const norm = (s: string) => s.trim().toLowerCase();
 
 /** ¿Los valores de ejemplo ya no corresponden a la consulta? (marcado al editar, o columnas distintas a las esperadas). */
 export function snapshotStale(b: DataBinding | undefined): boolean {
-  const s = b?.snapshot as MaybeStale | undefined;
+  const s = b?.snapshot;
   if (!b || !s) return false;
   if (s.stale === true) return true;
   const want = expectedColumns(b).map(norm);

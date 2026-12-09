@@ -7,10 +7,11 @@ import { useUiStore } from '../store/ui';
 import { core } from './core';
 import { editor } from './editor';
 import { styles } from './styles';
+import { dataTexts } from './data';
 
 export type Dict = Record<Lang, Record<string, string>>;
 
-const dicts: Dict[] = [core, editor, styles];
+const dicts: Dict[] = [core, editor, styles, dataTexts];
 
 export function translate(lang: Lang, key: string, vars?: Record<string, string | number>): string {
   let text: string | undefined;

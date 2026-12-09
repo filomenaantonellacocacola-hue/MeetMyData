@@ -8,7 +8,7 @@ import { exportCanvasImage } from '../lib/canvasExport';
 import { STYLE_EXT } from '../types/document';
 import { resolveTokens, getStyle, listStyles, listUserStyles, lookupStyle } from '../styles/catalog';
 import { importStyleText, useUserStyles } from '../styles/userStyles';
-import { planMarkdown, docSlug } from '../export/markdown';
+import { planMarkdown, docSlug, pageImageNames } from '../export/markdown';
 import { serializeStyleFile, styleFileName } from '../export/styleFile';
 import { styleCatalogFileName, styleCatalogMarkdown } from '../export/styleCatalogMd';
 import { guideSlug, styleCss, styleGuideMarkdown } from '../export/styleGuide';
@@ -39,7 +39,37 @@ const localDate = () => {
 };
 
 // ------------------------------------------------------------------ exportaciones
-/** Plano para IA: <slug>.md + <slug>.png + <slug>_assets/<imágenes>. */
+const settle = () =>
+  new Promise<void>((resolve) => {
+    // dos cuadros de animación para que Konva pinte la página; con la ventana oculta los cuadros no corren: tope de tiempo
+    const done = () => setTimeout(resolve, 40);
+    const t = setTimeout(done, 250);
+    requestAnimationFrame(() => requestAnimationFrame(() => (clearTimeout(t), done())));
+  });
+
+/** Una imagen PNG por página (en el orden de doc.pages). Cambia de página para pintarla y deja todo como estaba
+ *  (página activa y selección); no toca el historial ni marca el documento como modificado. */
+export async function exportPagePngs(pixelRatio = 1): Promise<string[]> {
+  const first = useDocStore.getState();
+  const { doc } = first;
+  if (doc.pages.length <= 1) return [await exportCanvasImage({ pixelRatio })];
+  const originalPage = first.activePageId;
+  const originalSel = first.selectedIds;
+  const out: string[] = [];
+  try {
+    for (const p of doc.pages) {
+      useDocStore.getState().setActivePage(p.id);
+      await settle();
+      out.push(await exportCanvasImage({ pixelRatio }));
+    }
+  } finally {
+    useDocStore.getState().setActivePage(originalPage);
+    useDocStore.getState().select(originalSel.filter((id) => useDocStore.getState().doc.pages.find((q) => q.id === originalPage)?.elements.some((e) => e.id === id)));
+  }
+  return out;
+}
+
+/** Plano para IA: <slug>.md + una imagen por página (<slug>.png, o <slug>-p1.png, <slug>-p2.png…) + <slug>_assets/<imágenes>. */
 export async function exportPlan(): Promise<void> {
   await once(async () => {
     try {
@@ -47,13 +77,14 @@ export async function exportPlan(): Promise<void> {
       const { doc } = useDocStore.getState();
       const slug = docSlug(doc);
       const tokens = resolveTokens(doc.style);
-      const plan = planMarkdown(doc, tokens, { appVersion: APP_VERSION, date: localDate(), imageName: `${slug}.png`, assetsDir: `${slug}_assets` });
-      const png = await exportCanvasImage({ pixelRatio: 1 });
+      const imageNames = pageImageNames(doc, slug);
+      const plan = planMarkdown(doc, tokens, { appVersion: APP_VERSION, date: localDate(), imageName: imageNames[0], imageNames, assetsDir: `${slug}_assets` });
+      const pngs = await exportPagePngs(1);
       const res = await saveFiles({
         defaultName: `${slug}.md`,
         filters: [{ name: 'Markdown', extensions: ['md'] }],
         main: { text: plan.markdown },
-        extras: [{ relPath: `${slug}.png`, base64: dataUrlToBase64(png) }, ...plan.assets.map((a) => ({ relPath: a.relPath, base64: a.base64 }))],
+        extras: [...plan.pageImages.map((p, i) => ({ relPath: p.fileName, base64: dataUrlToBase64(pngs[i]) })), ...plan.assets.map((a) => ({ relPath: a.relPath, base64: a.base64 }))],
       });
       if (!res.canceled) toast(t('export.done', { path: shownPath(res) || `${slug}.md` }));
     } catch (e) {

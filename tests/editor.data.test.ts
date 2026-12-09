@@ -2,12 +2,12 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { useDocStore, createEmptyDocument } from '../src/store/doc';
 import {
   applyFieldRenames, bindingIssues, describeBinding, expectedColumns, isDataElement, looksLikeSecret, needsOf, newSourceId, nextBinding,
-  parseHeaderLine, snapshotStale, sourceUsers, type MaybeStale,
+  parseHeaderLine, snapshotStale, sourceUsers,
 } from '../src/editor/dataModel';
 import { parseProject, serializeProject } from '../src/export/project';
 import { translate } from '../src/i18n';
 import { editor } from '../src/i18n/editor';
-import type { ComponentElement, DataBinding, DataSource, DashElement } from '../src/types/document';
+import type { ComponentElement, DataBinding, DataSnapshot, DataSource, DashElement } from '../src/types/document';
 
 const st = () => useDocStore.getState();
 const tr = (key: string, vars?: Record<string, string | number>) => translate('es', key, vars);
@@ -151,7 +151,7 @@ describe('datos de un elemento', () => {
 });
 
 describe('valores de ejemplo desactualizados', () => {
-  const snap = (cols: string[]): MaybeStale => ({ columns: cols, rows: [cols.map((_, i) => i + 1)], computedAt: 'x', synthetic: true });
+  const snap = (cols: string[]): DataSnapshot => ({ columns: cols, rows: [cols.map((_, i) => i + 1)], computedAt: 'x', synthetic: true });
 
   it('expectedColumns: dimensiones y luego medidas (nombre visible o columna)', () => {
     expect(expectedColumns(bind({ dimensions: ['fecha'], measures: [{ field: 'importe', agg: 'sum', label: 'Ventas' }] }))).toEqual(['fecha', 'Ventas']);
