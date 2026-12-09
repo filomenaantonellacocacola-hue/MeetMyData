@@ -6,6 +6,7 @@ import { descending, mulberry32, hashString, rngFor } from '../seed';
 import { num, short, type Box, type Ctx } from '../theme';
 import { HLine, RRect, Txt } from '../prims';
 import { labelSize } from './axes';
+import { levelsFromView, type DataView } from '../dataView';
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
@@ -84,6 +85,17 @@ interface Cell {
   level: number;
 }
 
+const regionCache = new Map<string, { cells: Cell[]; aspect: number }>();
+function regionsFor(id: string): { cells: Cell[]; aspect: number } {
+  let r = regionCache.get(id);
+  if (!r) {
+    r = buildRegions(id);
+    if (regionCache.size > 200) regionCache.clear();
+    regionCache.set(id, r);
+  }
+  return r;
+}
+
 function buildRegions(id: string): { cells: Cell[]; aspect: number } {
   const rng = rngFor(id, 'map');
   const COLS = 9;
@@ -120,8 +132,9 @@ function buildRegions(id: string): { cells: Cell[]; aspect: number } {
   return { cells, aspect: COLS / ROWS };
 }
 
-export function MapChart({ ctx, box }: { ctx: Ctx; box: Box }) {
-  const { cells, aspect } = buildRegions(ctx.el.id);
+export function MapChart({ ctx, box, view }: { ctx: Ctx; box: Box; view?: DataView }) {
+  const { cells, aspect } = regionsFor(ctx.el.id);
+  const levels = view ? levelsFromView(view, cells.length) : null;
   const size = labelSize(ctx);
   const scaleBar = box.h >= 130 && box.w >= 150;
   const barH = scaleBar ? size + 8 : 0;
@@ -151,7 +164,7 @@ export function MapChart({ ctx, box }: { ctx: Ctx; box: Box }) {
   return (
     <Group listening={false}>
       {cells.map((c, i) => (
-        <Line key={i} points={c.pts.map((v, k) => (k % 2 === 0 ? ox + v * sx : oy + v * sy))} closed fill={colors[c.level]} stroke={bordered ? ctx.c.border : ctx.card.fill} strokeWidth={bordered ? 1.5 : 1.2} lineJoin="round" listening={false} />
+        <Line key={i} points={c.pts.map((v, k) => (k % 2 === 0 ? ox + v * sx : oy + v * sy))} closed fill={colors[levels ? levels[i] : c.level]} stroke={bordered ? ctx.c.border : ctx.card.fill} strokeWidth={bordered ? 1.5 : 1.2} lineJoin="round" listening={false} />
       ))}
       {barNodes}
     </Group>

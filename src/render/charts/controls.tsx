@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Circle, Group, Line, Rect } from 'react-konva';
 import { alpha, readableOn } from '../color';
-import { str, type Ctx } from '../theme';
+import { num, str, type Ctx } from '../theme';
 import { Dot, HLine, RRect, Txt } from '../prims';
 import { Legend, labelSize, textW } from './axes';
 
@@ -32,6 +32,12 @@ function CalendarIcon({ x, y, s, color }: { x: number; y: number; s: number; col
       <Line points={[x + s * 0.72, y, x + s * 0.72, y + s * 0.24]} stroke={color} strokeWidth={sw} lineCap="round" listening={false} />
     </Group>
   );
+}
+
+/** Opción activa de Pestañas / Menú lateral: props.active (índice, desde 0); sin ella, la primera. */
+export function activeOf(ctx: Ctx, count: number): number {
+  const a = Math.round(num(ctx.props, 'active', 0));
+  return a >= 0 && a < count ? a : 0;
 }
 
 // ---------------------------------------------------------------- encabezado
@@ -84,7 +90,7 @@ export function SidebarMenu({ ctx }: { ctx: Ctx }) {
   const compact = w < 90;
   items.slice(0, maxRows).forEach((it, i) => {
     const y = pad + brandH + i * rowH;
-    const active = i === 0;
+    const active = i === activeOf(ctx, items.length);
     const color = active ? ctx.c.primary : ctx.c.muted;
     nodes.push(
       active ? <RRect key={`b${i}`} x={pad - 4} y={y} w={w - pad * 2 + 8} h={rowH - 4} r={Math.min(ctx.t.shape.radius, 10)} fill={alpha(ctx.c.primary, ctx.t.mode === 'dark' ? 0.2 : 0.12)} stroke={ctx.c.primary} sw={ctx.t.shape.borderWidth >= 2 ? 1.5 : 0} /> : null,
@@ -130,7 +136,7 @@ export function TabsBar({ ctx }: { ctx: Ctx }) {
     const iw = tw + padX * 2;
     if (x + Math.min(iw, 40) > w - ctx.pad) return;
     const room = Math.min(iw, w - ctx.pad - x);
-    const active = i === 0;
+    const active = i === activeOf(ctx, items.length);
     if (pill) {
       if (active) nodes.push(<RRect key={`p${i}`} x={x} y={(h - ph) / 2} w={room} h={ph} r={ph / 2} fill={ctx.c.primary} />);
       nodes.push(<Txt key={`t${i}`} x={x} y={(h - ph) / 2} w={room} h={ph} valign="middle" align="center" text={it} size={size} weight={active ? ctx.hw : 500} color={active ? readableOn(ctx.c.primary) : ctx.c.muted} family={ctx.fam.body} upper={upper} ls={ctx.t.typography.letterSpacing * 0.6} />);

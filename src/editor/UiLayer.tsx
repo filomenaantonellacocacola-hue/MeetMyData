@@ -15,7 +15,8 @@ import { snapEnabled, snapPoint, snapThreshold, currentSnapTargets } from './act
 import { PENCIL_TENSION, scaleFreehand } from './pencil';
 import { useViewStore } from './view';
 import { useT } from '../i18n';
-import { bindingIssues, describeBinding } from './dataModel';
+import { bindingIssues, describeBinding, snapshotStale } from './dataModel';
+import { useActiveTokens } from '../lib/useActiveTokens';
 
 export const GUIDE_COLOR = '#e5007e';
 let accentCache: string | null = null;
@@ -158,6 +159,8 @@ export function UiLayer({ getNode, marquee, draft }: Props) {
   const hover = hoverId && tool === 'select' && !selectedIds.includes(hoverId) ? elements.find((e) => e.id === hoverId) : undefined;
   const notes = elements.filter((e) => !e.hidden && e.note.trim() !== '');
   const dataEls = elements.filter((e) => !e.hidden && e.data);
+  const staleEls = dataEls.filter((e) => snapshotStale(e.data));
+  const tokens = useActiveTokens();
   const dataSources = useDocStore((s) => s.doc.dataSources);
   const dataDoc = useMemo(() => ({ dataSources }), [dataSources]);
   const t = useT();
@@ -253,6 +256,17 @@ export function UiLayer({ getNode, marquee, draft }: Props) {
           strokeScaleEnabled={false}
           listening={false}
         />
+      ))}
+
+      {/* valores por recalcular: velo suave + rótulo, solo en el editor (esta capa no se exporta) */}
+      {staleEls.map((el) => (
+        <Group key={'stale-' + el.id} name="mmd-stale" x={el.x} y={el.y} rotation={el.rotation} listening={false}>
+          <Rect width={el.width} height={el.height} fill={tokens.palette.surface} opacity={0.5} listening={false} />
+          <Group x={0} y={Math.max(0, el.height - 22 * px)} scaleX={px} scaleY={px} listening={false}>
+            <Rect x={6} y={2} width={Math.min(Math.max(40, el.width / px - 12), 108)} height={18} cornerRadius={9} fill="#f59e0b" listening={false} />
+            <Text x={6} y={2} width={Math.min(Math.max(40, el.width / px - 12), 108)} height={18} align="center" verticalAlign="middle" text={t('data.render.stale')} fontSize={10.5} fontStyle="600" fill="#ffffff" wrap="none" ellipsis listening={false} />
+          </Group>
+        </Group>
       ))}
 
       {/* insignias de datos: un cilindro arriba a la izquierda; con el puntero encima, "Fuente · cálculo por dimensión".
