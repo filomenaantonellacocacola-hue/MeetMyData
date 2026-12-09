@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { UserError } from '../errors';
+import { resolveUserPath } from '../paths';
 import { decodeText, parseCsv } from './csv';
 import { inferColumn, cleanName } from './infer';
 import { detectHeaderRow, tableLike } from './header';
@@ -14,7 +15,7 @@ export const MAX_ROWS = 2_000_000;
 export type DataKind = 'csv' | 'excel' | 'json';
 
 export function resolveDataPath(p: string, cwd = process.cwd()): string {
-  return path.isAbsolute(p) ? path.normalize(p) : path.resolve(cwd, p);
+  return resolveUserPath(p, cwd);
 }
 
 function sniffKind(file: string, head: Buffer): DataKind {
@@ -62,14 +63,14 @@ function readJson(text: string): Raw {
   try {
     data = JSON.parse(text.replace(/^\uFEFF/, ''));
   } catch {
-    throw new UserError('El archivo JSON no es válido (no se pudo leer).', 'The JSON file is not valid.', 'json');
+    throw new UserError('El archivo JSON no es válido (no se pudo leer). Revisa comas y comillas, o expórtalo de nuevo como JSON o CSV.', 'The JSON file is not valid. Check commas and quotes, or export it again as JSON or CSV.', 'json');
   }
   let arr: unknown = data;
   if (data && typeof data === 'object' && !Array.isArray(data)) {
     const o = data as Record<string, unknown>;
     arr = o.data ?? o.rows ?? o.records ?? o.items ?? Object.values(o).find(Array.isArray);
   }
-  if (!Array.isArray(arr)) throw new UserError('El JSON debe ser un arreglo de objetos (o {"data":[...]}).', 'The JSON must be an array of objects (or {"data":[...]}).', 'json');
+  if (!Array.isArray(arr)) throw new UserError('El JSON debe ser un arreglo de objetos (o {"data":[...]}). Expórtalo como lista de registros o conviértelo a CSV.', 'The JSON must be an array of objects (or {"data":[...]}). Export it as a list of records or convert it to CSV.', 'json');
   if (arr.length && Array.isArray(arr[0])) return fromGrid(arr as Cell[][]);
   const keys: string[] = [];
   const seen = new Set<string>();
@@ -124,10 +125,10 @@ export function tableFromBuffer(buf: Buffer, file: string, opts: { sheet?: strin
       if (e instanceof XlsxError) {
         if (e.code === 'noSheet') {
           const names = (() => { try { return openXlsx(new Uint8Array(buf)).sheets.join(', '); } catch { return ''; } })();
-          throw new UserError(`No existe la hoja «${String(opts.sheet)}». Hojas disponibles: ${names}.`, `Sheet "${String(opts.sheet)}" does not exist. Available sheets: ${names}.`, 'sheet');
+          throw new UserError(`No existe la hoja «${String(opts.sheet)}». Hojas disponibles: ${names}. Elige una y pásala en "sheet".`, `Sheet "${String(opts.sheet)}" does not exist. Available sheets: ${names}. Choose one and pass it in "sheet".`, 'sheet');
         }
         if (e.code === 'xls') throw new UserError(`«${path.basename(file)}» es un Excel antiguo o protegido con contraseña; guárdalo como .xlsx sin contraseña o como CSV.`, `"${path.basename(file)}" is an old or password-protected Excel file; save it as .xlsx without a password, or as CSV.`, 'xls');
-        throw new UserError(`«${path.basename(file)}» no parece un .xlsx válido.`, `"${path.basename(file)}" does not look like a valid .xlsx.`, 'xlsx');
+        throw new UserError(`«${path.basename(file)}» no parece un .xlsx válido. Ábrelo en Excel y guárdalo de nuevo como .xlsx (o como CSV).`, `"${path.basename(file)}" does not look like a valid .xlsx. Open it in Excel and save it again as .xlsx (or CSV).`, 'xlsx');
       }
       throw e;
     }
@@ -200,7 +201,7 @@ export function loadTable(file: string, opts: { sheet?: string | number; maxRows
   } catch {
     throw new UserError(`No encuentro el archivo de datos: ${abs}. Revisa la ruta (absoluta o relativa a la carpeta donde trabajas).`, `Data file not found: ${abs}. Check the path (absolute or relative to the working folder).`, 'notFound');
   }
-  if (!st.isFile()) throw new UserError(`«${abs}» no es un archivo.`, `"${abs}" is not a file.`, 'notFile');
+  if (!st.isFile()) throw new UserError(`«${abs}» no es un archivo (¿es una carpeta?). Indica la ruta del archivo de datos.`, `"${abs}" is not a file (is it a folder?). Give the path of the data file.`, 'notFile');
   if (st.size > MAX_FILE_BYTES) throw new UserError(`El archivo pesa ${(st.size / 1048576).toFixed(0)} MB; el límite es ${MAX_FILE_BYTES / 1048576} MB. Exporta solo las columnas que necesitas.`, `The file is ${(st.size / 1048576).toFixed(0)} MB; the limit is ${MAX_FILE_BYTES / 1048576} MB. Export only the columns you need.`, 'tooBig');
   const key = `${abs}|${opts.sheet ?? ''}|${st.mtimeMs}|${st.size}|${opts.maxRows ?? ''}`;
   const hit = cache.get(key);

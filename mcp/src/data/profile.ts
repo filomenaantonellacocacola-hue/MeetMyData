@@ -1,9 +1,9 @@
 // profile_data: resumen de un archivo de datos (tipos, formatos, estadísticas, tendencias mensuales, muestra).
-import path from 'node:path';
 import type { Cell, ColumnMeta, Table } from './types';
 import { formatValue, isCategoricalType, isDateType, isNumericType } from './types';
 import { loadTable } from './load';
 import { suggestCurrency } from './suggest';
+import { resolveUserPath } from '../paths';
 
 export interface ProfileColumn {
   name: string;
@@ -138,5 +138,5 @@ export function profileTable(table: Table, filePath: string, lang: 'es' | 'en' =
 
 export function profileFile(file: string, opts: { sheet?: string; maxRows?: number; cwd?: string; lang?: 'es' | 'en' } = {}): Profile {
   const table = loadTable(file, opts);
-  return profileTable(table, path.resolve(opts.cwd ?? process.cwd(), file), opts.lang);
+  return profileTable(table, resolveUserPath(file, opts.cwd ?? process.cwd()), opts.lang);
 }

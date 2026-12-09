@@ -50,7 +50,7 @@ export function findColumn(table: Pick<Table, 'columns'>, name: string): number 
   i = table.columns.findIndex((c) => normText(c.name) === n);
   if (i >= 0) return i;
   const names = table.columns.map((c) => c.name).join(', ');
-  throw new UserError(`No existe la columna «${name}». Columnas disponibles: ${names}.`, `Column "${name}" does not exist. Available columns: ${names}.`, 'noColumn');
+  throw new UserError(`No existe la columna «${name}». Columnas disponibles: ${names}. Usa uno de esos nombres tal cual (con acentos).`, `Column "${name}" does not exist. Available columns: ${names}. Use one of those names exactly (with accents).`, 'noColumn');
 }
 
 export const hasColumn = (table: Pick<Table, 'columns'>, name: string): boolean => {
@@ -84,7 +84,7 @@ function coerceValue(v: unknown, col: ColumnMeta): Cell {
   if (v === null || v === undefined) return null;
   if (isNumericType(col.type)) {
     const n = coerceNumber(v, col);
-    if (n === null) throw new UserError(`El valor «${String(v)}» no es un número válido para la columna «${col.name}».`, `Value "${String(v)}" is not a valid number for column "${col.name}".`, 'badFilter');
+    if (n === null) throw new UserError(`El valor «${String(v)}» no es un número válido para la columna «${col.name}». Usa un número sin símbolos, p. ej. 1500.50.`, `Value "${String(v)}" is not a valid number for column "${col.name}". Use a plain number such as 1500.50.`, 'badFilter');
     return n;
   }
   if (isDateType(col.type)) {
@@ -142,7 +142,7 @@ function buildPredicate(f: FilterSpec, col: ColumnMeta): Pred {
     case '<=':
       return (c) => c !== null && val !== null && cmp(c, val) <= 0;
     default:
-      throw new UserError(`Operador de filtro desconocido: ${String(op)}.`, `Unknown filter operator: ${String(op)}.`, 'badFilter');
+      throw new UserError(`Operador de filtro desconocido: ${String(op)}. Usa: = != > >= < <= in between contains.`, `Unknown filter operator: ${String(op)}. Use: = != > >= < <= in between contains.`, 'badFilter');
   }
 }
 
@@ -190,12 +190,12 @@ export function measureNames(measures: MeasureSpec[], dims: string[]): string[] 
 
 export function runQuery(table: Table, q: QuerySpec): QueryResult {
   const dims = q.dimensions ?? [];
-  if (!q.measures.length && !dims.length) throw new UserError('Pide al menos una medida o una dimensión.', 'Ask for at least one measure or one dimension.', 'badQuery');
+  if (!q.measures.length && !dims.length) throw new UserError('Pide al menos una medida o una dimensión: agrega "measures" (p. ej. [{"field":"importe","agg":"sum"}]) o "dimensions".', 'Ask for at least one measure or one dimension: add "measures" (e.g. [{"field":"amount","agg":"sum"}]) or "dimensions".', 'badQuery');
   const dimIdx = dims.map((d) => findColumn(table, d));
   const dimNames = dimIdx.map((i) => table.columns[i].name);
   const meas = q.measures.map((m) => {
     const star = m.field === '*' || m.field === '';
-    if (star && m.agg !== 'count') throw new UserError('Solo la agregación "count" puede usar "*" como campo.', 'Only the "count" aggregation can use "*" as the field.', 'badQuery');
+    if (star && m.agg !== 'count') throw new UserError('Solo la agregación "count" puede usar "*" como campo. Para otras agregaciones escribe el nombre de la columna.', 'Only the "count" aggregation can use "*" as the field. For other aggregations give the column name.', 'badQuery');
     const ci = star ? -1 : findColumn(table, m.field);
     const col = ci >= 0 ? table.columns[ci] : undefined;
     if (col && (m.agg === 'sum' || m.agg === 'avg' || m.agg === 'median') && !isNumericType(col.type)) {

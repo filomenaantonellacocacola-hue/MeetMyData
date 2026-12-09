@@ -1,10 +1,10 @@
 // Lectura de un .mmd existente y de sus archivos hermanos (datos locales). Compartido por rebuild, set_element_data y build_html.
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import path from 'node:path';
 import type { DashElement, DashPage, DataSource, Lang, MMDDocument } from '../../src/types/document';
 import { parseProject } from '../../src/export/project';
 import { UserError } from './errors';
+import { resolveUserPath } from './paths';
 import { readText, type Env } from './env';
 import { openSource, type DataSpec, type Source } from './binding';
 import type { FilterSpec } from './data/query';
@@ -56,7 +56,7 @@ export const newSidecar = (): Sidecar => ({
 export function loadMmd(env: Env, file: string, lang: Lang): { doc: MMDDocument; abs: string } {
   const { text, abs } = readText(file, env);
   const res = parseProject(text);
-  if (!res.ok) throw new UserError(`El archivo «${abs}» no es un .mmd válido (${res.error.code}${res.error.detail ? `: ${res.error.detail}` : ''}).`, `File \"${abs}\" is not a valid .mmd (${res.error.code}${res.error.detail ? `: ${res.error.detail}` : ''}).`, 'badProject');
+  if (!res.ok) throw new UserError(`El archivo «${abs}» no es un .mmd válido (${res.error.code}${res.error.detail ? `: ${res.error.detail}` : ''}). Guárdalo de nuevo desde Meet my data o vuelve a crearlo con create_dashboard.`, `File \"${abs}\" is not a valid .mmd (${res.error.code}${res.error.detail ? `: ${res.error.detail}` : ''}). Save it again from Meet my data or re-create it with create_dashboard.`, 'badProject');
   void lang;
   return { doc: res.doc, abs };
 }
@@ -67,8 +67,8 @@ export function allElements(doc: MMDDocument): { page: DashPage; el: DashElement
 
 /** Dónde está el archivo de datos de una fuente (relativo a la carpeta de trabajo o a la del .mmd). */
 export function dataPathOf(env: Env, ds: DataSource, mmdDir: string): string {
-  if (!ds.location) throw new UserError(`La fuente «${ds.id}» no tiene \"location\" (ruta del archivo de datos): no se puede recalcular.`, `Source \"${ds.id}\" has no \"location\" (data file path): cannot recompute.`, 'noLocation');
-  const cands = [path.resolve(env.cwd, ds.location), path.resolve(mmdDir, ds.location)];
+  if (!ds.location) throw new UserError(`La fuente «${ds.id}» no tiene \"location\" (ruta del archivo de datos): no se puede recalcular. Vuelve a crear el dashboard con create_dashboard indicando la ruta en "sources".`, `Source \"${ds.id}\" has no \"location\" (data file path): cannot recompute. Re-create the dashboard with create_dashboard giving the path in "sources".`, 'noLocation');
+  const cands = [resolveUserPath(ds.location, env.cwd), resolveUserPath(ds.location, mmdDir)];
   return cands.find((c) => fs.existsSync(c)) ?? cands[0];
 }
 

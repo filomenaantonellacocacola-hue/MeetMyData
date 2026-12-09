@@ -37,7 +37,7 @@ export interface Source {
 
 export function openSource(spec: { id: string; path: string; sheet?: string; name?: string; note?: string }, cwd: string, lang: Lang = 'es'): Source {
   const table = applyCurrencySuggestions(loadTable(spec.path, { sheet: spec.sheet, cwd }), lang);
-  return { id: spec.id, name: spec.name ?? spec.id, path: spec.path, sheet: spec.sheet, note: spec.note, table, fake: fakeFor(table, spec.id) };
+  return { id: spec.id, name: spec.name ?? spec.id, path: spec.path, sheet: spec.sheet ?? (table.kind === 'excel' ? table.sheet : undefined), note: spec.note, table, fake: fakeFor(table, spec.id) };
 }
 
 // ---- texto de filtros / orden -----------------------------------------------------------------

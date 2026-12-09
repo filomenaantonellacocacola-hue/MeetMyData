@@ -8,9 +8,9 @@ import { UserError } from './errors';
 import { makeEnv, type Env } from './env';
 import { listComponents } from './components';
 import { loadTable } from './data/load';
+import { resolveUserPath } from './paths';
 import { profileTable } from './data/profile';
 import { runQuery, type QuerySpec } from './data/query';
-import path from 'node:path';
 import { createDashboard, rebuildDashboard, setElementData, validateProject, type DashboardSpec } from './dashboard';
 import type { DataSpec } from './binding';
 import { buildHtml } from './html/build';
@@ -90,7 +90,12 @@ function guarded<A extends { lang?: 'es' | 'en' }>(fn: (a: A) => Json): (a: A) =
       const l = a?.lang ?? 'es';
       if (e instanceof UserError) return fail(e.text(l));
       const msg = e instanceof Error ? e.message : String(e);
-      return fail(l === 'en' ? `Unexpected error: ${msg}` : `Error inesperado: ${msg}`);
+      const code = (e as NodeJS.ErrnoException)?.code;
+      if (code === 'EBUSY' || code === 'EPERM' || code === 'EACCES') {
+        return fail(l === 'en' ? `Cannot access a file (${code}): ${msg}. Close the file if it is open in Excel or another program, or check its permissions, and try again.` : `No puedo acceder a un archivo (${code}): ${msg}. Ciérralo si lo tienes abierto en Excel u otro programa, o revisa sus permisos, y vuelve a intentar.`);
+      }
+      if (code === 'ENOENT') return fail(l === 'en' ? `File or folder not found: ${msg}. Check the path.` : `No encuentro un archivo o carpeta: ${msg}. Revisa la ruta.`);
+      return fail(l === 'en' ? `Unexpected error: ${msg}. Try again; if it repeats, report this message.` : `Error inesperado: ${msg}. Vuelve a intentar; si se repite, avisa con este mensaje.`);
     }
   };
 }
@@ -135,12 +140,12 @@ export function buildServer(env: Env = makeEnv()): McpServer {
     {
       title: 'Perfilar datos',
       description:
-        'Lee un archivo de datos REAL (CSV/TSV, XLSX, JSON) y devuelve su perfil: filas, columnas con tipo y formato (moneda, %, fechas dd/mm vs mm/dd, miles), nulos, distintos, mínimo/máximo/promedio/suma, valores más frecuentes, tendencia mensual de hasta 3 medidas y una muestra de 5 filas. Es lo PRIMERO que se hace con los datos del usuario: sirve para diseñar a la medida. Ejemplo: { "path": "datos/ventas.xlsx", "sheet": "2026" }. Los valores reales solo se ven aquí y en query_data; nunca van al .mmd.',
+        'Lee un archivo de datos REAL (CSV/TSV, XLSX, JSON) y devuelve su perfil: filas, columnas con tipo y formato (moneda, %, fechas dd/mm vs mm/dd, miles), nulos, distintos, mínimo/máximo/promedio/suma, valores más frecuentes, tendencia mensual de hasta 3 medidas y una muestra de 5 filas. Es lo PRIMERO que se hace con los datos del usuario: sirve para diseñar a la medida. Si el Excel trae varias hojas devuelve sheetsInfo (filas y columnas de cada una) y notes (qué hoja se leyó; si había títulos arriba, en qué fila están los encabezados): léelos y confirma con el usuario si algo no cuadra. Una columna que se llama como un importe (monto, precio, total, costo…) con 2 decimales trae suggestedType "currency" y suggestedUnit (type no cambia). Rutas: absolutas o relativas, con espacios y acentos, con / o \. Ejemplo: { "path": "datos/ventas 2026.xlsx", "sheet": "Ventas" }. Los valores reales solo se ven aquí y en query_data; nunca van al .mmd.',
       inputSchema: { path: z.string().describe('Ruta absoluta o relativa a la carpeta de trabajo.'), sheet: z.string().optional().describe('Solo XLSX: nombre de la hoja (por omisión la primera).'), maxRows: z.number().int().positive().optional().describe('Analizar solo las primeras N filas.'), lang },
     },
     guarded((a: { path: string; sheet?: string; maxRows?: number; lang?: 'es' | 'en' }) => {
       const table = loadTable(a.path, { sheet: a.sheet, maxRows: a.maxRows, cwd: env.cwd });
-      return profileTable(table, path.resolve(env.cwd, a.path), a.lang ?? 'es');
+      return profileTable(table, resolveUserPath(a.path, env.cwd), a.lang ?? 'es');
     }),
   );
 

@@ -17,6 +17,7 @@ const words = (name: string): string[] =>
 
 /** ¿El nombre de la columna parece un importe? (sin acentos, sin importar mayúsculas) */
 export function looksLikeMoney(name: string): boolean {
+  if (/[%‰]/.test(name)) return false;
   const w = words(name);
   return w.some((x) => MONEY_WORDS.has(x)) && !w.some((x) => NOT_MONEY.has(x));
 }
