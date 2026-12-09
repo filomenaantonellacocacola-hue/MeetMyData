@@ -1,8 +1,23 @@
 // T18 · Formato de valores y textos del HTML final (puro; se usa en Node y en el navegador).
 import type { Lang, TimeGrain } from '../../../src/types/document';
 import type { Cell } from '../data/types';
-import { formatDate, formatNumber, isDateType, isNumericType } from '../data/types';
+import type { ColumnMeta } from '../data/types';
+import { formatPattern, isDateType, isNumericType } from '../data/types';
+// Un solo formateador para app y HTML: el de src/export/format.ts (patrones tipo Excel, lo mismo que dibuja la app y que sale en el .md).
+import { buildNumberPattern, formatDate as formatDatePattern, formatNumber as formatNumberPattern, parseNumberPattern } from '../../../src/export/format';
 import type { ColFmt } from './model';
+
+/** Número con el patrón de la columna (o de la medida). `decimals` fuerza otro número de decimales (ejes, etiquetas chicas). */
+export function numFmt(v: number, m: ColumnMeta, decimals?: number, lang: Lang = 'es'): string {
+  let pat = m.format ?? formatPattern(m);
+  if (decimals !== undefined && pat) {
+    const p = parseNumberPattern(pat);
+    if (p) pat = buildNumberPattern({ ...p, decimals });
+  }
+  return formatNumberPattern(v, pat, { lang, type: m.type, unit: m.unit });
+}
+
+const dateFmt = (v: string, m: ColumnMeta, lang: Lang): string => formatDatePattern(v, m.format ?? formatPattern(m), lang);
 
 export const esc = (s: unknown): string =>
   String(s ?? '')
@@ -86,13 +101,13 @@ export function fmtCell(v: Cell, f: ColFmt | undefined, lang: Lang, short = fals
   if (typeof v === 'boolean') return tx(lang, v ? 'yes' : 'no');
   if (!f) return String(v);
   const m = f.meta;
-  if (typeof v === 'number') return isNumericType(m.type) ? formatNumber(v, m) : String(v);
+  if (typeof v === 'number') return isNumericType(m.type) ? numFmt(v, m, undefined, lang) : String(v);
   if (f.role === 'dim' && f.grain && isDateType(m.type)) {
-    if (f.grain === 'day') return formatDate(v, m);
+    if (f.grain === 'day') return dateFmt(v, m, lang);
     if (f.grain === 'year') return v;
     return periodLabel(v, f.grain, lang, short);
   }
-  if (isDateType(m.type) && /^\d{4}-\d{2}-\d{2}/.test(v)) return formatDate(v, m);
+  if (isDateType(m.type) && /^\d{4}-\d{2}-\d{2}/.test(v)) return dateFmt(v, m, lang);
   return v;
 }
 
@@ -105,7 +120,7 @@ export function compact(v: number, f: ColFmt | undefined, tight = false): string
   const a = Math.abs(v);
   const sign = v < 0 ? '-' : '';
   const sp = tight ? '' : ' ';
-  if (m && m.type === 'percent') return formatNumber(v, { ...m, decimals: a * 100 < 10 ? 1 : 0 });
+  if (m && m.type === 'percent') return numFmt(v, m, a * 100 < 10 ? 1 : 0);
   const num = (x: number): string => {
     const t = x >= 1000 ? x.toFixed(0) : x.toFixed(1);
     return t.replace(/\.0$/, '').replace('.', sep);
@@ -114,7 +129,7 @@ export function compact(v: number, f: ColFmt | undefined, tight = false): string
   if (a >= 1e9) return `${sign}${sym}${num(a / 1e9)}${sp}B`;
   if (a >= 1e6) return `${sign}${sym}${num(a / 1e6)}${sp}M`;
   if (a >= 1e4 || (tight && a >= 1e3)) return `${sign}${sym}${num(a / 1e3)}${sp}K`;
-  return m ? formatNumber(v, { ...m, decimals: a >= 100 ? 0 : Math.min(m.decimals, 2) }) : String(r2(v));
+  return m ? numFmt(v, m, a >= 100 ? 0 : Math.min(m.decimals, 2)) : String(r2(v));
 }
 
 /** Escala "bonita" para ejes: devuelve los valores de las marcas. */

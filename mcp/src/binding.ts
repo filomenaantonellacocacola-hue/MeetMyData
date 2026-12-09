@@ -5,10 +5,12 @@ import { fakeFor } from './data/fake';
 import type { FilterSpec, MeasureSpec, QueryResult, QuerySpec, SortSpec } from './data/query';
 import { findColumn, normText, runQuery } from './data/query';
 import type { Cell, ColumnMeta, Table } from './data/types';
-import { formatValue, isCategoricalType, isDateType, isNumericType } from './data/types';
+import { formatPattern, formatValue, isCategoricalType, isDateType, isNumericType } from './data/types';
 import { loadTable } from './data/load';
 import { applyCurrencySuggestions, undoCurrencySuggestion } from './data/suggest';
 import { DATA_NEEDS } from './components';
+import { compareGrain } from './html/compute';
+import { niceTicks } from './html/fmt';
 
 export const SNAPSHOT_MAX_ROWS = 200;
 
@@ -67,7 +69,16 @@ export function measureMetas(table: Table, measures: MeasureSpec[]): ColumnMeta[
   return measures.map((m): ColumnMeta => {
     const col = m.field === '*' || m.field === '' ? undefined : table.columns[findColumn(table, m.field)];
     const base: ColumnMeta = { name: m.label ?? m.field, type: 'integer', decimals: 0, decimalSep: '.', thousandsSep: ',' };
-    if (m.agg === 'count' || m.agg === 'count-distinct') return base;
+    if (m.agg === 'count' || m.agg === 'count-distinct') {
+      // un conteo no tiene formato propio: usa la convención de miles/decimales de los datos (si la tabla escribe 1.234,50, el conteo es 2.111)
+      const ref = table.columns.find((c) => isNumericType(c.type));
+      if (ref) {
+        base.decimalSep = ref.decimalSep;
+        base.thousandsSep = ref.thousandsSep || (ref.decimalSep === ',' ? '.' : ',');
+      }
+      base.format = m.format ?? formatPattern(base);
+      return base;
+    }
     if (!col) return base;
     const meta: ColumnMeta = { ...(m.format && m.format !== col.format ? undoCurrencySuggestion(col) : col), name: m.label ?? col.name };
     if (m.agg === 'avg' && col.type === 'integer') {
@@ -76,6 +87,7 @@ export function measureMetas(table: Table, measures: MeasureSpec[]): ColumnMeta[
     }
     if (isNumericType(meta.type) && !meta.thousandsSep) meta.thousandsSep = meta.decimalSep === ',' ? '.' : ',';
     if (m.format) meta.format = m.format;
+    else if (isNumericType(meta.type)) meta.format = formatPattern(meta); // al día aunque cambiaran decimales o separadores
     return meta;
   });
 }
@@ -142,6 +154,47 @@ export interface BoundData {
   metas: ColumnMeta[];
   /** Filtros estructurales con valores REALES (solo van al archivo local de datos, nunca al .mmd). */
   realFilters: FilterSpec[];
+  /** Variación FALSA del último periodo contra el anterior (solo si el cálculo pide comparar: "vs. mes anterior"). */
+  fakeDelta?: { text: string; dir: 'up' | 'down' | 'flat' };
+  /** Rango de fechas de la primera dimensión si es fecha (las fechas son estructura y se conservan), ya con el formato de la columna. */
+  dateRange?: string;
+}
+
+/** Variación porcentual FALSA entre los dos últimos periodos de la tabla falsa. */
+function fakeDeltaOf(src: Source, spec: DataSpec, filters: FilterSpec[]): BoundData['fakeDelta'] {
+  const grain = compareGrain(spec.calc);
+  const dc = src.fake.table.columns.find((c) => isDateType(c.type));
+  if (!grain || !dc || !spec.measures.length) return undefined;
+  try {
+    const r = runQuery(src.fake.table, { measures: [spec.measures[0]], dimensions: [dc.name], timeGrain: grain, filters: fakeFilters(src, filters) });
+    const n = r.rows.length;
+    const cur = r.rows[n - 1]?.[1];
+    const prev = r.rows[n - 2]?.[1];
+    if (n < 2 || typeof cur !== 'number' || typeof prev !== 'number' || prev === 0) return undefined;
+    const pct = ((cur - prev) / Math.abs(prev)) * 100;
+    const dir = Math.abs(pct) < 0.05 ? 'flat' : pct > 0 ? 'up' : 'down';
+    const sep = src.table.columns.find((c) => isNumericType(c.type))?.decimalSep ?? '.';
+    return { text: `${pct > 0 ? '+' : pct < 0 ? '-' : ''}${Math.abs(pct).toFixed(1).replace('.', sep)}%`, dir };
+  } catch {
+    return undefined;
+  }
+}
+
+function dateRangeOf(src: Source, dims: string[]): string | undefined {
+  const d0 = dims[0];
+  if (!d0) return undefined;
+  const ci = findColumn(src.table, d0);
+  const col = src.table.columns[ci];
+  if (!isDateType(col.type)) return undefined;
+  let lo: string | undefined;
+  let hi: string | undefined;
+  for (const r of src.table.rows) {
+    const v = r[ci];
+    if (typeof v !== 'string') continue;
+    if (lo === undefined || v < lo) lo = v;
+    if (hi === undefined || v > hi) hi = v;
+  }
+  return lo && hi ? `${formatValue(lo, col)} – ${formatValue(hi, col)}` : undefined;
 }
 
 const now = () => new Date().toISOString();
@@ -184,7 +237,11 @@ export function bindData(src: Source, spec: DataSpec, opts: { realFilters?: Filt
     sourceId: src.id,
     measures: spec.measures.map((m, j) => {
       // medida sin formato propio sobre una columna que parece dinero: el .mmd lleva el formato de moneda
-      const fmt = m.format ?? (metas[j].suggestedCurrency && m.agg !== 'count' && m.agg !== 'count-distinct' ? metas[j].format : undefined);
+      const isCount = m.agg === 'count' || m.agg === 'count-distinct';
+      // el .mmd lleva el formato explícito cuando difiere del que la app asumiría con el de la columna: moneda sugerida, sumas de enteros con
+      // separador de miles, promedios con decimales, o conteos con la convención de los datos (1.234 en vez de 1,234)
+      const colFormat = m.field === '*' || m.field === '' ? undefined : src.table.columns[findColumn(src.table, m.field)]?.format;
+      const fmt = m.format ?? (isCount ? (metas[j].decimalSep === ',' ? metas[j].format : undefined) : metas[j].suggestedCurrency || (isNumericType(metas[j].type) && metas[j].format !== colFormat) ? metas[j].format : undefined);
       return { field: m.field, agg: m.agg, ...(m.label ? { label: m.label } : {}), ...(fmt ? { format: fmt } : {}) };
     }),
     dimensions: dims,
@@ -196,7 +253,9 @@ export function bindData(src: Source, spec: DataSpec, opts: { realFilters?: Filt
     ...(spec.note ? { note: spec.note } : {}),
     snapshot: fakeSnap,
   };
-  return { binding, real, fakeResult: { ...fakeRes, rows: fakeRows }, metas, realFilters: filters, warn };
+  const fakeDelta = fakeDeltaOf(src, spec, filters);
+  const dateRange = dateRangeOf(src, dims);
+  return { binding, real, fakeResult: { ...fakeRes, rows: fakeRows }, metas, realFilters: filters, warn, ...(fakeDelta ? { fakeDelta } : {}), ...(dateRange ? { dateRange } : {}) };
 }
 
 /** Columnas que debe tener el snapshot de un enlace (dimensiones y luego medidas). */
@@ -225,15 +284,25 @@ export function propsFromData(type: ComponentType, base: ComponentProps, bound: 
     }
     return seen;
   };
-  const hashPct = (() => {
-    let h = 0;
-    for (const ch of elementId) h = (h * 31 + ch.charCodeAt(0)) | 0;
-    return 45 + (Math.abs(h) % 50);
-  })();
+  // porcentaje del velocímetro / avance, calculado con los valores FALSOS (mismo criterio que el HTML: % tal cual, valor/meta o 0–máximo bonito)
+  const gaugePct = (): number => {
+    const v = rows[0]?.[nDims];
+    if (typeof v !== 'number') return 0;
+    const goal = rows[0]?.[nDims + 1];
+    let ratio: number;
+    if (bound.metas[0]?.type === 'percent') ratio = v;
+    else if (typeof goal === 'number' && goal !== 0) ratio = v / goal;
+    else ratio = v / (niceTicks(0, Math.max(v, 1), 4).slice(-1)[0] || 1);
+    return Math.max(0, Math.min(100, Math.round(ratio * 100)));
+  };
+  void elementId;
   switch (type) {
     case 'kpi': {
       const v = rows[0]?.[nDims];
       if (v !== null && v !== undefined) props.value = formatValue(v as Cell, bound.metas[0]);
+      // la variación de ejemplo del molde (+8.4 %) no es de estos datos: sin comparación pedida no se muestra; con ella, una falsa coherente
+      props.delta = bound.fakeDelta?.text ?? '';
+      if (bound.fakeDelta) props.deltaDirection = bound.fakeDelta.dir;
       break;
     }
     case 'chart-bar':
@@ -265,8 +334,8 @@ export function propsFromData(type: ComponentType, base: ComponentProps, bound: 
     }
     case 'chart-gauge':
     case 'chart-progress':
-      props.progress = hashPct;
-      if (type === 'chart-gauge') props.value = `${hashPct}%`;
+      props.progress = gaugePct();
+      if (type === 'chart-gauge') props.value = `${props.progress}%`;
       break;
     case 'chart-heatmap': {
       if (nDims >= 2) {
@@ -282,6 +351,9 @@ export function propsFromData(type: ComponentType, base: ComponentProps, bound: 
     case 'table':
       props.rows = cap(rows.length, 1, 12);
       props.columns = cap(res.columns.length, 1, 8);
+      break;
+    case 'filter-date':
+      if (bound.dateRange) props.value = bound.dateRange;
       break;
     case 'filter-dropdown':
     case 'legend': {

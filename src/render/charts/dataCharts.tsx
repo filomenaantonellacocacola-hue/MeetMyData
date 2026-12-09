@@ -315,14 +315,30 @@ export function HeatData({ ctx, box, view }: P) {
   const two = view.nDim >= 2;
   const rowKeys: string[] = [];
   const colKeys: string[] = [];
+  const rowRaw = new Map<string, unknown>();
+  const colRaw = new Map<string, unknown>();
   const cell = new Map<string, number>();
   for (const r of view.rows) {
     const rk = two ? view.fmt(0, r[0]) : view.nDim === 1 ? view.fmt(0, r[0]) : r.length ? view.cols[0].name : '';
     const ck = two ? view.fmt(1, r[1]) : '';
-    if (!rowKeys.includes(rk)) rowKeys.push(rk);
-    if (!colKeys.includes(ck)) colKeys.push(ck);
+    if (!rowKeys.includes(rk)) {
+      rowKeys.push(rk);
+      rowRaw.set(rk, r[0]);
+    }
+    if (!colKeys.includes(ck)) {
+      colKeys.push(ck);
+      colRaw.set(ck, r[1]);
+    }
     const v = r[m0];
     if (typeof v === 'number') cell.set(rk + '\u0001' + ck, (cell.get(rk + '\u0001' + ck) ?? 0) + v);
+  }
+  // periodos (2025-01, 2025-Q3, 2025-W07, fechas ISO): en orden cronológico, no en el orden en que aparecen
+  const chrono = (keys: string[], raw: Map<string, unknown>) => {
+    if (keys.length > 1 && keys.every((k) => typeof raw.get(k) === 'string' && /^\d{4}(-|$)/.test(raw.get(k) as string))) keys.sort((a, b) => ((raw.get(a) as string) < (raw.get(b) as string) ? -1 : 1));
+  };
+  if (two) {
+    chrono(colKeys, colRaw);
+    chrono(rowKeys, rowRaw);
   }
   const size = labelSize(ctx);
   const showTop = two && box.h >= 90;

@@ -1,7 +1,7 @@
 // T18 · Gráficas en SVG propio (sin librerías): usan palette.series y charts.* del estilo. Puro: devuelve texto.
 import { alpha, mix, readableOn } from '../../../src/render/color';
 import type { Cell } from '../data/types';
-import { formatNumber, isNumericType } from '../data/types';
+import { isNumericType } from '../data/types';
 import { labelSize, type Cx } from './cx';
 import { attr, clip, compact, esc, f2, fmtCell, niceTicks, r2, textW, tx } from './fmt';
 import type { ColFmt, ElModel } from './model';
@@ -673,6 +673,16 @@ export function heatmap(cx: Cx): string {
     }
     cells.set(rk + '\u0001' + ck, (cells.get(rk + '\u0001' + ck) ?? 0) + (num(r[nd]) ?? 0));
   }
+  // periodos (2025-01, 2025-Q3, 2025-W07, fechas): en orden cronológico y no en el orden en que aparecen
+  const chrono = (keys: string[], idx: number): void => {
+    const raw = new Map<string, string>();
+    for (const r of res.rows) raw.set(String(r[idx] ?? ''), String(r[idx] ?? ''));
+    if (keys.length > 1 && keys.every((k) => /^\d{4}(-|$)/.test(raw.get(k) ?? ''))) keys.sort((a, b) => ((raw.get(a) ?? '') < (raw.get(b) ?? '') ? -1 : 1));
+  };
+  if (nd >= 2) {
+    chrono(colKeys, 1);
+    chrono(rowKeys, 0);
+  }
   if (nd < 2) colKeys.push('');
   const rows = rowKeys.slice(0, 14);
   const cols = colKeys.slice(0, 26);
@@ -788,4 +798,4 @@ export function ghostModel(el: ElModel): ElModel {
   return { ...el, bind: { sourceId: '', measures: [{ field: 'v', agg: 'sum' }], dimensions: nd === 2 ? ['a', 'b'] : ['a'], sort: [], filters: [] }, fmts: [{ role: 'dim', meta: { ...meta, type: 'text' } }, ...(nd === 2 ? [{ role: 'dim' as const, meta: { ...meta, type: 'text' as const } }] : []), { role: 'measure', meta }], result: { columns: nd === 2 ? ['a', 'b', 'v'] : ['a', 'v'], rows, totalRows: rows.length } };
 }
 
-export { formatNumber, isNumericType };
+export { isNumericType };

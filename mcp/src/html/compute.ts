@@ -4,7 +4,7 @@ import type { Lang, TimeGrain } from '../../../src/types/document';
 import type { FilterSpec, QuerySpec } from '../data/query';
 import { runQuery } from '../data/query';
 import type { Table } from '../data/types';
-import { formatNumber } from '../data/types';
+import { numFmt } from './fmt';
 import { periodLabel, r2 } from './fmt';
 import type { Bind, Delta, ElModel } from './model';
 
@@ -78,7 +78,7 @@ export function computeEl(el: ElModel, table: Table, extra: FilterSpec[], lang: 
           const meta = el.fmts?.find((f) => f.role === 'measure')?.meta;
           const dec = meta?.decimalSep ?? '.';
           const txt = `${pct > 0 ? '+' : pct < 0 ? '-' : ''}${Math.abs(pct).toFixed(1).replace('.', dec)}%`;
-          const show = (v: number) => (meta ? formatNumber(v, meta) : String(r2(v)));
+          const show = (v: number) => (meta ? numFmt(v, meta, undefined, lang) : String(r2(v)));
           el.delta = {
             text: txt,
             dir,
