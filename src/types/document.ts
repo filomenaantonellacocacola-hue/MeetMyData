@@ -286,6 +286,9 @@ export interface DataSnapshot {
   /** true = valores FALSOS aleatorios con el mismo formato y escala que los reales. Es lo que
    *  lleva siempre el .mmd que genera la skill (los reales solo van en el HTML local del usuario). */
   synthetic?: boolean;
+  /** true = el enlace de datos cambió en la app y estos valores ya no corresponden; la skill
+   *  (rebuild_dashboard) los recalcula y el snapshot nuevo ya no lo trae. */
+  stale?: boolean;
 }
 
 export interface MMDDocument {
