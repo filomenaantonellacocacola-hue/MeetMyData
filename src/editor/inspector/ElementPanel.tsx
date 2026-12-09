@@ -128,6 +128,8 @@ export function ElementPanel({ el }: { el: DashElement }) {
         />
       </Section>
 
+      <DataSection el={el} />
+
       <Section title={t('editor.insp.note')}>
         <div className="note-box">
           <TextField
@@ -181,8 +183,6 @@ export function ElementPanel({ el }: { el: DashElement }) {
           })}
         </Section>
       )}
-
-      <DataSection el={el} />
 
       {el.kind === 'freehand' && !merged && (
         <Section title={t('editor.pencil.section')}>

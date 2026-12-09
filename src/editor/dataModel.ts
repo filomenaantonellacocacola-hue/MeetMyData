@@ -164,7 +164,7 @@ export function describeBinding(b: DataBinding, doc: Pick<MMDDocument, 'dataSour
   const head = src ? src.name : b.sourceId ? tr('editor.data.sourceGone') : tr('editor.data.noSource');
   const fieldName = (n: string) => (n === '*' || n === '' ? tr('editor.data.rows') : fieldLabel(findField(src, n) ?? { name: n, type: 'text' }));
   const meas = b.measures.map((m) => tr(`editor.data.agg.${m.agg}.of`, { f: fieldName(m.field) }));
-  const dims = b.dimensions.map((d) => (b.timeGrain && isDateField(findField(src, d)) ? tr(`editor.data.grain.${b.timeGrain}`).toLowerCase() : fieldName(d)));
+  const dims = b.dimensions.map((d, i) => (b.timeGrain && (isDateField(findField(src, d)) || (!src && i === 0)) ? tr(`editor.data.grain.${b.timeGrain}`).toLowerCase() : fieldName(d)));
   const parts: string[] = [];
   if (meas.length) parts.push(meas.join(', ') + (dims.length ? ` ${tr('editor.data.by')} ${dims.join(', ')}` : ''));
   else if (dims.length) parts.push(dims.join(', '));

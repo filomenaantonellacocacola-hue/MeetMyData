@@ -43,11 +43,12 @@ function CommitInput({ value, onCommit, ariaLabel, placeholder, type = 'text' }:
   );
 }
 
-const fmtCell = (v: string | number | null): string => (v === null ? '' : typeof v === 'number' ? new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(v) : v);
+const fmtCell = (v: string | number | null, lang: string): string => (v === null ? '' : typeof v === 'number' ? new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'es-MX', { maximumFractionDigits: 2 }).format(v) : v);
 
 /** Valores calculados del elemento (máx. 10 filas). */
 export function SnapshotTable({ b }: { b: DataBinding }) {
   const t = useT();
+  const lang = useUiStore((s) => s.lang);
   const snap = b.snapshot;
   if (!snap) return null;
   const shown = snap.rows.slice(0, 10);
@@ -71,7 +72,7 @@ export function SnapshotTable({ b }: { b: DataBinding }) {
               <tr key={i}>
                 {r.map((v, j) => (
                   <td key={j} className={typeof v === 'number' ? 'num' : undefined}>
-                    {fmtCell(v)}
+                    {fmtCell(v, lang)}
                   </td>
                 ))}
               </tr>
