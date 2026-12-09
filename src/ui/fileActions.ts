@@ -3,38 +3,23 @@
 import { useDocStore } from '../store/doc';
 import { useUiStore } from '../store/ui';
 import { translate } from '../i18n';
-import { dataUrlToBase64, isElectron, openFile, saveFiles, type OpenResult, type SaveRequest, type SaveResult } from '../lib/bridge';
+import { dataUrlToBase64, openFile, saveFiles, type SaveResult } from '../lib/bridge';
 import { exportCanvasImage } from '../lib/canvasExport';
-import { PROJECT_EXT, STYLE_EXT } from '../types/document';
-import { resolveTokens, getStyle, listStyles, listUserStyles, lookupStyle, docWithEmbeddedStyles } from '../styles/catalog';
-import { addEmbeddedToUserStyles, importStyleText, useUserStyles } from '../styles/userStyles';
+import { STYLE_EXT } from '../types/document';
+import { resolveTokens, getStyle, listStyles, listUserStyles, lookupStyle } from '../styles/catalog';
+import { importStyleText, useUserStyles } from '../styles/userStyles';
 import { planMarkdown, docSlug } from '../export/markdown';
-import { parseProject, serializeProject } from '../export/project';
-import { reconcileEmbeddedStyles } from '../export/embedStyles';
 import { serializeStyleFile, styleFileName } from '../export/styleFile';
 import { styleCatalogFileName, styleCatalogMarkdown } from '../export/styleCatalogMd';
 import { guideSlug, styleCss, styleGuideMarkdown } from '../export/styleGuide';
 import { APP_VERSION } from '../export/version';
-import type { StyleTokens } from '../types/style';
-import { askConfirm, askDiscard, showErrorDialog } from './dialogs';
 
 const t = (key: string, vars?: Record<string, string | number>) => translate(useUiStore.getState().lang, key, vars);
 const toast = (msg: string) => useUiStore.getState().showToast(msg);
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-/** Ruta del último archivo .mmd guardado o abierto (solo en memoria). */
-let currentPath: string | null = null;
-export const getCurrentPath = () => currentPath;
-export const resetCurrentPath = () => {
-  currentPath = null;
-};
-
-/** El puente puede aceptar una ruta destino para guardar sin preguntar (si no, abre el diálogo). */
-
 const baseName = (p: string) => p.split(/[\\/]/).pop() ?? p;
 const shownPath = (r: SaveResult) => r.filePath ?? '';
-
-const MMD_FILTER = [{ name: 'Meet my data', extensions: [PROJECT_EXT] }];
 
 let busy = false;
 async function once<T>(fn: () => Promise<T>): Promise<T | undefined> {
@@ -52,96 +37,6 @@ const localDate = () => {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
-
-// ------------------------------------------------------------------ proyecto (.mmd)
-async function saveProjectInner(asNew: boolean): Promise<boolean> {
-  const { doc } = useDocStore.getState();
-  const req: SaveRequest = {
-    defaultName: `${docSlug(doc)}.${PROJECT_EXT}`,
-    filters: MMD_FILTER,
-    main: { text: serializeProject(docWithEmbeddedStyles(doc)) },
-  };
-  if (!asNew && currentPath && isElectron()) req.targetPath = currentPath;
-  try {
-    const res = await saveFiles(req);
-    if (res.canceled) return false;
-    if (res.filePath) currentPath = res.filePath;
-    useDocStore.getState().markSaved();
-    toast(res.filePath && asNew ? t('file.savedAs', { path: baseName(res.filePath) }) : t('file.saved'));
-    return true;
-  } catch (e) {
-    await showErrorDialog(t('file.error.title'), t('file.error.save', { msg: errMsg(e) }));
-    return false;
-  }
-}
-
-export const saveProject = (asNew = false) => once(() => saveProjectInner(asNew)).then((r) => r ?? false);
-
-/** Si hay cambios sin guardar, pregunta. Devuelve false si la persona canceló. */
-async function confirmLeave(): Promise<boolean> {
-  const s = useDocStore.getState();
-  if (!s.dirty) return true;
-  const choice = await askDiscard(s.doc.name || t('topbar.docNamePlaceholder'));
-  if (choice === 'cancel') return false;
-  if (choice === 'save') return saveProjectInner(false);
-  return true;
-}
-
-export async function newProject(): Promise<void> {
-  await once(async () => {
-    if (!(await confirmLeave())) return;
-    useDocStore.getState().newDocument(useUiStore.getState().lang);
-    useUiStore.getState().setPreviewStyle(null);
-    currentPath = null;
-    toast(t('file.created'));
-  });
-}
-
-export async function openProject(): Promise<void> {
-  await once(async () => {
-    if (!(await confirmLeave())) return;
-    let res: OpenResult;
-    try {
-      res = await openFile({ filters: MMD_FILTER, as: 'text' });
-    } catch (e) {
-      await showErrorDialog(t('file.error.title'), `${t('file.error.read')} ${errMsg(e)}`);
-      return;
-    }
-    if (res.canceled) return;
-    if (typeof res.text !== 'string') {
-      await showErrorDialog(t('file.error.title'), t('file.error.read'));
-      return;
-    }
-    const parsed = parseProject(res.text);
-    if (!parsed.ok) {
-      await showErrorDialog(t('file.error.title'), t(`file.error.${parsed.error.code}`, { detail: parsed.error.detail ?? '' }));
-      return;
-    }
-    // Estilos incrustados: se validan y se registran para este documento; si no están en Mis estilos, se ofrece agregarlos.
-    const rec = reconcileEmbeddedStyles(parsed.doc, useUserStyles.getState().items.map((i) => i.tokens));
-    useDocStore.getState().loadDocument(rec.doc);
-    useUiStore.getState().setPreviewStyle(null);
-    currentPath = res.filePath ?? null;
-    toast(t('file.opened', { name: res.name ?? parsed.doc.name }));
-    const broken = rec.reports.filter((r) => r.dropped === 'invalid').map((r) => r.id || '?');
-    if (broken.length) toast(t('styles.embedded.dropped', { names: broken.join(', ') }));
-    if (rec.offer.length) void offerEmbeddedStyles(rec.offer);
-  });
-}
-
-/** El proyecto abierto trae estilos propios que no están en Mis estilos: ya se ven bien; se ofrece guardarlos. */
-async function offerEmbeddedStyles(list: StyleTokens[]): Promise<void> {
-  const lang = useUiStore.getState().lang;
-  const names = list.map((s) => `«${s.name[lang]}»`).join(', ');
-  const ok = await askConfirm({
-    title: t('styles.offer.title'),
-    message: t(list.length === 1 ? 'styles.offer.bodyOne' : 'styles.offer.body', { names }),
-    confirmLabel: t('styles.offer.add'),
-    cancelLabel: t('styles.offer.skip'),
-  });
-  if (!ok) return;
-  for (const s of list) await addEmbeddedToUserStyles(s);
-}
 
 // ------------------------------------------------------------------ exportaciones
 /** Plano para IA: <slug>.md + <slug>.png + <slug>_assets/<imágenes>. */

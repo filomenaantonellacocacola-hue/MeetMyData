@@ -5,9 +5,14 @@ import { parseProject } from '../export/project';
 import { readPath, workspace, type WorkspaceEntry } from '../lib/bridge';
 import { translate } from '../i18n';
 import { useUiStore } from '../store/ui';
-import { useWorkspace, type TabSource } from '../store/workspace';
+import { useWorkspace, type OpenOpts } from '../store/workspace';
+import type { TabSource } from '../store/workspace';
+import type { MMDDocument } from '../types/document';
+import type { StyleTokens } from '../types/style';
+import { reconcileEmbeddedStyles } from '../export/embedStyles';
+import { addEmbeddedToUserStyles, useUserStyles } from '../styles/userStyles';
 import { getBrowserProject } from '../store/projects';
-import { showErrorDialog } from '../ui/dialogs';
+import { askConfirm, showErrorDialog } from '../ui/dialogs';
 
 const t = (key: string, vars?: Record<string, string | number>) => translate(useUiStore.getState().lang, key, vars);
 const samePath = (a?: string, b?: string) => !!a && !!b && a.replace(/\\/g, '/').toLowerCase() === b.replace(/\\/g, '/').toLowerCase();
@@ -42,7 +47,7 @@ export async function openPathInTab(filePath: string, source: TabSource = 'file'
     await fail(t(`file.error.${parsed.error.code}`, { detail: parsed.error.detail ?? '' }));
     return false;
   }
-  useWorkspace.getState().openDocument(parsed.doc, { filePath, source });
+  openParsedDoc(parsed.doc, { filePath, source });
   return true;
 }
 
@@ -66,7 +71,7 @@ export async function openBrowserProject(id: string): Promise<boolean> {
     await fail(t(`file.error.${parsed.error.code}`, { detail: parsed.error.detail ?? '' }));
     return false;
   }
-  useWorkspace.getState().openDocument(parsed.doc, { browserId: id, source: 'browser' });
+  openParsedDoc(parsed.doc, { browserId: id, source: 'browser' });
   return true;
 }
 
@@ -106,4 +111,33 @@ export function startWorkspaceWatch(): () => void {
     off();
     useNewProjectNotice.getState().hide();
   };
+}
+
+// ------------------------------------------------------------------ estilos propios incrustados
+/** El proyecto trae estilos propios que no están en Mis estilos: ya se ven bien; se ofrece guardarlos. */
+export async function offerEmbeddedStyles(list: StyleTokens[]): Promise<void> {
+  const lang = useUiStore.getState().lang;
+  const names = list.map((s) => `«${s.name[lang]}»`).join(', ');
+  const ok = await askConfirm({
+    title: t('styles.offer.title'),
+    message: t(list.length === 1 ? 'styles.offer.bodyOne' : 'styles.offer.body', { names }),
+    confirmLabel: t('styles.offer.add'),
+    cancelLabel: t('styles.offer.skip'),
+  });
+  if (!ok) return;
+  for (const s of list) await addEmbeddedToUserStyles(s);
+}
+
+/** Abre un proyecto ya leído en una pestaña: valida sus estilos incrustados (un archivo ajeno no rompe el lienzo),
+ *  los deja registrados para que se vea igual que cuando se guardó, y (con `offer`) ofrece agregarlos a Mis estilos. */
+export function openParsedDoc(doc: MMDDocument, opts: OpenOpts, offer = true): { id: string; existed: boolean } {
+  const rec = reconcileEmbeddedStyles(doc, useUserStyles.getState().items.map((i) => i.tokens));
+  useUiStore.getState().setPreviewStyle(null);
+  const r = useWorkspace.getState().openDocument(rec.doc, opts);
+  if (offer && !r.existed) {
+    const broken = rec.reports.filter((x) => x.dropped === 'invalid').map((x) => x.id || '?');
+    if (broken.length) useUiStore.getState().showToast(t('styles.embedded.dropped', { names: broken.join(', ') }));
+    if (rec.offer.length) void offerEmbeddedStyles(rec.offer);
+  }
+  return r;
 }

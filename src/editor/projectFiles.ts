@@ -12,7 +12,8 @@ import { useDocStore } from '../store/doc';
 import { useUiStore } from '../store/ui';
 import { useWorkspace } from '../store/workspace';
 import { showErrorDialog } from '../ui/dialogs';
-import { findTabByPath } from './openProject';
+import { docWithEmbeddedStyles } from '../styles/catalog';
+import { findTabByPath, openParsedDoc } from './openProject';
 
 const t = (key: string, vars?: Record<string, string | number>) => translate(useUiStore.getState().lang, key, vars);
 const toast = (msg: string) => useUiStore.getState().showToast(msg);
@@ -70,8 +71,7 @@ export async function openProjectFile(): Promise<void> {
       await showErrorDialog(t('file.error.title'), t(`file.error.${parsed.error.code}`, { detail: parsed.error.detail ?? '' }));
       return;
     }
-    useUiStore.getState().setPreviewStyle(null);
-    useWorkspace.getState().openDocument(parsed.doc, { filePath: res.filePath, source: res.filePath ? 'file' : 'new' });
+    openParsedDoc(parsed.doc, { filePath: res.filePath, source: res.filePath ? 'file' : 'new' });
     toast(t('file.opened', { name: res.name ?? parsed.doc.name }));
   });
 }
@@ -88,7 +88,7 @@ async function saveToFileInner(asNew: boolean): Promise<boolean> {
   if (!tab) return false;
   const doc = useDocStore.getState().doc;
   const fileName = `${docSlug(doc)}.${PROJECT_EXT}`;
-  const req: SaveRequest = { defaultName: tab.filePath ?? (await defaultSavePath(fileName)), filters: MMD_FILTER, main: { text: serializeProject(doc) } };
+  const req: SaveRequest = { defaultName: tab.filePath ?? (await defaultSavePath(fileName)), filters: MMD_FILTER, main: { text: serializeProject(docWithEmbeddedStyles(doc)) } };
   if (!asNew && tab.filePath && isElectron()) req.targetPath = tab.filePath;
   try {
     const res = await saveFiles(req);
@@ -110,7 +110,7 @@ export async function downloadCopy(): Promise<boolean> {
     (await once(async () => {
       try {
         const doc = useDocStore.getState().doc;
-        const res = await saveFiles({ defaultName: `${docSlug(doc)}.${PROJECT_EXT}`, filters: MMD_FILTER, main: { text: serializeProject(doc) } });
+        const res = await saveFiles({ defaultName: `${docSlug(doc)}.${PROJECT_EXT}`, filters: MMD_FILTER, main: { text: serializeProject(docWithEmbeddedStyles(doc)) } });
         if (res.canceled) return false;
         toast(t('file.savedAs', { path: res.filePath ? baseName(res.filePath) : `${docSlug(doc)}.${PROJECT_EXT}` }));
         return true;

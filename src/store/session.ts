@@ -5,7 +5,7 @@ import type { MMDDocument } from '../types/document';
 import { parseProject } from '../export/project';
 import { idb, type KV } from '../lib/idb';
 import { createSession, useDocStore } from './doc';
-import { isPristine, liveSession, useWorkspace, type ProjectTab, type TabSource } from './workspace';
+import { isPristine, liveSession, useWorkspace, withEmbeddedStyles, type ProjectTab, type TabSource } from './workspace';
 
 export interface SavedTab {
   id: string;
@@ -36,7 +36,8 @@ export function snapshotSession(): SavedSession {
     activeId: w.activeId,
     tabs: w.tabs.map((t) => {
       const s = liveSession(t);
-      return { id: t.id, title: s.doc.name, source: t.source, filePath: t.filePath, browserId: t.browserId, doc: s.doc, activePageId: s.activePageId, dirty: s.dirty };
+      const doc = t.id === w.activeId ? withEmbeddedStyles(s).doc : s.doc;
+      return { id: t.id, title: s.doc.name, source: t.source, filePath: t.filePath, browserId: t.browserId, doc, activePageId: s.activePageId, dirty: s.dirty };
     }),
   };
 }

@@ -10,6 +10,7 @@ import { exportCanvasImage } from '../lib/canvasExport';
 import { askDiscard, useDialogStore } from '../ui/dialogs';
 import { saveToFile } from './projectFiles';
 import { putBrowserProject } from '../store/projects';
+import { docWithEmbeddedStyles } from '../styles/catalog';
 
 const t = (key: string, vars?: Record<string, string | number>) => translate(useUiStore.getState().lang, key, vars);
 
@@ -84,7 +85,7 @@ export async function saveToBrowser(): Promise<boolean> {
   try {
     const doc = useDocStore.getState().doc;
     const thumb = await captureThumb();
-    const id = await putBrowserProject(doc, { id: tab.browserId, thumb });
+    const id = await putBrowserProject(docWithEmbeddedStyles(doc), { id: tab.browserId, thumb });
     useWorkspace.getState().setTabInfo(tab.id, { browserId: id, source: 'browser' });
     // Si hubo cambios mientras se guardaba, la pestaña sigue "sin guardar".
     if (useDocStore.getState().doc === doc) useDocStore.getState().markSaved();

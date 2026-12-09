@@ -6,6 +6,7 @@ import { nanoid } from 'nanoid';
 import type { Lang, MMDDocument } from '../types/document';
 import { applySession, captureSession, createEmptyDocument, createSession, useDocStore, type DocSession } from './doc';
 import { useViewStore } from '../editor/view';
+import { docWithEmbeddedStyles } from '../styles/catalog';
 
 export type TabSource = 'new' | 'file' | 'browser' | 'workspace';
 
@@ -71,7 +72,7 @@ const initial = makeTab(captureSession(false));
 export const useWorkspace = create<WorkspaceState>((set, get) => {
   /** Guarda la sesión del activo en su pestaña. */
   const saveActive = () => {
-    const session = captureSession(true);
+    const session = withEmbeddedStyles(captureSession(true));
     set((w) => ({ tabs: w.tabs.map((t) => (t.id === w.activeId ? { ...t, session, title: session.doc.name } : t)) }));
   };
   const load = (tab: ProjectTab) => {
@@ -155,7 +156,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
       const w = get();
       const tab = w.tabs.find((t) => t.id === id);
       if (!tab) return null;
-      const src = id === w.activeId ? captureSession(true) : tab.session;
+      const src = id === w.activeId ? withEmbeddedStyles(captureSession(true)) : tab.session;
       const now = new Date().toISOString();
       const copy: MMDDocument = {
         ...structuredClone(src.doc),
@@ -226,4 +227,13 @@ export function detachTab(id: string): void {
   const w = useWorkspace.getState();
   useWorkspace.setState((x) => ({ tabs: x.tabs.map((t) => (t.id === id ? { ...t, browserId: undefined, filePath: undefined, source: 'new' as const, session: { ...t.session, dirty: true } } : t)) }));
   if (id === w.activeId) useDocStore.setState({ dirty: true });
+}
+
+/** La sesión con los estilos propios que usa el proyecto incrustados en `doc.embeddedStyles` (no cuenta como cambio:
+ *  ni "sin guardar" ni paso de deshacer). Hay que llamarla MIENTRAS el proyecto es el activo: los estilos se buscan en
+ *  Mis estilos y en la capa del documento activo. Así una pestaña que se queda atrás conserva su aspecto aunque después
+ *  se borre ese estilo de Mis estilos, y la sesión guardada se ve igual al restaurarla. */
+export function withEmbeddedStyles(s: DocSession): DocSession {
+  const doc = docWithEmbeddedStyles(s.doc);
+  return doc === s.doc ? s : { ...s, doc };
 }
