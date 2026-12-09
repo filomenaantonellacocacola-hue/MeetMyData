@@ -7,7 +7,7 @@
 import { create } from 'zustand';
 import { nanoid } from 'nanoid';
 import type {
-  CanvasPreset, DashElement, DashPage, DataSource, GridSettings, Lang, MMDDocument, StyleSelection,
+  CanvasPreset, DashElement, DashPage, DataBinding, DataSource, GridSettings, Lang, MMDDocument, StyleSelection,
 } from '../types/document';
 import { CANVAS_PRESETS, DOC_VERSION } from '../types/document';
 import type { StyleTokens } from '../types/style';
@@ -16,6 +16,7 @@ import {
   type AlignMode, type DistributeAxis,
 } from '../editor/geometry';
 import { isPageMenu, setLinked, syncActiveOptions, syncPageLinks } from '../editor/pageLinks';
+import { applyFieldRenames, sourceUsers } from '../editor/dataModel';
 
 export const DEFAULT_STYLE_ID = 'saas-limpio';
 const HISTORY_LIMIT = 100;
@@ -140,6 +141,14 @@ export interface DocState {
   // ---- datos y estilos incrustados (v2) ----
   setDataSources(sources: DataSource[]): void;
   setEmbeddedStyles(styles: StyleTokens[]): void;
+  /** (T12) Crea o reemplaza una fuente (por id). `renames` = columnas que cambiaron de nombre (viejo → nuevo): los
+   *  enlaces de los elementos que la usan se actualizan en el MISMO paso de historial. */
+  saveDataSource(source: DataSource, renames?: Record<string, string>): void;
+  /** (T12) Quita la fuente. Los elementos que la usaban conservan su `data` (queda un aviso en el inspector).
+   *  Devuelve cuántos elementos la usaban. */
+  removeDataSource(id: string): number;
+  /** (T12) Pone (o quita, con null) el enlace de datos de elementos de la página activa. Un solo paso. */
+  setElementData(ids: string[], data: DataBinding | null): void;
 
   // ---- selección y herramienta ----
   select(ids: string[]): void;
@@ -490,6 +499,32 @@ export const useDocStore = create<DocState>((set, get) => ({
 
   setDataSources: (sources) => set((s) => commit(s, { ...s.doc, dataSources: sources })),
   setEmbeddedStyles: (styles) => set((s) => commit(s, { ...s.doc, embeddedStyles: styles })),
+  saveDataSource: (source, renames) =>
+    set((s) => {
+      const exists = s.doc.dataSources.some((d) => d.id === source.id);
+      const sources = exists ? s.doc.dataSources.map((d) => (d.id === source.id ? source : d)) : [...s.doc.dataSources, source];
+      return commit(s, applyFieldRenames({ ...s.doc, dataSources: sources }, source.id, renames ?? {}));
+    }),
+  removeDataSource: (id) => {
+    const n = sourceUsers(get().doc, id).length;
+    set((s) => commit(s, { ...s.doc, dataSources: s.doc.dataSources.filter((d) => d.id !== id) }));
+    return n;
+  },
+  setElementData: (ids, data) =>
+    set((s) =>
+      commit(
+        s,
+        setEls(
+          s,
+          els(s).map((e) => {
+            if (!ids.includes(e.id)) return e;
+            if (data) return { ...e, data } as DashElement;
+            const { data: _gone, ...rest } = e;
+            return rest as DashElement;
+          }),
+        ),
+      ),
+    ),
 
   select: (ids) => set({ selectedIds: ids }),
   setTool: (tool) => set({ tool }),

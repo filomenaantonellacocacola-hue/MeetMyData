@@ -15,6 +15,7 @@ import { reshapeFreehand, scaleFreehand, type ReshapeMode } from '../pencil';
 import { CheckField, ColorField, IconButton, NumberField, Row, Section, SelectField, TextField, doneEdit, liveEdit } from './fields';
 import { isPageMenu, linksAllPages } from '../pageLinks';
 import { PagesLinkToggle, PagesSection } from './PageFields';
+import { DataSection } from '../data/DataSection';
 
 const KNOWN_PROPS = new Set([
   'title', 'value', 'unit', 'delta', 'deltaDirection', 'series', 'points', 'rows', 'columns', 'items',
@@ -180,6 +181,8 @@ export function ElementPanel({ el }: { el: DashElement }) {
           })}
         </Section>
       )}
+
+      <DataSection el={el} />
 
       {el.kind === 'freehand' && !merged && (
         <Section title={t('editor.pencil.section')}>

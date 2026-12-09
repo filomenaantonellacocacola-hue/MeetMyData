@@ -59,6 +59,13 @@ interface UiState {
   toggleLeft(): void;
   toggleRight(): void;
   showToast(msg: string): void;
+  /** (T12) Tooltip del icono de datos sobre el lienzo (coordenadas de pantalla). */
+  dataTip: { text: string; x: number; y: number } | null;
+  setDataTip(tip: { text: string; x: number; y: number } | null): void;
+  /** (T12) Editor de fuente de datos abierto (id de la fuente, o 'new'). */
+  sourceEditor: string | null;
+  openSourceEditor(id: string | 'new'): void;
+  closeSourceEditor(): void;
 }
 
 const savedLang = (typeof localStorage !== 'undefined' && localStorage.getItem('mmd.lang')) as Lang | null;
@@ -75,6 +82,11 @@ export const useUiStore = create<UiState>((set, get) => ({
   openProjects: (focus = null) => set({ projectsOpen: true, projectsFocus: focus }),
   closeProjects: () => set({ projectsOpen: false, projectsFocus: null }),
   toast: null,
+  dataTip: null,
+  setDataTip: (dataTip) => set({ dataTip }),
+  sourceEditor: null,
+  openSourceEditor: (id) => set({ sourceEditor: id }),
+  closeSourceEditor: () => set({ sourceEditor: null }),
   setLang: (lang) => {
     localStorage.setItem('mmd.lang', lang);
     set({ lang });
