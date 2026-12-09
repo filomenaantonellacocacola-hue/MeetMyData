@@ -230,6 +230,8 @@ export interface DataSource {
   refresh?: string;
   /** Número aproximado de filas. */
   rows?: number;
+  /** Dónde está el archivo para que la skill lo vuelva a leer (ruta o nombre). Sin credenciales. */
+  location?: string;
   fields: DataField[];
   note: string;
 }
@@ -281,6 +283,9 @@ export interface DataSnapshot {
   /** Filas totales antes de recortar (si se recortó a las primeras N). */
   totalRows?: number;
   computedAt: string; // ISO
+  /** true = valores FALSOS aleatorios con el mismo formato y escala que los reales. Es lo que
+   *  lleva siempre el .mmd que genera la skill (los reales solo van en el HTML local del usuario). */
+  synthetic?: boolean;
 }
 
 export interface MMDDocument {

@@ -68,6 +68,7 @@ function checkBinding(raw: unknown, at: string): string | null {
   const snap = raw.snapshot;
   if (snap !== undefined) {
     if (!isObj(snap) || !Array.isArray(snap.columns) || !snap.columns.every(isStr) || !Array.isArray(snap.rows)) return `${at}.snapshot`;
+    if (snap.synthetic !== undefined && typeof snap.synthetic !== 'boolean') return `${at}.snapshot`;
     const n = snap.columns.length;
     for (let i = 0; i < snap.rows.length; i++) {
       const r = snap.rows[i];
