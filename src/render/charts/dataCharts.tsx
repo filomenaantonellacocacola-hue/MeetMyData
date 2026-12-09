@@ -44,7 +44,8 @@ function YGrid({ ctx, plot, scale, label, left }: { ctx: Ctx; plot: Box; scale: 
 }
 
 function yLabelWidth(scale: Scale, label: (v: number) => string): string {
-  return scale.ticks.map(label).reduce((a, b) => (b.length > a.length ? b : a), '0');
+  // un carácter de más: las fuentes anchas no deben recortar la etiqueta con "…"
+  return scale.ticks.map(label).reduce((a, b) => (b.length > a.length ? b : a), '0') + '0';
 }
 
 // ------------------------------------------------------------------------------------ barras y columnas
@@ -157,7 +158,10 @@ export function LineData({ ctx, box, view, area = false }: P & { area?: boolean 
   const scale = niceScale(lo, hi, 5, area || lo / (hi || 1) < 0.55);
   const legend = k > 1 && wantLegend(ctx, k);
   const L = layoutPlot(ctx, box, { yLabels: true, xLabels: true, legend, yLabelText: yLabelWidth(scale, lab) });
-  const plot = L.plot;
+  const sizeX = labelSize(ctx);
+  const widest = Math.max(...sd.cats.map((c) => c.length), 1) * sizeX * 0.56;
+  const edge = Math.min(L.plot.w * 0.2, widest / 2 + 2); // la primera y la última etiqueta se centran en su punto
+  const plot = { ...L.plot, x: L.plot.x + Math.max(0, edge - 6), w: Math.max(8, L.plot.w - edge - Math.max(0, edge - 6)) };
   const n = sd.cats.length;
   const span = scale.max - scale.min || 1;
   const xAt = (i: number) => (n === 1 ? plot.x + plot.w / 2 : plot.x + (plot.w * i) / (n - 1));
@@ -169,15 +173,18 @@ export function LineData({ ctx, box, view, area = false }: P & { area?: boolean 
   const dots = n <= 16 && curve !== 'step' && plot.w / n > 14;
   const pts = (row: number[]): Pt[] => idx.filter((i) => Number.isFinite(row[i])).map((i) => [xAt(i), yAt(row[i])]);
   const order = Array.from({ length: k }, (_, i) => i);
-  const labelStep = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(plot.w / 56))));
-  const xl = sd.cats.map((c, i) => (i % labelStep === 0 || i === n - 1 ? c : ''));
+  const labelStep = Math.max(1, Math.ceil((widest + 10) / Math.max(8, n > 1 ? plot.w / (n - 1) : plot.w)));
+  const xl: ReactNode[] = [];
+  for (let i = n - 1; i >= 0; i -= labelStep) {
+    xl.push(<Txt key={`x${i}`} x={xAt(i) - widest / 2 - 6} y={plot.y + plot.h + 4} w={widest + 12} text={sd.cats[i]} size={sizeX} color={ctx.c.muted} family={ctx.fam.body} align="center" />);
+  }
   return (
     <Group listening={false}>
-      <YGrid ctx={ctx} plot={plot} scale={scale} label={lab} left={plot.x - box.x} />
+      <YGrid ctx={ctx} plot={plot} scale={scale} label={lab} left={L.plot.x - box.x} />
       {area && [...order].reverse().map((s) => <PathArea key={`a${s}`} pts={pts(sd.values[s])} curve={curve} color={ctx.c.series[s % ctx.c.series.length]} base={yAt(Math.max(0, scale.min))} top={plot.y} opacity={ctx.t.charts.areaOpacity * (k > 1 ? 1.1 : 1.6)} clampY={clampY} />)}
       {order.map((s) => <PathLine key={`l${s}`} pts={pts(sd.values[s])} curve={curve} color={ctx.c.series[s % ctx.c.series.length]} width={lw} clampY={clampY} />)}
       {(dots || n === 1) && order.map((s) => pts(sd.values[s]).map((p, i) => <Dot key={`d${s}-${i}`} x={p[0]} y={p[1]} r={Math.max(2.2, lw * 1.1)} fill={ctx.c.surface} stroke={ctx.c.series[s % ctx.c.series.length]} sw={Math.max(1.2, lw * 0.7)} />))}
-      {plot.h > 30 && <XLabels ctx={ctx} plot={plot} labels={labelStep > 1 ? xl.filter(Boolean) : xl} mode="at" />}
+      {plot.h > 30 && xl}
       {L.legend && <Legend ctx={ctx} box={L.legend} names={sd.names} colors={ctx.c.series} />}
     </Group>
   );
@@ -395,8 +402,8 @@ export function KpiData({ ctx, box, view }: P) {
   const col = view.nDim; // primera medida
   if (!row || view.nMeas < 1) return <NoData ctx={ctx} box={box} />;
   const text = view.fmt(col, row[col]);
-  // con valores reales/de ejemplo no se dibuja la minigráfica de adorno (sería inventar una tendencia)
-  return <Kpi ctx={{ ...ctx, props: { ...ctx.props, value: text, sparkline: false } }} box={box} />;
+  // con valores reales/de ejemplo no se dibuja la minigráfica ni la variación de adorno (sería inventar una tendencia)
+  return <Kpi ctx={{ ...ctx, props: { ...ctx.props, value: text, sparkline: false, delta: '' } }} box={box} />;
 }
 
 // --------------------------------------------------------------------------------------------- tabla
