@@ -141,7 +141,9 @@ function PageNote({ pageId, name, note, onClose }: { pageId: string; name: strin
   const t = useT();
   const [text, setText] = useState(note);
   const latest = useRef({ text, note });
-  latest.current = { text, note };
+  useEffect(() => {
+    latest.current = { text, note };
+  });
   useEffect(
     () => () => {
       const { text: tx, note: orig } = latest.current;
