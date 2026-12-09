@@ -54,6 +54,6 @@
 .pj-act.danger:hover { color: #b91c1c; }
 .pj-rename { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid var(--ui-accent); border-radius: 6px; outline: none; box-shadow: 0 0 0 3px var(--ui-accent-soft); }
 .pj-confirm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
-.pj-banner { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 1500; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--ui-text); color: #fff; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
+.pj-banner { position: fixed; left: 50%; top: 92px; transform: translateX(-50%); z-index: 1500; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--ui-text); color: #fff; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
 .pj-banner button { border: none; border-radius: 6px; padding: 5px 12px; font-weight: 600; cursor: pointer; background: #fff; color: var(--ui-text); }
 .pj-banner button.ghost { background: transparent; color: #d4d4d8; font-weight: 400; }
