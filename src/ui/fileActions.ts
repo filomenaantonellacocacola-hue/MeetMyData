@@ -5,13 +5,18 @@ import { useUiStore } from '../store/ui';
 import { translate } from '../i18n';
 import { dataUrlToBase64, isElectron, openFile, saveFiles, type OpenResult, type SaveRequest, type SaveResult } from '../lib/bridge';
 import { exportCanvasImage } from '../lib/canvasExport';
-import { PROJECT_EXT } from '../types/document';
-import { resolveTokens, getStyle } from '../styles/catalog';
+import { PROJECT_EXT, STYLE_EXT } from '../types/document';
+import { resolveTokens, getStyle, listStyles, listUserStyles, lookupStyle, docWithEmbeddedStyles } from '../styles/catalog';
+import { addEmbeddedToUserStyles, importStyleText, useUserStyles } from '../styles/userStyles';
 import { planMarkdown, docSlug } from '../export/markdown';
 import { parseProject, serializeProject } from '../export/project';
+import { reconcileEmbeddedStyles } from '../export/embedStyles';
+import { serializeStyleFile, styleFileName } from '../export/styleFile';
+import { styleCatalogFileName, styleCatalogMarkdown } from '../export/styleCatalogMd';
 import { guideSlug, styleCss, styleGuideMarkdown } from '../export/styleGuide';
 import { APP_VERSION } from '../export/version';
-import { askDiscard, showErrorDialog } from './dialogs';
+import type { StyleTokens } from '../types/style';
+import { askConfirm, askDiscard, showErrorDialog } from './dialogs';
 
 const t = (key: string, vars?: Record<string, string | number>) => translate(useUiStore.getState().lang, key, vars);
 const toast = (msg: string) => useUiStore.getState().showToast(msg);
@@ -54,7 +59,7 @@ async function saveProjectInner(asNew: boolean): Promise<boolean> {
   const req: SaveRequest = {
     defaultName: `${docSlug(doc)}.${PROJECT_EXT}`,
     filters: MMD_FILTER,
-    main: { text: serializeProject(doc) },
+    main: { text: serializeProject(docWithEmbeddedStyles(doc)) },
   };
   if (!asNew && currentPath && isElectron()) req.targetPath = currentPath;
   try {
@@ -112,11 +117,30 @@ export async function openProject(): Promise<void> {
       await showErrorDialog(t('file.error.title'), t(`file.error.${parsed.error.code}`, { detail: parsed.error.detail ?? '' }));
       return;
     }
-    useDocStore.getState().loadDocument(parsed.doc);
+    // Estilos incrustados: se validan y se registran para este documento; si no están en Mis estilos, se ofrece agregarlos.
+    const rec = reconcileEmbeddedStyles(parsed.doc, useUserStyles.getState().items.map((i) => i.tokens));
+    useDocStore.getState().loadDocument(rec.doc);
     useUiStore.getState().setPreviewStyle(null);
     currentPath = res.filePath ?? null;
     toast(t('file.opened', { name: res.name ?? parsed.doc.name }));
+    const broken = rec.reports.filter((r) => r.dropped === 'invalid').map((r) => r.id || '?');
+    if (broken.length) toast(t('styles.embedded.dropped', { names: broken.join(', ') }));
+    if (rec.offer.length) void offerEmbeddedStyles(rec.offer);
   });
+}
+
+/** El proyecto abierto trae estilos propios que no están en Mis estilos: ya se ven bien; se ofrece guardarlos. */
+async function offerEmbeddedStyles(list: StyleTokens[]): Promise<void> {
+  const lang = useUiStore.getState().lang;
+  const names = list.map((s) => `«${s.name[lang]}»`).join(', ');
+  const ok = await askConfirm({
+    title: t('styles.offer.title'),
+    message: t(list.length === 1 ? 'styles.offer.bodyOne' : 'styles.offer.body', { names }),
+    confirmLabel: t('styles.offer.add'),
+    cancelLabel: t('styles.offer.skip'),
+  });
+  if (!ok) return;
+  for (const s of list) await addEmbeddedToUserStyles(s);
 }
 
 // ------------------------------------------------------------------ exportaciones
@@ -174,6 +198,69 @@ export async function exportStyleGuide(styleId?: string): Promise<void> {
         extras: [{ relPath: css, text: styleCss(tokens) }],
       });
       if (!res.canceled) toast(t('export.guide.done', { path: shownPath(res) || `${slug}.md` }));
+    } catch (e) {
+      toast(t('export.failed', { msg: errMsg(e) }));
+    }
+  });
+}
+
+// ------------------------------------------------------------------ Mis estilos (.mmstyle)
+const MMSTYLE_FILTER = [{ name: 'Meet my data style', extensions: [STYLE_EXT] }];
+
+/** "Importar estilo (.mmstyle)": elige un archivo. Escritorio: se copia a `estilos/`; web: se guarda en el navegador. */
+export async function importStyleFromDialog(): Promise<void> {
+  try {
+    const res = await openFile({ filters: MMSTYLE_FILTER, as: 'text' });
+    if (res.canceled) return;
+    if (typeof res.text !== 'string') {
+      toast(t('file.error.read'));
+      return;
+    }
+    await importStyleText(res.text, res.name ?? (res.filePath ? baseName(res.filePath) : `estilo.${STYLE_EXT}`));
+  } catch (e) {
+    toast(t('styles.mine.importFailed', { file: errMsg(e) }));
+  }
+}
+
+/** Archivos soltados sobre el muestrario. */
+export async function importStyleFiles(files: File[]): Promise<void> {
+  for (const f of files) {
+    try {
+      await importStyleText(await f.text(), f.name);
+    } catch (e) {
+      toast(t('styles.mine.importFailed', { file: `${f.name}: ${errMsg(e)}` }));
+    }
+  }
+}
+
+/** Exporta un estilo propio como `<id>.mmstyle`. */
+export async function exportStyleFile(styleId: string): Promise<void> {
+  await once(async () => {
+    try {
+      const item = useUserStyles.getState().items.find((i) => i.tokens.id === styleId);
+      const tokens = item?.tokens ?? lookupStyle(styleId);
+      if (!tokens) return;
+      const res = await saveFiles({
+        defaultName: styleFileName(tokens),
+        filters: MMSTYLE_FILTER,
+        main: { text: serializeStyleFile(tokens, item?.source, item?.createdAt) },
+      });
+      if (!res.canceled) toast(t('styles.mine.exported', { path: shownPath(res) || styleFileName(tokens) }));
+    } catch (e) {
+      toast(t('export.failed', { msg: errMsg(e) }));
+    }
+  });
+}
+
+/** Un .md con todos los estilos (de fábrica + Mis estilos) para escoger uno y decirle su id a la skill. */
+export async function exportStyleCatalog(): Promise<void> {
+  await once(async () => {
+    try {
+      const lang = useUiStore.getState().lang;
+      const name = styleCatalogFileName(lang);
+      const md = styleCatalogMarkdown(listStyles(), listUserStyles(), lang, { appVersion: APP_VERSION, date: localDate() });
+      const res = await saveFiles({ defaultName: name, filters: [{ name: 'Markdown', extensions: ['md'] }], main: { text: md } });
+      if (!res.canceled) toast(t('export.catalog.done', { path: shownPath(res) || name }));
     } catch (e) {
       toast(t('export.failed', { msg: errMsg(e) }));
     }
