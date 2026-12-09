@@ -4,29 +4,82 @@
 //   getStyle(id): StyleTokens                    -> el estilo, el de por defecto si no existe o, si el id es
 //                                                   de una combinación (p. ej. "a+palette:b"), esa combinación
 //   resolveTokens(sel: StyleSelection): StyleTokens -> estilo final (aplica sel.mix)
-import type { Lang, StyleSelection } from '../types/document';
+import type { Lang, MMDDocument, StyleSelection } from '../types/document';
 import { FAMILY_ORDER, type StyleFamily, type StylePart, type StyleTokens, type StyleUse } from '../types/style';
 import { translate } from '../i18n';
-import { lightStyles } from './sets/light';
-import { darkStyles } from './sets/dark';
-import { brutalStyles } from './sets/brutal';
-import { extraStyles } from './sets/extra';
+import { CATALOG_BY_ID, CATALOG_STYLES, FALLBACK_STYLE_ID } from './catalogData';
 
-/** Id del estilo por defecto (el mismo que usa src/store/doc.ts). */
-export const FALLBACK_STYLE_ID = 'saas-limpio';
+export { FALLBACK_STYLE_ID };
 
-const familyIndex = (f: StyleFamily) => FAMILY_ORDER.indexOf(f);
+const ALL: StyleTokens[] = CATALOG_STYLES;
 
-// Orden estable: por familia (de suave a crudo) y, dentro de ella, el orden en que se declararon.
-const ALL: StyleTokens[] = [...lightStyles, ...darkStyles, ...brutalStyles, ...extraStyles]
-  .map((s, i) => ({ s, i }))
-  .sort((a, b) => familyIndex(a.s.family) - familyIndex(b.s.family) || a.i - b.i)
-  .map((x) => x.s);
-
-const BY_ID = new Map(ALL.map((s) => [s.id, s]));
-
+/** Estilos de fábrica, ordenados de suave a crudo. (Los propios: listUserStyles / listAllStyles.) */
 export function listStyles(): StyleTokens[] {
   return ALL;
+}
+
+// ---------------------------------------------------------------- registro de estilos propios
+// Resolución de un id: catálogo → "Mis estilos" (capa 'user') → incrustados del documento (capa 'doc')
+// → respaldo (FALLBACK_STYLE_ID). El catálogo sigue siendo puro: el estado reactivo de "Mis estilos"
+// vive en userStyles.ts, que solo llama a setExtraStyles().
+export type StyleLayer = 'user' | 'doc';
+
+const layers: Record<StyleLayer, Map<string, StyleTokens>> = { user: new Map(), doc: new Map() };
+let registryVer = 0;
+const registryListeners = new Set<() => void>();
+
+/** Reemplaza una capa de estilos propios. Un id igual al de un estilo de fábrica se ignora (gana el de fábrica). */
+export function setExtraStyles(layer: StyleLayer, list: readonly StyleTokens[]): void {
+  const next = new Map<string, StyleTokens>();
+  for (const s of list) if (s && typeof s.id === 'string' && !CATALOG_BY_ID.has(s.id) && !next.has(s.id)) next.set(s.id, s);
+  const cur = layers[layer];
+  if (cur.size === next.size && [...next].every(([id, s]) => cur.get(id) === s)) return;
+  layers[layer] = next;
+  resolved.clear();
+  registryVer++;
+  registryListeners.forEach((cb) => cb());
+}
+
+/** Sube cada vez que cambia algún estilo propio (para repintar). */
+export const registryVersion = (): number => registryVer;
+
+export function subscribeRegistry(cb: () => void): () => void {
+  registryListeners.add(cb);
+  return () => registryListeners.delete(cb);
+}
+
+/** El estilo con ese id (de fábrica, de Mis estilos o incrustado), o undefined. */
+export function lookupStyle(id: string): StyleTokens | undefined {
+  return CATALOG_BY_ID.get(id) ?? layers.user.get(id) ?? layers.doc.get(id);
+}
+
+export const isCatalogStyle = (id: string): boolean => CATALOG_BY_ID.has(id);
+export const listUserStyles = (): StyleTokens[] => [...layers.user.values()];
+export const listDocStyles = (): StyleTokens[] => [...layers.doc.values()];
+
+/** Todo lo que se puede escoger: fábrica + Mis estilos + los incrustados del documento que no estén ya en Mis estilos. */
+export function listAllStyles(): StyleTokens[] {
+  return [...ALL, ...layers.user.values(), ...[...layers.doc.values()].filter((s) => !layers.user.has(s.id))];
+}
+
+/** Estilos propios (no de fábrica) que usa una selección (base o combinación), listos para incrustar en el .mmd. */
+export function embeddedStylesFor(sel: StyleSelection): StyleTokens[] {
+  const ids = [sel.baseStyleId, ...Object.values(sel.mix ?? {})].filter((x): x is string => typeof x === 'string');
+  const out: StyleTokens[] = [];
+  for (const id of new Set(ids)) {
+    if (CATALOG_BY_ID.has(id)) continue;
+    const s = layers.user.get(id) ?? layers.doc.get(id);
+    if (s) out.push(s);
+  }
+  return out;
+}
+
+/** El documento tal como se guarda: `embeddedStyles` lleva SOLO los estilos propios que usa `style` (base o combinación).
+ *  No toca el store (así no hay un paso de deshacer ni "cambios sin guardar" por esto): se calcula al guardar. */
+export function docWithEmbeddedStyles(doc: MMDDocument): MMDDocument {
+  const own = embeddedStylesFor(doc.style);
+  const same = own.length === doc.embeddedStyles.length && own.every((s, i) => s === doc.embeddedStyles[i]);
+  return same ? doc : { ...doc, embeddedStyles: own };
 }
 
 // ---------------------------------------------------------------- combinaciones
@@ -42,7 +95,7 @@ export function cleanMix(sel: StyleSelection): StyleMix {
   if (!mix || typeof mix !== 'object') return out;
   for (const part of MIX_PARTS) {
     const id = mix[part];
-    if (typeof id === 'string' && id !== sel.baseStyleId && BY_ID.has(id)) out[part] = id;
+    if (typeof id === 'string' && id !== sel.baseStyleId && lookupStyle(id)) out[part] = id;
   }
   return out;
 }
@@ -58,7 +111,7 @@ export const hasMix = (sel: StyleSelection): boolean => Object.keys(cleanMix(sel
 /** Pone (o quita, si es la misma que la base) una parte de la mezcla. No modifica `sel`. */
 export function withMixPart(sel: StyleSelection, part: StylePart, styleId: string): StyleSelection {
   const mix: StyleMix = { ...cleanMix(sel) };
-  if (styleId === sel.baseStyleId || !BY_ID.has(styleId)) delete mix[part];
+  if (styleId === sel.baseStyleId || !lookupStyle(styleId)) delete mix[part];
   else mix[part] = styleId;
   return normalizeSelection({ baseStyleId: sel.baseStyleId, mix });
 }
@@ -73,7 +126,7 @@ export function selectionId(sel: StyleSelection): string {
 export function parseSelectionId(id: string): StyleSelection | null {
   if (!id.includes('+')) return null;
   const [base, ...rest] = id.split('+');
-  if (!BY_ID.has(base)) return null;
+  if (!lookupStyle(base)) return null;
   const mix: StyleMix = {};
   for (const chunk of rest) {
     const [part, sid, ...extra] = chunk.split(':');
@@ -87,7 +140,7 @@ export function parseSelectionId(id: string): StyleSelection | null {
 /** Partes de la mezcla con el estilo que aporta cada una (en orden fijo). Vacío si no hay mezcla. */
 export function mixParts(sel: StyleSelection): { part: StylePart; style: StyleTokens }[] {
   const mix = cleanMix(sel);
-  return MIX_PARTS.filter((p) => mix[p]).map((p) => ({ part: p, style: BY_ID.get(mix[p]!)! }));
+  return MIX_PARTS.filter((p) => mix[p]).map((p) => ({ part: p, style: lookupStyle(mix[p]!)! }));
 }
 
 const from = (lang: Lang, part: StylePart) => translate(lang, `styles.mixfrom.${part}`);
@@ -116,7 +169,7 @@ export function resolveTokens(sel: StyleSelection): StyleTokens {
   const id = selectionId(norm);
   const cached = resolved.get(id);
   if (cached) return cached;
-  const src = (p: StylePart) => BY_ID.get(mix[p] ?? base.id)!;
+  const src = (p: StylePart) => lookupStyle(mix[p] ?? base.id)!;
   const bits = (l: Lang) => MIX_PARTS.filter((p) => mix[p]).map((p) => `${nameFrom(l, p)} ${src(p).name[l]}`);
   const tokens: StyleTokens = {
     id,
@@ -137,18 +190,18 @@ export function resolveTokens(sel: StyleSelection): StyleTokens {
 }
 
 function getBase(id: string): StyleTokens {
-  return BY_ID.get(id) ?? BY_ID.get(FALLBACK_STYLE_ID) ?? ALL[0];
+  return lookupStyle(id) ?? CATALOG_BY_ID.get(FALLBACK_STYLE_ID) ?? ALL[0];
 }
 
 export function getStyle(id: string): StyleTokens {
-  const direct = BY_ID.get(id);
+  const direct = lookupStyle(id);
   if (direct) return direct;
   const sel = parseSelectionId(id);
   return sel ? resolveTokens(sel) : getBase(id);
 }
 
 /** ¿El estilo es una combinación (y no un estilo del catálogo)? */
-export const isMixTokens = (t: StyleTokens): boolean => !BY_ID.has(t.id);
+export const isMixTokens = (t: StyleTokens): boolean => !lookupStyle(t.id);
 
 /** Familias que tienen al menos un estilo, en orden de suave a crudo. */
 export function listFamilies(): StyleFamily[] {
