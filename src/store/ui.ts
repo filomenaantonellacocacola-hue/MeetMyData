@@ -44,6 +44,11 @@ interface UiState {
   leftHidden: boolean;
   /** Panel derecho (Elemento / Estilos / Dashboard) oculto. */
   rightHidden: boolean;
+  /** Panel "Mis proyectos" abierto (y qué entrada resaltar: ruta o id de proyecto del navegador). */
+  projectsOpen: boolean;
+  projectsFocus: string | null;
+  openProjects(focus?: string | null): void;
+  closeProjects(): void;
   /** Mensaje corto tipo "Guardado" que se muestra abajo. */
   toast: string | null;
   setLang(lang: Lang): void;
@@ -65,6 +70,10 @@ export const useUiStore = create<UiState>((set, get) => ({
   rightTab: 'element',
   leftHidden: savedPanels.leftHidden,
   rightHidden: savedPanels.rightHidden,
+  projectsOpen: false,
+  projectsFocus: null,
+  openProjects: (focus = null) => set({ projectsOpen: true, projectsFocus: focus }),
+  closeProjects: () => set({ projectsOpen: false, projectsFocus: null }),
   toast: null,
   setLang: (lang) => {
     localStorage.setItem('mmd.lang', lang);

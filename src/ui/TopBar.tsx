@@ -1,13 +1,15 @@
 // Barra superior: logo, menús Archivo y Exportar, nombre editable, indicador de cambios e idioma.
 import { isElectron } from '../lib/bridge';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown, FileDown, FilePlus2, FolderOpen, Image as ImageIcon, Palette, Save, SaveAll } from 'lucide-react';
+import { ChevronDown, FileDown, FilePlus2, FolderOpen, FolderKanban, Image as ImageIcon, Palette, Save, SaveAll } from 'lucide-react';
 import { useUiStore } from '../store/ui';
 import { useDocStore } from '../store/doc';
 import { useT } from '../i18n';
 import { DialogHost } from './dialogs';
-import { exportPlan, exportPng, exportStyleGuide, newProject, openProject, saveProject } from './fileActions';
+import { exportPlan, exportPng, exportStyleGuide, openProject, saveProject } from './fileActions';
 import { useFileShortcuts } from './shortcuts';
+import { useWorkspace } from '../store/workspace';
+import { saveActiveTab } from '../editor/tabActions';
 
 interface Item {
   label: string;
@@ -126,11 +128,12 @@ export function TopBar() {
   useFileShortcuts();
 
   const fileItems: (Item | 'sep')[] = [
-    { label: t('file.new'), shortcut: isElectron() ? 'Ctrl+N' : 'Alt+N', icon: <FilePlus2 size={16} />, run: () => void newProject() },
+    { label: t('file.new'), shortcut: isElectron() ? 'Ctrl+N' : 'Alt+N', icon: <FilePlus2 size={16} />, run: () => void useWorkspace.getState().newTab(lang) },
     { label: t('file.open'), shortcut: 'Ctrl+O', icon: <FolderOpen size={16} />, run: () => void openProject() },
+    { label: t('editor.proj.menu'), icon: <FolderKanban size={16} />, run: () => useUiStore.getState().openProjects() },
     'sep',
-    { label: t('file.save'), shortcut: 'Ctrl+S', icon: <Save size={16} />, run: () => void saveProject(false) },
-    { label: t('file.saveAs'), shortcut: 'Ctrl+Shift+S', icon: <SaveAll size={16} />, run: () => void saveProject(true) },
+    { label: t('file.save'), shortcut: 'Ctrl+S', icon: <Save size={16} />, run: () => void saveActiveTab() },
+    { label: isElectron() ? t('file.saveAs') : t('editor.proj.download'), shortcut: 'Ctrl+Shift+S', icon: <SaveAll size={16} />, run: () => void saveProject(true) },
   ];
   const exportItems: (Item | 'sep')[] = [
     { label: t('export.plan'), hint: t('export.planHint'), shortcut: 'Ctrl+E', icon: <FileDown size={16} />, run: () => void exportPlan() },

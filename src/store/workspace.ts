@@ -208,3 +208,22 @@ export function resetWorkspace(): void {
   const tab = makeTab(captureSession(false));
   useWorkspace.setState({ tabs: [tab], activeId: tab.id });
 }
+
+/** Cambia el nombre del proyecto de una pestaña SIN contarlo como cambio (p. ej. se renombró en "Mis proyectos"). */
+export function renameTabDoc(id: string, name: string): void {
+  const w = useWorkspace.getState();
+  if (id === w.activeId) {
+    const was = useDocStore.getState().dirty;
+    useDocStore.setState((s) => ({ doc: { ...s.doc, name }, dirty: was }));
+  } else {
+    useWorkspace.setState((x) => ({ tabs: x.tabs.map((t) => (t.id === id ? { ...t, title: name, session: { ...t.session, doc: { ...t.session.doc, name } } } : t)) }));
+  }
+  useWorkspace.setState((x) => ({ tabs: x.tabs.map((t) => (t.id === id ? { ...t, title: name } : t)) }));
+}
+
+/** El proyecto guardado se borró: la pestaña sigue abierta como proyecto nuevo con cambios sin guardar. */
+export function detachTab(id: string): void {
+  const w = useWorkspace.getState();
+  useWorkspace.setState((x) => ({ tabs: x.tabs.map((t) => (t.id === id ? { ...t, browserId: undefined, filePath: undefined, source: 'new' as const, session: { ...t.session, dirty: true } } : t)) }));
+  if (id === w.activeId) useDocStore.setState({ dirty: true });
+}
